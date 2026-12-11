@@ -574,7 +574,7 @@ function play(i,isToday){
       <div class="hints">${hintHTML}</div>
       ${!s.done?`<button class="giveup" id="gu">${guLabel(s)}</button><div id="guad"></div>`:""}
       ${s.done?`<div class="res ${s.gave?"gave":""}"><div class="lbl">${s.gave?"答え":"正解!"}</div>${justGot===i?`<div class="plus">+1ポイント</div>`:""}<div class="big">${esc(p.ans)}</div>${ansFig(p)}<p>${esc(p.exp)}</p>${p.origin?`<p class="origin">元ネタ:${esc(p.origin)}</p>`:""}
-        <div class="shot"><img id="shimg" alt="結果の画像(問題、かかった時間、ヒントの数)"><p class="shotnote" id="shnote">画像を作っています…</p></div>
+        <div class="shot"><img id="shimg" alt="結果の画像(問題、結果、ヒントの数)"><p class="shotnote" id="shnote">画像を作っています…</p></div>
         <div class="row"><button class="sbtn" id="shr">画像をシェア</button><button class="sbtn" id="dl">画像を保存</button><button class="sbtn" id="cpimg">画像をコピー</button><button class="sbtn" id="cpurl">問題のURLをコピー</button><button class="sbtn" id="rs">もう一度解く</button></div></div>`:""}
     </div>
   </article>
@@ -614,19 +614,27 @@ async function makeShot(i){
     // タイトル(長ければ縮める)
     let fs=64;c.font=F(900,fs);while(c.measureText(p.title).width>860&&fs>36){fs-=4;c.font=F(900,fs)}
     c.fillStyle=INK;c.fillText(p.title,110,310+(64-fs)/2);
-    // 問題のイラスト
-    rr(c,110,350,860,400,26);c.fillStyle="#fbf3f6";c.fill();
+    // 問題文(折り返し。長いときは文字を小さくする)
+    const qt=String(p.q||"").replace(/<[^>]*>/g,"").trim(),NG="、。,.!?！？」』)）ー…～〜ぁぃぅぇぉっゃゅょァィゥェォッャュョ";
+    const wrap=(t,mw)=>{const out=[];for(const para of t.split("\n")){let ln="";for(const ch of para){if(ln&&c.measureText(ln+ch).width>mw&&!NG.includes(ch)){out.push(ln);ln=ch}else ln+=ch}out.push(ln)}return out};
+    const TOP=346,BOT=838,MINF=190;let qf=34,lines,lh;
+    for(;;){c.font=F(700,qf);lines=wrap(qt,860);lh=Math.round(qf*1.45);if(BOT-(TOP+lines.length*lh+14)>=MINF||qf<=24)break;qf-=2}
+    const maxL=Math.floor((BOT-MINF-14-TOP)/lh);if(lines.length>maxL){lines=lines.slice(0,maxL);lines[maxL-1]=lines[maxL-1].slice(0,-1)+"…"}
+    c.fillStyle="#2a1520";c.font=F(700,qf);lines.forEach((l,k)=>c.fillText(l,110,TOP+qf+k*lh));
+    // 問題のイラスト(残りの高さに合わせる)
+    const fy=TOP+lines.length*lh+14,fhMax=BOT-fy;
+    rr(c,110,fy,860,fhMax,26);c.fillStyle="#fbf3f6";c.fill();
     // SVGの縦横比を保って中央に
-    const vb=(p.svg.match(/viewBox="([^"]+)"/)||[])[1];let fw=800,fh=360;
-    if(vb){const [, , vw,vh]=vb.split(/\s+/).map(Number);const k=Math.min(800/vw,360/vh);fw=vw*k;fh=vh*k}
+    const vb=(p.svg.match(/viewBox="([^"]+)"/)||[])[1];let fw=800,fh=fhMax-30;
+    if(vb){const [, , vw,vh]=vb.split(/\s+/).map(Number);const k=Math.min(800/vw,(fhMax-30)/vh);fw=vw*k;fh=vh*k}
     const fig=await svgImg(p.svg,Math.round(fw*2),Math.round(fh*2));
-    c.drawImage(fig,540-fw/2,550-fh/2,fw,fh);
-    // 結果の3つの数字
-    const box=(bx,label,val,col)=>{rr(c,bx,782,268,170,24);c.fillStyle="#eef9fe";c.fill();c.fillStyle="#3f6d88";c.font=F(700,30);c.textAlign="center";c.fillText(label,bx+134,830);
-      let v=46;c.font=F(900,v);while(c.measureText(val).width>240&&v>28){v-=2;c.font=F(900,v)}c.fillStyle=col;c.fillText(val,bx+134,905);c.textAlign="left"};
+    c.drawImage(fig,540-fw/2,fy+fhMax/2-fh/2,fw,fh);
+    // 結果とヒントの数
+    const box=(bx,label,val,col)=>{rr(c,bx,860,418,116,24);c.fillStyle="#eef9fe";c.fill();c.font=F(700,30);const lw=c.measureText(label).width;
+      let v=46;c.font=F(900,v);while(c.measureText(val).width>330-lw&&v>28){v-=2;c.font=F(900,v)}const vw=c.measureText(val).width,x0=bx+209-(lw+28+vw)/2;
+      c.fillStyle="#3f6d88";c.font=F(700,30);c.fillText(label,x0,930);c.fillStyle=col;c.font=F(900,v);c.fillText(val,x0+lw+28,932)};
     box(110,"結果",s.gave?"答えを見た":"正解!",s.gave?"#3f6d88":"#1f9d6a");
-    box(406,"かかった時間",fmtTime(s.el),INK);
-    box(702,"ヒント",`${s.h} / 3`,INK);
+    box(552,"ヒント",`${s.h} / 3`,INK);
     // フッター
     c.fillStyle=INK;c.font=F(700,32);c.textAlign="center";c.fillText("#毎日ナゾ解き  毎日1問の謎解き",540,1052);c.textAlign="left";
     return await new Promise(ok=>cv.toBlob(ok,"image/png"));
