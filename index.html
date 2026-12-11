@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毎日ナゾ解き</title>
+<meta name="claude:search" content="一日一問の謎解きパズルサイト。論理・合体漢字・法則・暗号・図形などのジャンルの問題を、毎日1問ずつ公開する。答えを入力し、3段階のヒントと、丸いネコのキャラクター「モカ」の解説つき。水色の背景に泡が浮かぶデザインで、過去問一覧やサイト説明のページもある。">
+<meta name="description" content="毎日1問、ひらめきと論理で解く謎解きパズル。論理・暗号・合体漢字・法則など、ロボットのモカと一緒に挑戦しよう。ヒントと解説つき。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#eefbff">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="毎日ナゾ解き">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく遊び心のある、毎日の小さな謎解き
+   IDEA: 水の中で泡に包まれた問題カード。モカが横で話しかける
+   PICTURE: 問題イラストのカード+モカの吹き出し
+   COLOUR/TYPE: 水色の地+白カード+黄色アクセント+紺の文字 / Zen Maru Gothic
+   LAYOUT: 中央1カラム。上にナビ、モカ、問題カード、ヒント、解説 */
+:root{color-scheme:light dark;--bg1:light-dark(#eefbff,#0b2a3d);--bg2:light-dark(#b8eafb,#123f59);--card:light-dark(#ffffff,#16364a);--ink:light-dark(#0b3954,#e3f4fb);--sub:light-dark(#3f6d88,#9fc6d8);--line:light-dark(#d7ecf5,#2a5670);--acc:#f2c14e;--hot:#ff5e3a;--ok:#1f9d6a;--ng:#d9473f;--pic:light-dark(#fbf3f6,#f4eef1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+html{min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+body{margin:0;color:var(--ink);font:16px/1.7 "Zen Maru Gothic",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bubbles i{position:absolute;bottom:-60px;border-radius:50%;border:2px solid #ffffffcc;background:radial-gradient(circle at 30% 30%,#ffffffcc 0 12%,#ffffff22 40%,#ffffff55 100%);animation:rise linear infinite}
+@keyframes rise{to{transform:translate(var(--dx),-115vh)}}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg1) 82%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:900;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo svg{width:34px;height:34px}
+.pts{display:inline-flex;align-items:center;gap:6px;font-weight:900;background:var(--card);border:3px solid var(--acc);border-radius:999px;padding:2px 12px 2px 6px;font-size:14px;white-space:nowrap}
+.pts i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a6,#f2c14e 60%,#d89b16);border:2px solid #a07a12}
+.pts b{font-size:18px}
+.pts.bump{animation:bump .5s}
+@keyframes bump{40%{transform:scale(1.25)}}
+.adbtn{min-height:46px;border-radius:14px;border:3px solid #a07a12;background:#fff3c4;color:#5a4208;font-weight:900;cursor:pointer;padding:0 14px}
+.adbtn[disabled]{opacity:.55;cursor:default}
+.inst{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;width:min(560px,calc(100% - 24px));display:flex;align-items:center;gap:10px;background:var(--card);border:3px solid var(--acc);border-radius:18px;padding:8px 10px;box-shadow:0 10px 30px #0b395440}
+.inst[hidden]{display:none}
+.inst .ic{width:48px;height:48px;flex:none;border-radius:12px}
+.inst p{margin:0;font-weight:700;font-size:14px;line-height:1.4;flex:1}
+.inst .btn{min-height:44px;padding:0 14px;font-size:15px}
+.inst .x{width:40px;height:44px;border:0;background:none;font-size:22px;color:var(--sub);cursor:pointer;flex:none}
+body.has-inst footer{padding-bottom:110px}
+.iosguide ol{text-align:left;font-weight:700;padding-left:1.4em;margin:10px 0}
+.iosguide .sh{display:inline-block;vertical-align:-4px;width:20px;height:20px}
+.admodal{position:fixed;inset:0;z-index:50;background:#0b3954cc;display:flex;align-items:center;justify-content:center;padding:16px}
+.adbox{background:var(--card);border-radius:20px;padding:18px;width:min(420px,100%);text-align:center;border:4px solid var(--acc)}
+.adlabel{margin:0 0 8px;font-weight:900;color:var(--sub);font-size:14px}
+.adarea{aspect-ratio:16/9;border-radius:12px;background:repeating-linear-gradient(45deg,#e6f6fc 0 12px,#d5eef8 12px 24px);display:flex;align-items:center;justify-content:center;flex-direction:column;font-weight:900;color:#0b3954;padding:10px}
+.adarea small{font-weight:700;color:var(--sub)}
+.adcount{font-weight:700;min-height:1.6em}
+.adbtns{display:flex;justify-content:center}
+.plus{display:inline-block;margin:4px 0 6px;font-weight:900;color:#a07a12;background:#fff3c4;border:2px solid var(--acc);border-radius:999px;padding:2px 14px}
+.tophome{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--card);font-weight:900;text-decoration:none;font-size:15px;white-space:nowrap}
+.tophome svg{width:20px;height:20px;flex:none}
+.logo{white-space:nowrap;flex:none}
+.logo svg{flex:none}
+.pts{flex:none;color:inherit;text-decoration:none;cursor:pointer}
+.pts:hover{filter:brightness(1.05)}
+.ptbox{text-align:center;padding:8px 0 4px}.ptbig{display:inline-flex;align-items:center;gap:10px;font-size:44px;font-weight:900;margin:6px 0 14px}.ptbig i{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a6,#f2c14e 60%,#d89b16);border:3px solid #a07a12}.ptbox .adbtn{font-size:17px;padding:14px 22px}
+.ptbox .hcat{margin:0 auto 8px;justify-content:center}
+.pts i{flex:none}
+.nav{gap:8px!important}
+.tophome:active{transform:translateY(1px)}
+.nav{flex-wrap:nowrap!important}
+@media(max-width:420px){.logo{font-size:18px;gap:4px}.logo svg{width:28px;height:28px}.ptl{display:none}.pts{padding:2px 10px 2px 5px}.pts b::after{content:"pt";font-size:12px;margin-left:2px}.tophome{padding:0 12px;font-size:14px}}
+.links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px 56px}
+</style>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+<header><nav class="nav">
+  <a class="logo" href="#top"><span id="logoCat"></span>毎日ナゾ解き</a><a class="pts" id="pts" href="#points" aria-label="持っているポイント(タップでポイントをもらう)"><i></i><b>0</b><span class="ptl">ポイント</span></a>
+  <a class="tophome" href="#top" aria-label="トップへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>トップ</a>
+</nav></header>
+
+<style>
+.moka{display:flex;align-items:flex-end;gap:10px;margin:4px 0 14px}
+.moka .cat{width:96px;height:96px;flex:none}
+.say{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:10px 16px;font-weight:700;margin-bottom:18px;max-width:520px}
+.say::before{content:"";position:absolute;left:-14px;bottom:14px;border:8px solid transparent;border-right:12px solid var(--ink)}
+.card{background:var(--card);border-radius:24px;border:4px solid var(--acc);box-shadow:0 8px 0 #0b395418,0 18px 40px #0b395422;overflow:hidden}
+.pic{position:relative;background:var(--pic);color:#2a1520;--card:#ffffff;padding:18px clamp(16px,8vw,70px);border-bottom:2px dashed var(--line)}
+.pic svg{display:block;width:100%;height:auto;max-height:300px}
+.tags{display:flex;gap:6px;margin-bottom:8px}
+.tag{font-weight:900;font-size:14px;padding:3px 12px;border-radius:999px;background:#0b3954;color:#fff}
+.tag.y{background:var(--acc);color:#2a1520}
+.body{padding:18px clamp(16px,4vw,28px) 24px}
+h1.t{font-size:clamp(24px,5vw,32px);line-height:1.25;margin:0 0 8px;text-wrap:balance}
+.q{font-size:clamp(17px,2.6vw,19px);font-weight:700;margin:0 0 18px;white-space:pre-line}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1 1 200px;min-height:50px;font-size:17px;padding:0 16px;border-radius:14px;border:3px solid var(--line);background:transparent}
+input[type=text]:focus{border-color:var(--ink);outline:none}
+.btn{min-height:50px;padding:0 24px;border-radius:14px;border:0;background:var(--ink);color:var(--card);font-weight:900;cursor:pointer;box-shadow:0 4px 0 #0b395455}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b395455}
+.msg{min-height:1.6em;margin:10px 0 0;font-weight:700}
+.msg.ng{color:var(--ng)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.hints{display:grid;gap:10px;margin-top:16px}
+.hint{position:relative;border:3px solid var(--acc);background:light-dark(#fff8e6,#2b3a2a);border-radius:14px;padding:16px 14px 10px;font-weight:700}
+.hint b{position:absolute;top:-13px;left:12px;background:var(--acc);color:#2a1520;font-size:13px;padding:0 10px;border-radius:999px}
+.ghost{min-height:46px;border-radius:14px;border:3px dashed var(--sub);background:transparent;color:var(--sub);font-weight:900;cursor:pointer}
+.play{margin:4px 0 6px}
+.play svg{display:block;width:100%;height:auto;max-height:340px;touch-action:manipulation;user-select:none}
+.mwrap{background:light-dark(#fff7ea,#3a2f22);border-radius:16px;padding:10px;border:2px solid var(--line)}
+.stk{cursor:pointer}
+.stk.held line:last-of-type{stroke:#ffe08a}
+.slot{cursor:pointer}
+.slot .ghost{stroke:#0b395433;stroke-width:5;stroke-dasharray:4 6;stroke-linecap:round}
+.holding .slot .ghost{stroke:#ff9f1c;stroke-width:6}
+.hit{stroke:transparent;stroke-width:24;stroke-linecap:round}
+.anc{cursor:pointer}
+.anc .dot{fill:#fff;stroke:#0b3954;stroke-width:3}
+.anc.on .dot{fill:#ff9f1c}
+.pick{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.card2{min-width:72px;height:104px;padding:0 14px;border-radius:12px;border:4px solid var(--ink);background:var(--card);font-size:38px;font-weight:900;cursor:pointer;white-space:nowrap}
+.card2.long{font-size:22px;height:84px}
+.card2[aria-pressed=true]{background:var(--acc);color:#2a1520;transform:translateY(-6px)}
+.status{font-weight:700;color:var(--sub);margin:8px 0 0;min-height:1.6em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.brg .btime{display:flex;align-items:baseline;justify-content:center;gap:6px;font-weight:800;margin:2px 0 8px}.brg .btime b{font-size:40px;min-width:2.2em;text-align:center;font-variant-numeric:tabular-nums;color:var(--acc2,#0b3954)}
+.banks{display:grid;grid-template-columns:1fr 84px 1fr;gap:6px;align-items:stretch}
+.bank{border:2px dashed var(--line,#bcd);border-radius:16px;padding:8px 6px;min-height:150px;text-align:center;background:light-dark(#f6fbff,#123)}
+.bank.lit{border-style:solid;border-color:#f2c14e;background:light-dark(#fffbea,#2d2a1c)}
+.bank h4{margin:0 0 6px;font-size:13px}.bank .pp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.ppl{border:2.5px solid currentColor;background:var(--card);border-radius:999px;padding:6px 10px;font:inherit;font-weight:800;cursor:pointer;min-width:58px}.ppl b{font-size:18px}
+.ppl.on{background:#f2c14e;transform:translateY(-2px)}.ppl:disabled{opacity:.45;cursor:default}
+.lampbox{margin-top:8px;display:flex;flex-direction:column;align-items:center}.brg .lmp{width:30px!important;height:30px!important;max-width:30px}.lampbox small{font-size:11px}
+.bridge{position:relative;align-self:center;height:110px}.brg .bridge svg{width:100%!important;height:110px!important;display:block}
+.walker{position:absolute;top:30px;transform:translateX(-50%);background:#f2c14e;border:2px solid currentColor;border-radius:10px;padding:2px 5px;font-size:11px;font-weight:800;white-space:nowrap;z-index:2}
+.blog{margin:8px 0 0;padding-left:1.4em;font-size:13px;line-height:1.6}
+#chk:disabled{opacity:.5}
+.lv{color:#e0a100;letter-spacing:1px}
+.origin{margin-top:10px;font-size:14px;color:var(--sub)}
+.ansfig{background:var(--pic);color:#2a1520;--card:#fff;border-radius:12px;padding:8px 20px;margin:8px 0}
+.ansfig svg{display:block;width:100%;height:auto;max-height:220px}
+#hb.arm{border-color:#c0392b;color:#c0392b;font-weight:800}
+.modal{position:fixed;inset:0;z-index:50;background:#0b395466;display:flex;align-items:center;justify-content:center;padding:20px;animation:fadein .15s}
+.mbox{background:var(--card);border-radius:22px;border:3px solid var(--acc);max-width:360px;width:100%;padding:18px 20px 20px;text-align:center;box-shadow:0 10px 30px #0b395440}
+.mbox h2{margin:4px 0 6px;font-size:20px}.mbox p{margin:0 0 14px;font-size:15px}
+.mcat{width:88px;height:88px;margin:0 auto}.mcat svg{width:100%;height:100%}
+.mrow{display:flex;flex-direction:column;gap:8px}.mrow button{width:100%;justify-content:center;text-align:center}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.giveup.arm{color:#c0392b;font-weight:800}
+.giveup{background:none;border:0;color:var(--sub);text-decoration:underline;cursor:pointer;min-height:44px;padding:0;margin-top:8px}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.res{margin-top:20px;border-radius:18px;padding:18px;border:3px solid var(--ok);background:light-dark(#eafaf2,#123826)}
+.res.gave{border-color:var(--sub);background:light-dark(#f1f6f9,#1a3343)}
+.res .big{font-size:clamp(28px,6vw,40px);font-weight:900;color:var(--hot);line-height:1.2}
+.res .lbl{font-weight:900;color:var(--ok)}
+.res.gave .lbl{color:var(--sub)}
+.shot{margin-top:14px}
+.shot img{display:block;width:100%;max-width:420px;aspect-ratio:1;border-radius:14px;border:1px solid var(--line);background:var(--bg1)}
+.shotnote{font-size:13px;color:var(--sub);margin:6px 0 0}
+.share{margin-top:12px;background:var(--card);border-radius:12px;padding:10px 12px;font-size:14px;white-space:pre-wrap;border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.sbtn{min-height:44px;padding:0 16px;border-radius:12px;border:3px solid var(--ink);background:transparent;font-weight:900;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+details.expl{margin-top:22px;background:var(--card);border-radius:20px;border:3px solid var(--line)}
+details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 18px;min-height:48px}
+.steps{padding:4px 16px 18px;display:grid;gap:14px}
+.step{display:flex;gap:10px;align-items:flex-start}
+.step .cat{width:56px;height:56px;flex:none}
+.step .bub{position:relative;background:light-dark(#eef9fe,#1d4258);border-radius:16px;padding:10px 14px;font-weight:700}
+.step .bub small{display:block;color:var(--sub);font-size:13px}
+.ad{margin:22px 0;min-height:100px;border:2px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:13px;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:22px;flex-wrap:wrap}
+.pager.top{margin:0 0 12px}
+.next{margin-top:14px;font-weight:700;color:var(--sub);text-align:center}
+.pack{border:3px solid var(--acc);border-radius:20px;padding:16px;margin-bottom:14px;background:light-dark(#fffaf0,#2d2a1c)}
+.pack.open{border-color:var(--line);background:transparent;padding:0;border:0}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ph h3{margin:0;font-size:20px}
+.price{font-weight:900;font-size:22px;color:var(--hot)}
+.pinfo{display:flex;gap:8px;flex-wrap:wrap;list-style:none;padding:0;margin:6px 0 12px}
+.pinfo li{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
+.buy{text-decoration:none;display:inline-flex;align-items:center;background:var(--hot)}
+.buy.off{background:var(--sub);cursor:default}
+.codef{margin-top:14px}
+.codef label{font-weight:700;font-size:14px;color:var(--sub)}
+.cr{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.cr input{flex:1 1 200px;min-height:46px;font-size:16px;padding:0 12px;border-radius:12px;border:3px solid var(--line);background:var(--card);letter-spacing:.05em}
+.law{width:100%;border-collapse:collapse;margin-top:10px}
+.law th,.law td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.law th{white-space:nowrap;width:10em}
+.law thead{display:none}
+@media(max-width:600px){.law th,.law td{display:block;width:auto}.law th{border-bottom:0;padding-bottom:0;color:var(--sub);font-size:14px}}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;background:linear-gradient(160deg,#ffffffcc,#ffffff66);border:3px solid #ffffffcc;border-radius:28px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 36px #0b395422}
+:root[data-theme=dark] .hero{background:linear-gradient(160deg,#16364acc,#16364a66);border-color:#2a5670}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(160deg,#16364acc,#16364a66);border-color:#2a5670}}
+.kicker{margin:0;font-weight:900;color:var(--sub);font-size:15px}
+.hero h1{font-size:clamp(40px,10vw,64px);line-height:1.05;margin:4px 0 10px;letter-spacing:.02em}
+.lead{margin:0 0 16px;font-weight:700;font-size:clamp(15px,2.4vw,17px);max-width:34em}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.cta .btn{display:inline-flex;align-items:center;text-decoration:none;font-size:17px;padding:0 22px}
+.cta .sbtn{min-height:50px}
+.hcat{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hcat .cat{width:clamp(120px,24vw,180px);height:clamp(120px,24vw,180px)}
+.say.hs{margin:0;font-size:14px;max-width:200px;text-align:center}
+.say.hs::before{left:50%;top:-20px;bottom:auto;transform:translateX(-50%);border:8px solid transparent;border-bottom:12px solid var(--ink)}
+.feat{grid-column:1/-1;list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.feat li{background:var(--card);border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700;border:2px solid var(--line)}
+.free{grid-column:1/-1;margin:12px 0 0;padding:10px 14px;border-radius:14px;background:light-dark(#eafaf2,#123826);border:2px solid var(--ok);font-size:14px;font-weight:700}
+.free b{color:var(--ok);font-size:16px}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.hcat{flex-direction:row;justify-content:center}.hcat .cat{width:110px;height:110px}.say.hs::before{left:-14px;top:auto;bottom:14px;transform:none;border:8px solid transparent;border-right:12px solid var(--ink)}}
+.menu{display:grid;gap:12px;margin:18px 0 0}
+.mbtn{display:flex;align-items:center;gap:14px;min-height:88px;padding:12px 16px;border-radius:22px;background:var(--card);border:3px solid var(--line);text-decoration:none;color:inherit;box-shadow:0 6px 0 #0b395418;transition:transform .12s}
+.mbtn:hover{transform:translateY(-2px);border-color:var(--acc)}
+.mbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b395418}
+.mbtn.hot{border-color:var(--acc);background:light-dark(#fffaf0,#2d2a1c)}
+.mic{width:52px;height:52px;flex:none;color:#0b3954}
+.mic svg{width:100%;height:100%}
+.mtx{flex:1;display:flex;flex-direction:column;gap:2px}
+.mtx b{font-size:clamp(19px,4.6vw,22px);font-weight:900}
+.mtx small{font-size:14px;color:var(--sub);font-weight:700}
+.arr{font-size:34px;font-weight:900;color:var(--sub);line-height:1}
+.menu+.free{margin-top:16px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:900;text-decoration:none;color:var(--sub)}
+h1.ph1{font-size:clamp(26px,5vw,34px);margin:0 0 12px;line-height:1.25}
+.pnote{margin:0 0 12px;font-size:14px;color:var(--sub);font-weight:700}
+.lock{margin-top:10px;border:3px dashed var(--acc);border-radius:18px;padding:14px 16px;background:light-dark(#fffaf0,#2d2a1c)}
+.lock h2{margin:0 0 6px;font-size:20px}
+.passf{margin-top:12px}.passf label{font-weight:700;font-size:14px;color:var(--sub)}
+.paid{background:var(--acc);color:#2a1520;border-radius:999px;padding:0 8px;font-size:12px}
+.item.locked{opacity:.8}
+.sec{margin-top:26px;scroll-margin-top:72px}
+.sec>h2,.doc>h2{font-size:clamp(22px,4.4vw,28px);margin:0 0 12px;line-height:1.25}
+.doc h3{font-size:18px;margin:22px 0 6px}
+a.today{display:block;text-decoration:none;color:inherit}
+a.today:hover{transform:translateY(-2px)}
+a.today .pic svg{max-height:220px}
+a.today h3.t{font-size:clamp(22px,4.6vw,28px);margin:2px 0 10px}
+.go{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.go .btn{display:inline-flex;align-items:center}
+.go .st{font-weight:700}
+.go .st.ok{color:var(--ok)}
+.bar2{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.bar2 .filt{margin:0}
+.sort{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden;align-self:flex-start}
+.sb{min-height:40px;padding:0 14px;border:0;background:var(--card);font-weight:900;cursor:pointer}
+.sb[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.new{background:var(--hot);color:#fff;border-radius:999px;padding:0 8px;font-size:12px}
+.item .lv{font-size:13px}
+.item{position:relative;padding-right:52px}
+.item .tt{margin-bottom:0}
+.chk{position:absolute;top:50%;right:14px;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;background:var(--ok);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #0b395433}
+.chk svg{width:20px;height:20px}
+.links a[aria-current]{background:var(--ink);color:var(--card)}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.fb{min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:900;cursor:pointer}
+.fb[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 16px}
+.stat{background:var(--card);border-radius:14px;padding:8px 14px;font-weight:700;border:2px solid var(--line)}
+.stat b{font-size:22px;margin-right:4px}
+.list{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+.item{display:block;text-decoration:none;background:var(--card);border-radius:18px;padding:14px 16px;border:3px solid var(--line)}
+.item:hover{border-color:var(--acc)}
+.list .item.here{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
+/* 過去問一覧はコンパクトに(番号・ジャンル・★を1行、タイトルを1行) */
+.list{gap:6px}
+.list .item{padding:7px 46px 7px 12px;border-radius:14px;border-width:2px;line-height:1.45}
+.list .item .no{display:inline;font-size:12.5px}
+.list .item .lv{display:inline;font-size:11.5px;margin-left:6px;letter-spacing:-.5px}
+.list .item .tt{font-size:16px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list .chk{width:24px;height:24px;right:12px}.list .chk svg{width:16px;height:16px}
+.item .no{font-weight:900;color:var(--sub);font-size:14px}
+.item .tt{font-weight:900;font-size:18px;margin:2px 0 6px}
+.item .st{font-size:13px;font-weight:700}
+.item .st.ok{color:var(--ok)}
+.doc{background:var(--card);border-radius:22px;padding:clamp(18px,4vw,32px);border:3px solid var(--line)}
+.doc h1{font-size:clamp(26px,5vw,34px);margin:0 0 10px;line-height:1.25}
+.doc h2{font-size:20px;margin:24px 0 6px}
+.doc p,.doc li{max-width:66ch}
+.blank{background:light-dark(#fff3c4,#4a4320);padding:0 6px;border-radius:6px}
+footer{position:relative;z-index:1;text-align:center;font-size:13px;color:var(--sub);padding:0 16px 40px}
+footer a{margin:0 8px}
+.sample{font-size:13px;color:var(--sub)}
+.mokaabout{display:flex;align-items:center;gap:14px;margin:6px 0}
+.mokaabout .cat{width:120px;height:120px;flex:none}
+.mokaabout .cat svg{width:100%;height:100%;display:block}
+.mokaabout p{margin:0}
+.snsl{list-style:none;padding:0;margin:4px 0}.snsl li{margin:4px 0;font-weight:700}.snsl a{word-break:break-all}
+@media(max-width:420px){.mokaabout{flex-direction:column;text-align:center}}
+</style>
+<div class="inst" id="inst" hidden><img class="ic" src="icons/icon-192.png" alt=""><p>ホーム画面に追加すると、アプリみたいに毎日すぐ遊べるよ</p><button class="btn" id="instGo">追加する</button><button class="x" id="instX" aria-label="とじる">×</button></div>
+<footer><a href="#top">トップ</a><a href="#about">サイトについて</a><a href="#privacy">プライバシーポリシー</a><a href="#law" id="lawLink" hidden>特定商取引法に基づく表記</a><div>© 毎日ナゾ解き</div></footer>
+
+<script src="puzzles.js"></script>
+<script src="chara.js"></script>
+<script src="ads.js"></script>
+<script>
+{
+const S=window.SETTINGS,P=window.PUZZLES;
+const $=s=>document.querySelector(s);
+const app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kata2hira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const norm=s=>kata2hira(String(s).normalize("NFKC").toLowerCase()).replace(/[\s。、,.!?!?・「」『』()()ー〜~]/g,"");
+// 公開日の計算(ローカル日付)
+const day0=(()=>{const [y,m,d]=S.launchDate.split("-").map(Number);return new Date(y,m-1,d)})();
+const FIRST=Math.max(1,S.launchCount||1);
+const launchText=`${day0.getFullYear()}年${day0.getMonth()+1}月${day0.getDate()}日`;
+const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
+const BASE=P.length;
+const released=()=>{if(S.showAll)return BASE;const d=Math.round((today()-day0)/864e5);return d<0?0:Math.min(BASE,FIRST+d)};
+// 記録(この端末だけに保存)
+const KEY="nazo-site-v1";let ST={};try{ST=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+// 一度でも自力で正解したか(解き直し中でも「正解済み」として扱う)
+const cleared=r=>!!(r&&(r.cleared||(r.done&&!r.gave)));
+// 状態:正解済み/答えを見た/挑戦中/未挑戦
+// 解いたか(正解でも答えを見ても)
+const attempted=r=>!!(r&&(r.done||r.seen||r.cleared));
+const CHECK=`<span class="chk" role="img" aria-label="解いた"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+const statusOf=r=>cleared(r)?"正解":r&&(r.seen||(r.done&&r.gave))?"答えを見た":"未挑戦";
+// 問題へのリンク:もう答えが出ている問題は、解き直し(問題を解く画面)から始める
+const linkTo=i=>{const r=ST[keyOf(i)];return r&&r.done?`#retry-${i+1}`:`#q-${i+1}`};
+const keyOf=i=>i<BASE?i:"x:"+P[i].id;
+const st=i=>{const k=keyOf(i);return ST[k]||(ST[k]={h:0,miss:0,done:false,gave:false})};
+// ===== ポイント:正解で+1(その問題で初めての正解だけ)、ヒント1つで−1(一度見たヒントは無料) =====
+const START_PTS=3;
+if(typeof ST.pts!=="number"){let n=0;for(const k in ST){const r=ST[k];if(r&&typeof r==="object"&&r.done&&!r.gave){r.awarded=true;n++}}ST.pts=START_PTS+n;save()}
+let justGot=null;
+const showPts=bump=>{const e=$("#pts");if(!e)return;e.querySelector("b").textContent=ST.pts;if(bump){e.classList.remove("bump");void e.offsetWidth;e.classList.add("bump")}};
+const ANS_COST=1;
+// 答えを見るのは1ポイント。一度見た(または正解した)問題は、解き直しの時は無料
+const ansFree=r=>!!(r&&(r.seen||cleared(r)));
+const guLabel=r=>ansFree(r)?"答えを見る(見たことあるので0ポイント)":`あきらめて答えを見る(${ANS_COST}ポイント使う)`;
+const award=i=>{const r=st(i);if(!r.awarded&&!r.gave&&!r.seen){r.awarded=true;ST.pts++;save();showPts(true);return true}return false};
+// ===== 広告を見て1ポイント(1日の上限あり) =====
+const dayKey=()=>{const n=new Date();return`${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}`};
+const adLeft=()=>Math.max(0,NAZO_ADS.limit()-(ST.adDay===dayKey()?(ST.adCount||0):0));
+// ポイントが足りない時のポップアップ(広告を見るかどうか聞く)
+function askAd(why){
+  closeAsk();
+  const can=NAZO_ADS.enabled()&&adLeft()>0;
+  const d=document.createElement("div");d.className="modal";d.id="askad";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","askt");
+  d.innerHTML=`<div class="mbox"><div class="mcat">${CHARA("think",1)}</div>
+    <h2 id="askt">ポイントが足りません</h2>
+    <p>${esc(why)}(いまは${ST.pts}ポイント)。<br>${can?"広告を見て、1ポイントもらいますか?":NAZO_ADS.enabled()?"広告でもらえるのは今日はここまでです。ほかの問題に正解するとポイントがもらえます。":"ほかの問題に正解すると、ポイントがもらえます。"}</p>
+    <div class="mrow">${can?`<button class="btn" data-ad data-close>広告を見る(今日あと${adLeft()}回)</button><button class="sbtn" data-close>やめる</button>`:`<button class="btn" data-close>OK</button>`}</div></div>`;
+  d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-close]")&&!e.target.closest("[data-ad]"))closeAsk()});
+  document.body.appendChild(d);d.querySelector("button").focus();
+}
+function closeAsk(){const d=$("#askad");if(d)d.remove()}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAsk()});
+const adBtn=()=>!NAZO_ADS.enabled()?"":adLeft()>0?`<button class="adbtn" data-ad>広告を見て1ポイントもらう(今日あと${adLeft()}回)</button>`:`<button class="adbtn" disabled>広告でもらえるのは今日はここまで</button>`;
+let refreshHints=null,adBusy=false;
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-ad]");if(!b||adBusy||adLeft()<1)return;
+  const fromAsk=!!b.closest("#askad");closeAsk();
+  adBusy=true;b.disabled=true;
+  const ok=await NAZO_ADS.showRewarded().catch(()=>false);
+  adBusy=false;
+  if(ok){if(ST.adDay!==dayKey()){ST.adDay=dayKey();ST.adCount=0}ST.adCount++;ST.pts++;save();showPts(true);setMoka("happy","1ポイントゲット!ヒントに使ってね。");const m=$("#msg");if(m){m.textContent=fromAsk?"1ポイントゲット!もう一度ボタンを押してね。":"";m.className="msg ok"}}
+  else setMoka("normal","広告を最後まで見るとポイントがもらえるよ。");
+  if(refreshHints)refreshHints();else renderArc();
+});
+const hintsHTML=(p,r)=>p.hints.slice(0,r.h).map((h,k)=>`<div class="hint"><b>ヒント${k+1}</b>${esc(h)}</div>`).join("")+
+  (r.done||r.h>=3?"":`<button class="ghost" id="hb">ヒント${r.h+1}を見る(${r.h<(r.bought||0)?"見たことあるので0ポイント":ansFree(r)?"解いた問題なので0ポイント":"1ポイント使う"})</button>`);
+// 見たことのあるヒントと、一度解いた(答えを見た)問題のヒントは無料
+const hintFree=r=>r.h<(r.bought||0)||ansFree(r);
+
+// 泡
+{const b=$("#bubbles");let h="";for(let i=0;i<18;i++){const s=8+Math.random()*34;h+=`<i style="left:${Math.random()*100}%;width:${s}px;height:${s}px;--dx:${(Math.random()-.5)*60}px;animation-duration:${14+Math.random()*16}s;animation-delay:-${Math.random()*30}s"></i>`}b.innerHTML=h}
+$("#logoCat").innerHTML=CHARA("happy",1);
+showPts();
+{const l=$("#lawLink");if(l)l.hidden=!(S.paywall&&S.paywall.start);}
+
+const moka=(mood,text)=>`<div class="moka"><div class="cat" id="cat">${CHARA(mood,1)}</div><div class="say" id="say">${esc(text)}</div></div>`;
+const setMoka=(mood,text)=>{const c=$("#cat"),s=$("#say");if(c)c.innerHTML=CHARA(mood,1);if(s)s.textContent=text};
+
+let tm=null,resumeI=null;
+const tStart=i=>{tm={i,t:Date.now()}};
+const tStop=()=>{if(!tm)return;const s=st(tm.i);s.el=(s.el||0)+(Date.now()-tm.t);tm=null;save()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden){resumeI=tm?tm.i:null;tStop()}else if(resumeI!=null){tStart(resumeI);resumeI=null}});
+addEventListener("pagehide",tStop);
+const fmtTime=ms=>{if(ms==null)return"—";const t=Math.max(1,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return h?`${h}時間${m}分`:m?`${m}分${sec}秒`:`${sec}秒`};
+const stars=l=>"★".repeat(l||1)+"☆".repeat(5-(l||1));
+// シェア用の問題URL。公開したら puzzles.js の siteUrl にサイトのアドレスを入れる
+function puzzleUrl(i){
+  let base=(S.siteUrl||"").trim();
+  if(!base&&/^https?:/.test(location.protocol))base=location.origin+location.pathname;
+  if(!base)return"";
+  return base.replace(/#.*$/,"").replace(/index\.html$/,"")+"#q-"+(i+1);
+}
+function shareText(i){
+  const p=P[i],s=st(i);
+  const r=s.gave?"答えを見ました":(s.h==0?"ヒントなしで正解!":`ヒント${s.h}個で正解!`);
+  const u=puzzleUrl(i);
+  return`毎日ナゾ解き ${p.no}【${p.genre}】「${p.title}」\n${r}(まちがい${s.miss}回)\nあなたも挑戦してね!${u?"\n"+u:""}\n#毎日ナゾ解き #謎解き`;
+}
+function nextTime(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const m=Math.ceil((t-n)/6e4);return`${Math.floor(m/60)}時間${m%60}分`}
+
+const N=window.NAZO;
+function ansFig(p){
+  if(p.type=="match")return`<div class="ansfig">${N.matchSvg(p.sol)}</div>`;
+  if(p.type=="clock")return`<div class="ansfig">${N.clockSvg(p.sol)}</div>`;
+  if(p.type=="select")return`<div class="ansfig">${N.cardsSvg(p.cards,p.sol)}</div>`;
+  return"";
+}
+// ===== 操作する問題 =====
+function setupPlay(i,onSolved,onWrong){
+  const p=P[i],box=$("#play");if(!box)return;
+  let check=()=>false,reset=()=>{};
+  if(p.type=="match"){
+    const cs0=N.cells(p.expr),G=N.geom(cs0),init=new Set(cs0.flatMap((c,k)=>c.on.map(id=>k+id)));
+    let on=new Set(init),held=null;
+    const draw=()=>{const pad=16;
+      box.innerHTML=`<div class="mwrap ${held?"holding":""}"><svg viewBox="${-pad} ${-pad} ${G.w+pad*2} ${112+pad*2}">${G.segs.map(g=>on.has(g.id)?
+        `<g data-id="${g.id}" class="stk${held===g.id?" held":""}">${N.stick(g).replace(/^<g class="stk ">|<\/g>$/g,"")}<line class="hit" x1="${g.x1}" y1="${g.y1}" x2="${g.x2}" y2="${g.y2}"/></g>`:
+        `<g data-id="${g.id}" class="slot"><line class="ghost" x1="${g.x1}" y1="${g.y1}" x2="${g.x2}" y2="${g.y2}"/><line class="hit" x1="${g.x1}" y1="${g.y1}" x2="${g.x2}" y2="${g.y2}"/></g>`).join("")}</svg></div>
+        <p class="status">${held?"持ち上げ中…置きたい場所(点線)をタップ":`動かした本数:${[...init].filter(x=>!on.has(x)).length} / ${p.k}本`}</p>`};
+    box.onclick=e=>{const g=e.target.closest("[data-id]");if(!g)return;const id=g.dataset.id;
+      if(on.has(id)&&!held){held=id;on.delete(id)}           // 持ち上げる
+      else if(on.has(id)&&held){on.add(held);held=id;on.delete(id)}  // 持ち替え
+      else if(!on.has(id)&&held){on.add(id);held=null}        // 置く
+      else if(id===held){on.add(id);held=null}
+      draw()};
+    check=()=>{if(held)return"持ち上げたマッチ棒を置いてね";const moved=[...init].filter(x=>!on.has(x)).length;
+      if(moved!==p.k)return`動かすのは${p.k}本だけだよ(いま${moved}本)`;
+      const cs=cs0.map((c,k)=>({k:c.k,on:[...on].filter(x=>x.startsWith(k+"")&&x.length===String(k).length+1).map(x=>x.slice(-1))}));
+      return N.valid(N.decode(cs))?true:"まだ式が正しくないみたい"};
+    reset=()=>{on=new Set(init);held=null;draw()};draw();
+  }else if(p.type=="clock"){
+    let lines=[],pend=null;
+    const draw=()=>{const anc=Array.from({length:12},(_,g)=>{const q=N.GAP(g);return`<g class="anc${pend===g?" on":""}" data-g="${g}"><circle cx="${q.x}" cy="${q.y}" r="18" fill="transparent"/><circle class="dot" cx="${q.x}" cy="${q.y}" r="8"/></g>`}).join("");
+      box.innerHTML=`<div class="mwrap" style="color:#2a1520;--card:#fff">${N.clockSvg(lines,anc).replace('viewBox="0 0 340 200"','viewBox="60 -10 220 220"')}</div><p class="status">${pend!==null?"もう1つの点をタップ":`引いた線:${lines.length} / 2本`}</p>`};
+    box.onclick=e=>{const a=e.target.closest("[data-g]");if(!a)return;const g=+a.dataset.g;
+      if(lines.length>=2)return;if(pend===null)pend=g;else if(pend===g)pend=null;else{lines.push([pend,g]);pend=null}draw()};
+    check=()=>lines.length<2?"線を2本引いてね":(N.clockCheck(lines,p.target)?true:"合計がそろっていないみたい");
+    reset=()=>{lines=[];pend=null;draw()};draw();
+  }else if(p.type=="select"){
+    let sel=new Set();
+    const draw=()=>{box.innerHTML=`<div class="pick">${p.cards.map(c=>`<button class="card2${c.length>1?" long":""}" data-c="${esc(c)}" aria-pressed="${sel.has(c)}">${esc(c)}</button>`).join("")}</div><p class="status" style="text-align:center">選んだもの:${sel.size?[...sel].join("・"):"なし"}</p>`};
+    box.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);draw()};
+    check=()=>sel.size&&[...sel].sort().join()===[...p.sol].sort().join()?true:"それだとルール違反を見のがすかも…";
+    reset=()=>{sel=new Set();draw()};draw();
+  }
+  else if(p.type=="bridge"){
+    // つり橋:人を選んで「渡る」。経過時間をリアルタイムで表示。1つ戻る・やり直すができる
+    const T=p.people,best=p.best;
+    const fresh=()=>({side:T.map(()=>0),lamp:0,time:0,log:[]});
+    let st=fresh(),hist=[],sel=new Set(),busy=false,raf=0,moving=new Set();
+    const lampSvg=`<svg viewBox="0 0 24 24" class="lmp" aria-label="懐中電灯"><path d="M7 3h10l-2 6v11a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V9z" fill="#ffd54a" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 3h6" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/></svg>`;
+    const chip=k=>{const can=!busy&&st.side[k]===st.lamp;return`<button class="ppl${sel.has(k)?" on":""}" data-k="${k}" ${can?"":"disabled"} aria-pressed="${sel.has(k)}"><b>${T[k]}</b>分</button>`};
+    const bank=sd=>`<div class="bank${st.lamp===sd?" lit":""}"><h4>${sd?"ゴール":"スタート"}</h4><div class="pp">${T.map((_,k)=>st.side[k]===sd&&!moving.has(k)?chip(k):"").join("")}</div>${st.lamp===sd&&!busy?`<div class="lampbox">${lampSvg}<small>懐中電灯</small></div>`:""}</div>`;
+    const draw=(walker="")=>{
+      const done=st.side.every(x=>x===1);
+      box.innerHTML=`<div class="brg">
+        <div class="btime"><span>経過時間</span><b id="bt">${st.time}</b><span>分</span></div>
+        <div class="banks">${bank(0)}<div class="bridge"><svg viewBox="0 0 80 110" preserveAspectRatio="none">${(()=>{const y1=x=>34+16*(1-((x-40)/40)**2),y2=x=>70+16*(1-((x-40)/40)**2);let h="";for(let x=6;x<80;x+=8)h+=`<line x1="${x}" y1="${y1(x)}" x2="${x}" y2="${y2(x)}" stroke="currentColor" stroke-width="1.3"/>`;return`<path d="M0 34 Q40 66 80 34" fill="none" stroke="currentColor" stroke-width="2.2"/>${h}<path d="M0 70 Q40 102 80 70" fill="none" stroke="#a0703c" stroke-width="8" stroke-linecap="round"/>`})()}</svg>${walker}</div>${bank(1)}</div>
+        <p class="status" id="bst">${busy?"渡っています…":done?"":st.side.every(x=>x===0)&&!st.log.length?"懐中電灯がある側の人を1〜2人タップして、「渡る」を押そう":`懐中電灯は${st.lamp?"ゴール":"スタート"}側。1〜2人選んで「渡る」`}</p>
+        ${st.log.length?`<ol class="blog">${st.log.map(l=>`<li>${l}</li>`).join("")}</ol>`:""}</div>`;
+      const go=$("#chk");if(go){go.textContent=sel.size?`${[...sel].map(k=>T[k]+"分").join("と")}で渡る`:"渡る";go.disabled=busy||!sel.size||done}
+      const b1=$("#back1");if(b1)b1.disabled=busy||!hist.length;
+    };
+    box.onclick=e=>{const b=e.target.closest("[data-k]");if(!b||b.disabled||busy)return;const k=+b.dataset.k;
+      if(sel.has(k))sel.delete(k);else{if(sel.size>=2)sel.delete([...sel][0]);sel.add(k)}draw()};
+    const cross=()=>{
+      if(busy||!sel.size)return;const who=[...sel].sort((a,b)=>T[a]-T[b]),dt=Math.max(...who.map(k=>T[k])),from=st.lamp,t0=st.time,ms=Math.max(500,dt*280),start=performance.now();
+      hist.push(JSON.parse(JSON.stringify(st)));busy=true;sel=new Set();moving=new Set(who);
+      const names=who.map(k=>T[k]+"分").join("・");
+      const step=now=>{const r=Math.min(1,(now-start)/ms),x=from?100-r*100:r*100;
+        draw(`<div class="walker" style="left:${x}%">${names}</div>`);const bt=$("#bt");if(bt)bt.textContent=(t0+dt*r).toFixed(1).replace(/\.0$/,"");
+        if(r<1){raf=requestAnimationFrame(step);return}
+        who.forEach(k=>st.side[k]=1-from);moving=new Set();st.lamp=1-from;st.time=t0+dt;st.log.push(`${names} ${from?"← もどる":"→ 渡る"}(${dt}分) 合計 ${st.time}分`);busy=false;draw();
+        if(st.side.every(x=>x===1)){const m=$("#bst");
+          if(st.time<=best){if(m)m.textContent=`全員渡れた!${st.time}分!`;setTimeout(onSolved,900)}
+          else{if(m)m.textContent=`全員渡れた!でも${st.time}分。もっと短くできるよ。「1つ戻る」か「やり直す」で挑戦しよう`;onWrong(`${st.time}分かかったよ。もっと短い渡り方があるはず!`)}}};
+      raf=requestAnimationFrame(step)};
+    const back=()=>{if(busy||!hist.length)return;st=hist.pop();sel=new Set();const m=$("#msg");if(m)m.textContent="";draw()};
+    const again=()=>{cancelAnimationFrame(raf);busy=false;moving=new Set();st=fresh();hist=[];sel=new Set();const m=$("#msg");if(m)m.textContent="";draw()};
+    $("#chk").onclick=cross;
+    const u=$("#undo");u.textContent="やり直す";u.onclick=again;
+    u.insertAdjacentHTML("beforebegin",`<button class="sbtn" id="back1">1つ戻る</button>`);$("#back1").onclick=back;
+    draw();return;
+  }
+  $("#chk").onclick=()=>{const r=check();if(r===true)onSolved();else onWrong(r)};
+  $("#undo").onclick=reset;
+}
+// ===== 過去問の有料化(設定 paywall.start の日から)=====
+const PW=S.paywall||{};
+const pwStart=()=>{if(!PW.start)return null;const[y,m,d]=PW.start.split("-").map(Number);return new Date(y,m-1,d)};
+const pwActive=()=>{const d=pwStart();return!!d&&today()>=d};
+const passOK=()=>!!ST.pass;
+const fmtDate=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+// 鍵がかかるのは:有料化の後・パスなし・最近の問題でも入門問題でもない・まだ手をつけていない過去問
+const isLocked=i=>{if(i>=BASE||!pwActive()||passOK())return false;const R=released();
+  if(R-1-i<(PW.freeDays||7)||i<(PW.freeIntro||0))return false;const r=ST[i];return!(r&&(r.done||r.h||r.miss))};
+function priceNote(){
+  const d=pwStart(),fd=PW.freeDays||7,fi=PW.freeIntro||0;
+  const keep=`今日の問題と最近${fd}日分${fi?`、第1〜${fi}問の入門問題`:""}`;
+  if(!d)return`いまは、すべての問題を無料で遊べます。今後、公開から一定期間がたった過去問は有料(過去問パス)になる予定です。${keep}は、これからも無料です。`;
+  if(!pwActive())return`いまは、すべての問題を無料で遊べます。${fmtDate(d)}から、公開から${fd}日以上たった過去問は有料(過去問パス ${PW.price||""})になります。${keep}は、これからも無料です。それまでに挑戦した問題は、その後も遊べます。`;
+  return`${keep}は無料です。それより前の過去問は、過去問パス(${PW.price||""})で遊べます。有料化の前に挑戦した問題は、そのまま遊べます。${passOK()?"(過去問パスは有効です)":""}`;
+}
+async function checkPass(code){
+  if(!PW.codeHash||!crypto.subtle)return false;
+  const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nazo-pass:"+normCode(code))))).map(b=>b.toString(16).padStart(2,"0")).join("");
+  return h===PW.codeHash;
+}
+function lockedView(i){
+  if(ST.lastArc!==i){ST.lastArc=i;save()}
+  const p=P[i],R=released();
+  document.title=`${p.no}【${p.genre}】${p.title} | 毎日ナゾ解き`;
+  app.innerHTML=`<nav class="pager top">${i>0?`<a class="sbtn" href="${linkTo(i-1)}">← ${P[i-1].no}</a>`:"<span></span>"}<a class="sbtn" href="#archive">過去問一覧</a>${i+1<R?`<a class="sbtn" href="${linkTo(i+1)}">${P[i+1].no} →</a>`:"<span></span>"}</nav>
+  <article class="card"><div class="pic">${p.svg}</div><div class="body">
+    <div class="tags"><span class="tag">${esc(p.genre)}</span><span class="tag y">${esc(p.no)}</span><span class="lv">${stars(p.level)}</span></div>
+    <h1 class="t">${esc(p.title)}</h1><p class="q">${esc(p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,""))}</p>
+    <div class="lock"><h2>過去問パスで遊べます</h2><p>${priceNote()}</p>
+      <div class="row">${PW.buyUrl?`<a class="btn buy" href="${esc(PW.buyUrl)}" target="_blank" rel="noopener">過去問パスを購入する</a>`:`<span class="btn buy off">販売準備中</span>`}</div>
+      <form class="passf"><label for="passc">過去問パスのコード</label><div class="cr"><input type="text" id="passc" autocomplete="off" autocapitalize="characters" placeholder="PASS-XXXX-XXXX"><button class="sbtn">有効にする</button></div><p class="msg ng" id="passm"></p></form>
+    </div></div></article>`;
+}
+document.addEventListener("submit",async e=>{
+  const f=e.target.closest(".passf");if(!f)return;e.preventDefault();
+  const v=f.querySelector("input").value,m=f.querySelector(".msg");if(!v.trim())return;m.textContent="確認中…";
+  if(await checkPass(v)){ST.pass=true;save();route();setMoka("happy","過去問パスが有効になったよ!全部の過去問に挑戦できるよ。")}
+  else m.textContent="コードがちがうようです。もう一度確かめてください。";
+});
+function resetForRetry(i){
+  const s=st(i);
+  ST[keyOf(i)]={h:0,miss:0,done:false,gave:false,awarded:s.awarded,bought:s.bought,seen:s.seen,cleared:cleared(s)};
+  justGot=null;save();
+}
+function play(i,isToday){
+  if(ST.lastArc!==i){ST.lastArc=i;save()} // 過去問一覧で、この問題の行に戻れるように
+  if(isLocked(i)){lockedView(i);return}
+  const p=P[i],s=st(i),R=released();
+  // 解いている途中の問題を開き直した時は、見たヒントを閉じておく(もう一度開く時はポイントなし)
+  if(!s.done&&s.h){s.bought=Math.max(s.bought||0,s.h);s.h=0;save()}
+  document.title=`${p.no}【${p.genre}】${p.title} | 毎日ナゾ解き`;
+  const intro=s.done?(s.gave?"答えと解説を見てみよう。":(justGot===i?"せいかい!1ポイントゲット!":"せいかい!すごいね!")):(isToday?"今日の問題、いっしょに解こう!":"過去問にチャレンジ!");
+  const hintHTML=hintsHTML(p,s);
+  app.innerHTML=`${i<BASE?`<nav class="pager top">${i>0?`<a class="sbtn" href="${linkTo(i-1)}">← ${P[i-1].no}</a>`:"<span></span>"}<a class="sbtn" href="#archive">過去問一覧</a>${i+1<R?`<a class="sbtn" href="${linkTo(i+1)}">${P[i+1].no} →</a>`:"<span></span>"}</nav>`:
+    `<nav class="pager top">${i>BASE&&P[i-1].pack===p.pack?`<a class="sbtn" href="#x-${P[i-1].id}">← ${esc(P[i-1].no)}</a>`:"<span></span>"}<a class="sbtn" href="#premium">追加問題一覧</a>${P[i+1]&&P[i+1].pack===p.pack?`<a class="sbtn" href="#x-${P[i+1].id}">${esc(P[i+1].no)} →</a>`:"<span></span>"}</nav>`}
+  <article class="card">
+    ${p.type&&p.type!=="select"&&!s.done?"":`<div class="pic">${p.svg}</div>`}
+    <div class="body">
+      <div class="tags"><span class="tag">${esc(p.genre)}</span><span class="tag y">${esc(p.no)}</span><span class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</span></div>
+      <h1 class="t">${esc(p.title)}</h1>
+      <p class="q">${esc(p.q)}</p>
+      ${s.done?"":(p.type?`<div class="play" id="play"></div><div class="tools"><button class="btn" id="chk">答え合わせ</button><button class="sbtn" id="undo">はじめに戻す</button></div><p class="msg" id="msg"></p>`:`<form id="f"><input type="text" id="a" autocomplete="off" placeholder="答えを入力" aria-label="答え"><button class="btn">答える</button></form><p class="msg" id="msg"></p>`)}
+      <div class="hints">${hintHTML}</div>
+      ${!s.done?`<button class="giveup" id="gu">${guLabel(s)}</button><div id="guad"></div>`:""}
+      ${s.done?`<div class="res ${s.gave?"gave":""}"><div class="lbl">${s.gave?"答え":"正解!"}</div>${justGot===i?`<div class="plus">+1ポイント</div>`:""}<div class="big">${esc(p.ans)}</div>${ansFig(p)}<p>${esc(p.exp)}</p>${p.origin?`<p class="origin">元ネタ:${esc(p.origin)}</p>`:""}
+        <div class="shot"><img id="shimg" alt="結果の画像(問題、かかった時間、ヒントの数)"><p class="shotnote" id="shnote">画像を作っています…</p></div>
+        <div class="row"><button class="sbtn" id="shr">画像をシェア</button><button class="sbtn" id="dl">画像を保存</button><button class="sbtn" id="cpimg">画像をコピー</button><button class="sbtn" id="cpurl">問題のURLをコピー</button><button class="sbtn" id="rs">もう一度解く</button></div></div>`:""}
+    </div>
+  </article>
+  <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>
+  ${s.done?`<details class="expl" open><summary>モカの解説</summary>
+    <div class="steps">${(p.steps||[]).map((t,k)=>`<div class="step"><div class="cat">${CHARA(k==p.steps.length-1?"happy":"talk",1.1)}</div><div class="bub"><small>解説 ${k+1} / ${p.steps.length}</small>${esc(t)}</div></div>`).join("")}</div>
+  </details>`:""}
+  ${isToday?`<p class="next">次の問題まで あと${nextTime()}</p>`:""}`;
+  bind(i);
+  if(!s.done)tStart(i);
+}
+// ===== シェア画像(1080×1080) =====
+const loadImg=src=>new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=src});
+const svgImg=(svg,w,h)=>{let x=svg.replace(/var\(--card\)/g,"#ffffff").replace(/currentColor/g,"#2a1520");
+  if(!/xmlns=/.test(x))x=x.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" ');
+  x=x.replace("<svg ",`<svg width="${w}" height="${h}" style="font-family:'Zen Maru Gothic',sans-serif" `);
+  return loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x))};
+const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+async function makeShot(i){
+  try{
+    const p=P[i],s=st(i),W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
+    try{await document.fonts.ready}catch(e){}
+    const F=(w,px)=>`${w} ${px}px "Zen Maru Gothic",sans-serif`,INK="#0b3954";
+    // 背景と泡
+    const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,"#dff7ff");g.addColorStop(1,"#8fdcf7");c.fillStyle=g;c.fillRect(0,0,W,H);
+    [[90,980,26],[160,900,12],[990,920,34],[1010,560,14],[60,520,18],[960,300,10],[40,240,22]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle="#ffffff55";c.fill();c.lineWidth=3;c.strokeStyle="#ffffffcc";c.stroke()});
+    // 見出し
+    c.fillStyle=INK;c.font=F(900,60);c.textBaseline="alphabetic";c.fillText("毎日ナゾ解き",70,112);
+    const cat=await svgImg(CHARA(s.gave?"normal":"happy",1),190,190);c.drawImage(cat,860,6,190,190);
+    // カード
+    c.save();c.shadowColor="#0b395433";c.shadowBlur=30;c.shadowOffsetY=10;rr(c,60,160,960,840,40);c.fillStyle="#fff";c.fill();c.restore();
+    rr(c,60,160,960,840,40);c.lineWidth=8;c.strokeStyle="#f2c14e";c.stroke();
+    // ジャンル・番号・難易度
+    let x=110;const pill=(t,bg,fg)=>{c.font=F(900,30);const w=c.measureText(t).width+40;rr(c,x,196,w,52,26);c.fillStyle=bg;c.fill();c.fillStyle=fg;c.fillText(t,x+20,233);x+=w+14};
+    pill(p.genre,"#0b3954","#fff");pill(p.no,"#f2c14e","#2a1520");
+    c.font=F(900,34);c.fillStyle="#e0a100";c.fillText(stars(p.level),x+6,236);
+    // タイトル(長ければ縮める)
+    let fs=64;c.font=F(900,fs);while(c.measureText(p.title).width>860&&fs>36){fs-=4;c.font=F(900,fs)}
+    c.fillStyle=INK;c.fillText(p.title,110,310+(64-fs)/2);
+    // 問題のイラスト
+    rr(c,110,350,860,400,26);c.fillStyle="#fbf3f6";c.fill();
+    // SVGの縦横比を保って中央に
+    const vb=(p.svg.match(/viewBox="([^"]+)"/)||[])[1];let fw=800,fh=360;
+    if(vb){const [, , vw,vh]=vb.split(/\s+/).map(Number);const k=Math.min(800/vw,360/vh);fw=vw*k;fh=vh*k}
+    const fig=await svgImg(p.svg,Math.round(fw*2),Math.round(fh*2));
+    c.drawImage(fig,540-fw/2,550-fh/2,fw,fh);
+    // 結果の3つの数字
+    const box=(bx,label,val,col)=>{rr(c,bx,782,268,170,24);c.fillStyle="#eef9fe";c.fill();c.fillStyle="#3f6d88";c.font=F(700,30);c.textAlign="center";c.fillText(label,bx+134,830);
+      let v=46;c.font=F(900,v);while(c.measureText(val).width>240&&v>28){v-=2;c.font=F(900,v)}c.fillStyle=col;c.fillText(val,bx+134,905);c.textAlign="left"};
+    box(110,"結果",s.gave?"答えを見た":"正解!",s.gave?"#3f6d88":"#1f9d6a");
+    box(406,"かかった時間",fmtTime(s.el),INK);
+    box(702,"ヒント",`${s.h} / 3`,INK);
+    // フッター
+    c.fillStyle=INK;c.font=F(700,32);c.textAlign="center";c.fillText("#毎日ナゾ解き  毎日1問の謎解き",540,1052);c.textAlign="left";
+    return await new Promise(ok=>cv.toBlob(ok,"image/png"));
+  }catch(e){const n=$("#shnote");if(n)n.textContent="画像を作れませんでした";return null}
+}
+function bind(i){
+  const p=P[i],s=st(i),f=$("#f");
+  if(f)f.addEventListener("submit",e=>{e.preventDefault();const v=norm($("#a").value);if(!v)return;
+    if([...p.ok,p.ans].map(norm).includes(v)){tStop();s.done=true;s.cleared=true;justGot=award(i)?i:null;save();play(i,i===released()-1);showInstBar();window.scrollTo({top:0,behavior:"smooth"})}
+    else{s.miss++;save();const m=$("#msg");m.textContent="ちがうみたい。もう一度考えてみよう。";m.className="msg ng";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");setMoka("think","うーん、ちがうみたい…。ヒントを見てもいいよ。")}});
+  if(p.type&&!s.done)setupPlay(i,()=>{tStop();s.done=true;s.cleared=true;justGot=award(i)?i:null;save();play(i,i===released()-1);showInstBar();window.scrollTo({top:0,behavior:"smooth"})},
+    r=>{s.miss++;save();const m=$("#msg");m.textContent=r;m.className="msg ng";setMoka("think","うーん、ちがうみたい…。ヒントを見てもいいよ。")});
+  refreshHints=()=>{const h=$(".hints");if(!h)return;h.innerHTML=hintsHTML(p,s);$("#hb")?.addEventListener("click",hintClick)};
+  const hintClick=()=>{
+    const free=hintFree(s);
+    if(!free){
+      if(ST.pts<1){askAd(`ヒントを見るには1ポイント必要です`);return}
+      const hb=$("#hb");
+      if(hb&&!hb.dataset.arm){hb.dataset.arm="1";hb.textContent=`本当にヒント${s.h+1}を見る?(もう一度押すと1ポイント使う)`;hb.classList.add("arm");
+        setMoka("think","ヒントを見る?もう少し考えてみるのもアリだよ。");return}
+      ST.pts--;s.bought=s.h+1;showPts(true)}
+    s.h++;save();
+    // 入力や操作の途中経過を消さないよう、ヒント部分だけ書きかえる
+    refreshHints();
+    setMoka("talk",free?`ヒント${s.h}だよ!`:`ヒント${s.h}だよ!(1ポイント使ったよ)`)};
+  const giveUp=()=>{
+    const b=$("#gu");
+    if(!ansFree(s)){
+      if(ST.pts<ANS_COST){askAd(`答えを見るには${ANS_COST}ポイント必要です`);return}
+      if(!b.dataset.arm){b.dataset.arm="1";b.textContent=`本当に答えを見る?(もう一度押すと${ANS_COST}ポイント使う)`;b.classList.add("arm");
+        setMoka("think","あきらめちゃう?もう少し考えてみるのもアリだよ。");return}
+      ST.pts-=ANS_COST;showPts(true)}
+    tStop();s.done=true;s.gave=true;s.seen=true;justGot=null;save();play(i,i===released()-1)};
+  $("#hb")?.addEventListener("click",hintClick);
+  $("#gu")?.addEventListener("click",giveUp);
+  $("#rs")?.addEventListener("click",()=>{resetForRetry(i);play(i,i===released()-1)});
+  if(s.done)makeShot(i).then(blob=>{
+    const img=$("#shimg");if(!img||!blob)return;const url=URL.createObjectURL(blob);img.src=url;
+    $("#shnote").textContent="うまく保存できない時は、画像を長押し(パソコンは右クリック)して保存してね";
+    const file=new File([blob],`nazo_${i+1}.png`,{type:"image/png"});
+    $("#shr").onclick=async e=>{try{if(!navigator.canShare||!navigator.canShare({files:[file]}))throw 0;await navigator.share({files:[file],text:shareText(i)})}catch(err){if(err&&err.name==="AbortError")return;e.target.textContent="この画面ではシェアできません。保存してから投稿してね"}};
+    $("#dl").onclick=async e=>{const b=e.target;
+      // Claudeのプレビュー内では専用の保存機能、自分のサイトでは普通のダウンロード
+      const dls=window.claude&&window.claude.use?await window.claude.use("downloads").catch(()=>null):null;
+      if(dls){try{await dls.save({filename:file.name,data:blob});b.textContent="保存しました"}catch(err){b.textContent=err&&err.code==="declined"?"画像を保存":"画像を長押しして保存してね"}return}
+      try{const a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();b.textContent="保存しました"}catch(err){b.textContent="画像を長押しして保存してね"}};
+    $("#cpurl").onclick=async e=>{const u=puzzleUrl(i);try{await navigator.clipboard.writeText(shareText(i));e.target.textContent=u?"URLつきでコピーしました":"コピーしました"}catch(err){e.target.textContent="コピーできませんでした"}};
+    $("#cpimg").onclick=async e=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);e.target.textContent="コピーしました"}catch(err){e.target.textContent="コピーできませんでした"}};
+  });
+}
+let lvFilter=0;
+const sortNew=()=>ST.sortNew!==false; // 最初は新しい順
+function arcListHTML(){
+  const R=released(),done=P.slice(0,R).filter((p,i)=>attempted(ST[i])).length;
+  let items=P.slice(0,R).map((p,i)=>({p,i})).filter(({p})=>!lvFilter||(p.level||1)==lvFilter);
+  if(sortNew())items.reverse();
+  return`<p class="pnote">${priceNote()}</p>
+  <div class="bar2"><div class="filt" role="group" aria-label="難易度でしぼりこむ">${[0,1,2,3,4,5].map(l=>`<button class="fb" data-l="${l}" aria-pressed="${lvFilter==l}">${l?"★"+l:"すべて"}</button>`).join("")}</div>
+  <div class="sort" role="group" aria-label="並び順"><button class="sb" data-sort="new" aria-pressed="${sortNew()}">新しい順</button><button class="sb" data-sort="old" aria-pressed="${!sortNew()}">古い順</button></div></div>
+  <div class="list">${items.length?"":`<p>この難易度の問題はまだありません。</p>`}${items.map(({p,i})=>{const s=ST[i];
+    const lk=isLocked(i);
+    return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${i===R-1?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`}).join("")}</div>`;
+}
+const renderArc=()=>{const b=$("#arcBox");if(b)b.innerHTML=arcListHTML()};
+document.addEventListener("click",e=>{
+  const f=e.target.closest(".fb");if(f){lvFilter=+f.dataset.l;renderArc();return}
+  const so=e.target.closest("[data-sort]");if(so){ST.sortNew=so.dataset.sort==="new";save();renderArc();return}
+  const nav=e.target.closest(".tophome,.logo");if(nav&&nav.getAttribute("href")===location.hash){e.preventDefault();route()}  // 同じ場所をもう一度押した時もその位置へ
+});
+// ===== 追加問題(有料パック):購入コードで暗号を解いて遊べるようにする =====
+const PACKS=(S.packs||[]).map(x=>({...x,meta:null,open:false,err:""}));
+const b64u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const normCode=s=>String(s).normalize("NFKC").toUpperCase().replace(/[\s-]/g,"");
+async function unlockPack(pk,code){
+  const m=pk.meta;if(!m||!crypto.subtle)throw new Error("unsupported");
+  const base=await crypto.subtle.importKey("raw",new TextEncoder().encode(normCode(code)),"PBKDF2",false,["deriveKey"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64u(m.salt),iterations:200000,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const plain=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64u(m.iv)},key,b64u(m.data));  // コードがちがうとここで失敗する
+  const list=JSON.parse(new TextDecoder().decode(plain));
+  if(!pk.open){list.forEach(q=>{q.pack=m.id;q.ok=q.ok||[];P.push(q)});pk.open=true}
+}
+async function loadPacks(){
+  for(const pk of PACKS){
+    try{pk.meta=await (await fetch(pk.file,{cache:"no-cache"})).json()}catch(e){pk.err="load";continue}
+    const saved=(ST.codes||{})[pk.meta.id];
+    if(saved){try{await unlockPack(pk,saved)}catch(e){}}
+  }
+}
+const packIdx=pk=>P.map((q,i)=>({q,i})).filter(({q,i})=>i>=BASE&&q.pack===pk.meta.id);
+function premiumHTML(){
+  if(!PACKS.length)return"";
+  return PACKS.map((pk,n)=>{
+    if(!pk.meta)return pk.err?`<p class="sample">追加問題を読みこめませんでした。通信できる場所でもう一度開いてください。</p>`:`<p class="sample">読みこみ中…</p>`;
+    const m=pk.meta,lv=Object.entries(m.levels||{}).map(([l,c])=>`★${l}×${c}`).join("・");
+    if(pk.open){const items=packIdx(pk),solved=items.filter(({i})=>{const r=ST[keyOf(i)];return cleared(r)}).length;
+      return`<div class="pack open"><div class="ph"><h3>${esc(m.title)}</h3><span class="tag y">購入済み</span></div><p class="sample">${solved} / ${items.length}問 正解</p>
+      <div class="list">${items.map(({q,i})=>{const r=ST[keyOf(i)];const lab=statusOf(r);
+        return`<a class="item" href="#x-${q.id}"><div class="no">${esc(q.no)}・${esc(q.genre)}</div><div class="lv">${stars(q.level)}</div><div class="tt">${esc(q.title)}</div><div class="st ${cleared(r)?"ok":""}">${lab}</div></a>`}).join("")}</div></div>`}
+    return`<div class="pack"><div class="ph"><h3>${esc(m.title)}</h3><span class="price">${esc(m.price)}</span></div>
+      <p>${esc(m.desc)}</p>
+      <ul class="pinfo"><li><b>${m.count}</b>問</li><li>${esc(lv)}</li><li>${(m.genres||[]).map(esc).join("・")}</li></ul>
+      <div class="row">${pk.buyUrl?`<a class="btn buy" href="${esc(pk.buyUrl)}" target="_blank" rel="noopener">購入する</a>`:`<span class="btn buy off">販売準備中</span>`}</div>
+      <form class="codef" data-pack="${n}"><label for="code${n}">購入コードをお持ちの方</label><div class="cr"><input type="text" id="code${n}" autocomplete="off" autocapitalize="characters" placeholder="NAZO-XXXX-XXXX-XXXX"><button class="sbtn">解除する</button></div><p class="msg ng" id="cm${n}"></p></form>
+      <p class="sample">購入すると「購入コード」が届きます。コードを入れると、この端末で遊べるようになります。</p></div>`}).join("");
+}
+const renderPrem=()=>{const b=$("#premBox");if(b)b.innerHTML=premiumHTML()};
+document.addEventListener("submit",async e=>{
+  const f=e.target.closest(".codef");if(!f)return;e.preventDefault();
+  const n=+f.dataset.pack,pk=PACKS[n],inp=f.querySelector("input"),msg=f.querySelector(".msg"),btn=f.querySelector("button");
+  if(!inp.value.trim())return;btn.disabled=true;msg.textContent="確認中…";
+  try{await unlockPack(pk,inp.value);ST.codes=ST.codes||{};ST.codes[pk.meta.id]=normCode(inp.value);save();renderPrem();setMoka("happy","ありがとう!追加問題に挑戦できるよ!")}
+  catch(err){btn.disabled=false;msg.textContent="コードがちがうようです。もう一度確かめてください。";setMoka("think","コードがちがうみたい…")}
+});
+function todayHTML(){
+  const R=released();
+  if(R<1)return`<p>${launchText}に公開します。お楽しみに!</p>`;
+  const i=R-1,p=P[i],s=ST[i];
+  const lab=cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦";
+  const again=!!(s&&s.done);  // 解き終わっている→「もう一度解く」で解き直し
+  return`<a class="today card" href="${again?`#retry-${R}`:`#q-${R}`}"><div class="pic">${p.svg}</div><div class="body">
+    <div class="tags"><span class="tag">${esc(p.genre)}</span><span class="tag y">${esc(p.no)}</span><span class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</span></div>
+    <h3 class="t">${esc(p.title)}</h3>
+    <div class="go"><span class="st ${cleared(s)?"ok":""}">${lab}</span><span class="btn">${again?"もう一度解く":"挑戦する"}</span></div></div></a>
+    ${again?`<p class="next"><a href="#q-${R}">答えと解説を見る</a></p>`:""}
+    <p class="next">次の問題まで あと${nextTime()}</p>`;
+}
+// SNSのリンク。アカウント名がわかれば「@名前」、わからなければURLをそのまま表示
+const snsLink=(u,ph)=>{if(!u)return`<span class="blank">${ph}</span>`;const m=String(u).match(/\/@([A-Za-z0-9_.]+)/)||String(u).match(/\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]+)/);return`<a href="${esc(u)}" target="_blank" rel="noopener">${m?"@"+esc(m[1]):esc(String(u).replace(/^https?:\/\//,""))}</a>`};
+function aboutHTML(){
+  return`<h2>サイトについて</h2>
+  <p>「毎日ナゾ解き」は、毎日1問ずつ新しい謎解きパズルを公開するサイトです。論理、合体漢字、法則、暗号、図形、熟語、ひらめきなど、いろいろなジャンルの問題を用意しています。</p>
+  <h3>遊び方</h3>
+  <ul><li>答えを入力して「答える」を押します。ひらがな・カタカナ、全角・半角の違いは気にしなくて大丈夫です。</li>
+  <li>マッチ棒を動かしたり、線を引いたり、カードを選んだりする問題もあります。</li>
+  <li>わからない時は、ポイントを使ってヒントを3つまで見られます。1ポイント使えば答えを見ることもできます。</li>
+  <li>正解するか「答えを見る」を選ぶと、モカの解説で考え方を確認できます。結果を画像にしてSNSでシェアもできます。</li>
+  <li>新しい問題は毎日0時に公開されます。過去の問題は「過去問一覧」からいつでも挑戦できます。</li></ul>
+  <h3>ポイントについて</h3>
+  <p>はじめて遊ぶ時に3ポイントもらえます。問題に正解すると1ポイント(その問題で初めて正解した時だけ)。ヒントを1つ見るのに1ポイント使います。一度見たヒントと、一度解いた問題のヒントは無料です。ポイントが足りない時は、短い広告を見ると1ポイントもらえます(1日の回数に上限があります)。あきらめて答えを見る時は1ポイント使います(その問題で正解のポイントはもらえません。一度見た答えは、解き直す時は無料です)。</p>
+  <h3>難易度について</h3>
+  <p>問題には★1〜★5の難易度がついています。★1はひらめけばすぐ解ける問題、★5は世界的に知られる難問です。過去問一覧では難易度でしぼりこめます。</p>
+  <h3>モカについて</h3>
+  <div class="mokaabout"><div class="cat">${CHARA("happy",1)}</div><p>案内役のモカは、丸っこい小さなロボットです。考えるのが大好きで、問題の解説もしてくれます。</p></div>
+  <h3>動画でも出題中</h3>
+  <p>TikTokとYouTubeでも問題を出題しています。10問まとめて解ける動画もあります。</p>
+  <ul class="snsl"><li>TikTok:${snsLink(S.tiktokUrl,"(TikTokアカウントのURL)")}</li><li>YouTube:${snsLink(S.youtubeUrl,"(YouTubeチャンネルのURL)")}</li></ul>
+  <h3>お問い合わせ</h3>
+  <ul class="snsl"><li>X:${snsLink(S.xUrl,"(XアカウントのURL)")}</li><li>メール:${S.email?`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`:`<span class="blank">(メールアドレス)</span>`}</li></ul>`;
+}
+// メニューのアイコン(カレンダー・一覧・案内)
+const ICON={
+  today:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="32" rx="7" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M6 19h36" stroke="currentColor" stroke-width="3.5"/><rect x="6" y="10" width="36" height="9" rx="4" fill="#f2c14e"/><path d="M15 6v8M33 6v8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><text x="24" y="37" text-anchor="middle" font-size="15" font-weight="900" fill="currentColor">?</text></svg>`,
+  archive:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="6" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M15 16h18M15 24h18M15 32h12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="36" r="8" fill="#f2c14e" stroke="currentColor" stroke-width="3"/></svg>`,
+  about:`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#fff" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="15" r="2.8" fill="currentColor"/><path d="M24 22v13" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`
+};
+function topPage(){
+  document.title="毎日ナゾ解き | 毎日1問の謎解きパズル";
+  const R=released(),s=R?ST[R-1]:null,p=R?P[R-1]:null;
+  const solved=P.slice(0,R).filter((q,i)=>attempted(ST[i])).length;
+  const item=(href,key,title,sub,hot)=>`<a class="mbtn${hot?" hot":""}" href="${href}"><span class="mic">${ICON[key]}</span><span class="mtx"><b>${title}</b><small>${sub}</small></span><span class="arr" aria-hidden="true">›</span></a>`;
+  app.innerHTML=`<section class="hero" aria-labelledby="h-hero">
+    <div class="htext">
+      <p class="kicker">毎日1問の謎解きパズル</p>
+      <h1 id="h-hero">毎日ナゾ解き</h1>
+      <p class="lead">ひらめきと論理で解く、1日1問のナゾ。<br>問題は毎日0時に更新!</p>
+    </div>
+  </section>
+  <nav class="menu" aria-label="メニュー">
+    ${item(R?linkTo(R-1):"#today","today","今日の問題",p?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦"}`:`${launchText}公開`)}
+    ${item("#archive","archive","過去問一覧","これまでの問題にいつでも挑戦できます")}
+    ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
+  </nav>
+  <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>`;
+}
+const back="";
+function todayPage(){
+  document.title="今日の問題 | 毎日ナゾ解き";
+  app.innerHTML=`${back}<section class="sec" aria-labelledby="h-today"><h1 class="ph1" id="h-today">今日の問題</h1>${todayHTML()}</section>
+  <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>`;
+}
+function archivePage(){
+  document.title="過去問一覧 | 毎日ナゾ解き";
+  app.innerHTML=`${back}<section class="sec doc" aria-labelledby="h-arc"><h1 class="ph1" id="h-arc">過去問一覧</h1><div id="arcBox">${arcListHTML()}</div></section>`;
+  // 直前まで見ていた問題の行までスクロール
+  const el=$(".list .item.here");
+  if(el)requestAnimationFrame(()=>el.scrollIntoView({block:"center"}));
+}
+function pointsPage(){
+  document.title="ポイント | 毎日ナゾ解き";
+  const ad=()=>NAZO_ADS.enabled()?adBtn():`<p class="sample">いまは広告でポイントをもらえません。問題に正解するとポイントがもらえます。</p>`;
+  app.innerHTML=`<section class="sec doc"><h1 class="ph1">ポイント</h1>
+  <div class="ptbox">
+    <div class="hcat"><div class="cat" id="cat">${CHARA("happy",1)}</div><div class="say hs" id="say">広告を見ると、ポイントがもらえるよ!</div></div>
+    <div class="ptbig"><i class="coin"></i><span><b id="ptBig">${ST.pts}</b> ポイント</span></div>
+    <div id="ptAd">${ad()}</div>
+  </div>
+  <h3>ポイントのもらい方</h3>
+  <ul><li>はじめて遊ぶ時に3ポイント</li><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
+  <h3>ポイントの使い方</h3>
+  <ul><li>ヒントを1つ見る:1ポイント</li><li>あきらめて答えを見る:1ポイント</li><li>一度見たヒント、一度解いた問題のヒントと答えは0ポイント</li></ul>
+  <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
+  $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
+  refreshHints=()=>{const b=$("#ptBig");if(b)b.textContent=ST.pts;const a=$("#ptAd");if(a)a.innerHTML=ad()};
+}
+function aboutPage(){
+  document.title="サイトについて | 毎日ナゾ解き";
+  app.innerHTML=`${back}<section class="sec doc">${aboutHTML().replace("<h2>サイトについて</h2>",'<h1 class="ph1">サイトについて</h1>')}</section>`;
+}
+function premiumPage(){
+  document.title="追加問題 | 毎日ナゾ解き";
+  app.innerHTML=`${back}<section class="sec doc"><h1 class="ph1">追加問題</h1><div id="premBox">${premiumHTML()}</div></section>`;
+}
+function law(){
+  document.title="特定商取引法に基づく表記 | 毎日ナゾ解き";
+  const row=(k,v)=>`<tr><th>${k}</th><td>${v}</td></tr>`,B=t=>`<span class="blank">${t}</span>`;
+  app.innerHTML=`<div class="doc"><h1>特定商取引法に基づく表記</h1>
+  <p class="sample">このページの文章はひな形です。黄色い部分を埋めて、内容を確認してから公開してください。</p>
+  <table class="law"><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody>
+  ${row("販売事業者",B("(氏名または屋号)"))}
+  ${row("運営責任者",B("(氏名)"))}
+  ${row("所在地",B("(住所)")+"<br><small>※個人の場合、請求があれば遅滞なく開示する形にもできます</small>")}
+  ${row("電話番号",B("(電話番号)")+"<br><small>※請求があれば遅滞なく開示する形にもできます</small>")}
+  ${row("メールアドレス",B("(メールアドレス)"))}
+  ${row("販売価格","各商品ページ(追加問題のコーナー)に表示しています(税込)")}
+  ${row("商品代金以外の必要料金","インターネット接続の通信料はお客様のご負担です")}
+  ${row("支払方法",B("(例:クレジットカード)"))}
+  ${row("支払時期",B("(例:ご注文時にお支払いが確定します)"))}
+  ${row("商品の引渡時期","お支払い完了後、すぐに購入コードをお知らせします")}
+  ${row("返品・キャンセル","デジタルコンテンツの性質上、購入後の返品・キャンセルはお受けできません")}
+  ${row("動作環境","最新のChrome・Safari・Edge・Firefox。購入コードの解除は端末ごとに必要です")}
+  </tbody></table></div>`;
+}
+function privacy(){
+  document.title="プライバシーポリシー | 毎日ナゾ解き";
+  app.innerHTML=`<div class="doc"><h1>プライバシーポリシー</h1>
+  <p>このページの文章はひな形です。公開前に、使うサービスに合わせて内容を確認してください。</p>
+  <h2>広告の配信について</h2>
+  <p>当サイトでは、第三者配信の広告サービス(Google AdSense)を利用する予定です。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookieを使用することがあります。また、広告を最後まで見るとポイントがもらえる広告(リワード広告)を利用することがあります。Cookieを無効にする方法や、Googleの広告に関する詳細は、Googleの「広告のポリシー」をご確認ください。</p>
+  <h2>アクセス解析について</h2>
+  <p>当サイトでは、サイトの改善のためにアクセス解析ツールを利用することがあります。収集されるデータは匿名で、個人を特定するものではありません。</p>
+  <h2>遊んだ記録について</h2>
+  <p>正解した問題やヒントの使用数は、お使いのブラウザの中だけに保存され、運営者には送信されません。</p>
+  <h2>免責事項</h2>
+  <p>当サイトの内容には十分注意していますが、正確性を保証するものではありません。当サイトの利用によって生じた損害について、運営者は責任を負いません。</p>
+  <h2>お問い合わせ</h2>
+  <p><span class="blank">(メールアドレスまたはフォームのURL)</span></p>
+  <p>制定日:<span class="blank">(公開日)</span></p></div>`;
+}
+
+// ===== PWA:オフライン対応とホーム画面に追加 =====
+if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
+ST.visits=(ST.visits||0)+1;save();
+let instEvt=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const canInstall=()=>!isStandalone()&&(instEvt||isIOS());
+function showInstBar(){
+  const bar=$("#inst");if(!bar)return;
+  const played=Object.values(ST).some(r=>r&&typeof r==="object"&&r.done);
+  const on=canInstall()&&!ST.instNo&&(played||ST.visits>=2);
+  bar.hidden=!on;document.body.classList.toggle("has-inst",on);
+}
+function iosGuide(){
+  const d=document.createElement("div");d.className="admodal";
+  d.innerHTML=`<div class="adbox iosguide" role="dialog" aria-modal="true" aria-label="ホーム画面に追加する方法"><p class="adlabel">iPhone・iPadの場合</p>
+    <ol><li>Safariで、画面の下(iPadは上)にある共有ボタン <svg class="sh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> をタップ</li><li>「ホーム画面に追加」を選ぶ</li><li>右上の「追加」をタップ</li></ol>
+    <p class="shotnote">Safari以外のアプリの中で開いている時は、Safariで開き直してね</p>
+    <div class="adbtns"><button class="btn" data-x="close">わかった</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target.dataset.x==="close"||e.target===d)d.remove()});
+}
+async function doInstall(){
+  if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);instEvt=null;if(r&&r.outcome==="accepted"){ST.instNo=true;save()}showInstBar();return}
+  if(isIOS())iosGuide();
+}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEvt=e;showInstBar();const b=$("#aboutInst");if(b)b.hidden=false});
+addEventListener("appinstalled",()=>{ST.instNo=true;save();showInstBar();setMoka("happy","ホーム画面に追加してくれてありがとう!")});
+document.addEventListener("click",e=>{
+  if(e.target.closest("#instGo,#aboutInst"))doInstall();
+  if(e.target.closest("#instX")){ST.instNo=true;save();showInstBar()}
+});
+
+function route(){
+  tStop();refreshHints=null;
+  const h=location.hash.slice(1)||"top",R=released();
+  const cur=h.startsWith("q-")?"archive":h;
+  {const t=$(".tophome");if(t)t.toggleAttribute("aria-current",h==="top");if(h==="top")t?.setAttribute("aria-current","page")}
+  window.scrollTo(0,0);
+  if(h=="privacy")return privacy();
+  if(h=="law")return law();
+  if(h=="today")return todayPage();
+  if(h=="archive")return archivePage();
+  if(h=="about")return aboutPage();
+  if(h=="points")return pointsPage();
+  if(h=="premium"&&PACKS.length)return premiumPage();
+  if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
+  if(h.startsWith("retry-")){const n=parseInt(h.slice(6));if(n>=1&&n<=R){if(st(n-1).done)resetForRetry(n-1);location.replace("#q-"+n);return}}
+  if(h.startsWith("q-")){const n=parseInt(h.slice(2));if(n>=1&&n<=R)return play(n-1,n===R)}
+  topPage();
+}
+addEventListener("hashchange",route);route();showInstBar();
+loadPacks().then(()=>{const h=location.hash.slice(1);if(h.startsWith("x-"))route();else renderPrem()});
+}
+</script>
+</body>
+</html>
