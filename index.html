@@ -683,16 +683,16 @@ const sortNew=()=>ST.sortNew!==false; // 最初は新しい順
 const INTRO=()=>Math.max(0,Math.min(BASE,FIRST-1));
 function arcListHTML(){
   const R=released(),NI=INTRO();
-  const pick=(a,b)=>{let it=P.slice(0,R).map((p,i)=>({p,i})).filter(({i})=>i>=a&&i<b).filter(({p})=>!lvFilter||(p.level||1)==lvFilter);if(sortNew())it.reverse();return it};
+  const pick=(a,b,rev)=>{let it=P.slice(0,R).map((p,i)=>({p,i})).filter(({i})=>i>=a&&i<b).filter(({p})=>!lvFilter||(p.level||1)==lvFilter);if(rev)it.reverse();return it};
   const row=({p,i})=>{const s=ST[i],lk=isLocked(i);
     return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${isTodayI(i)?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`};
   const sec=(t,note,it,empty)=>`<h2 class="arch">${t}</h2>${note?`<p class="pnote">${note}</p>`:""}<div class="list">${it.length?it.map(row).join(""):`<p>${empty}</p>`}</div>`;
-  const daily=pick(NI,R),intro=pick(0,Math.min(NI,R));
+  const daily=pick(NI,R,sortNew()),intro=pick(0,Math.min(NI,R),false);  // 入門問題はいつも入門1(やさしい)から
   return`<p class="pnote">${priceNote()}</p>
   <div class="bar2"><div class="filt" role="group" aria-label="難易度でしぼりこむ">${[0,1,2,3,4,5].map(l=>`<button class="fb" data-l="${l}" aria-pressed="${lvFilter==l}">${l?"★"+l:"すべて"}</button>`).join("")}</div>
-  <div class="sort" role="group" aria-label="並び順"><button class="sb" data-sort="new" aria-pressed="${sortNew()}">新しい順</button><button class="sb" data-sort="old" aria-pressed="${!sortNew()}">古い順</button></div></div>
+  <div class="sort" role="group" aria-label="毎日の問題の並び順"><button class="sb" data-sort="new" aria-pressed="${sortNew()}">新しい順</button><button class="sb" data-sort="old" aria-pressed="${!sortNew()}">古い順</button></div></div>
   ${sec("毎日の問題","毎日0時に1問ずつ増えます。",daily,R>NI?"この難易度の問題はまだありません。":`${launchText}から、毎日1問ずつ出題します。`)}
-  ${NI?sec("入門問題",`はじめての人向けの${NI}問。いつでも無料で遊べます。`,intro,"この難易度の問題はありません。"):""}`;
+  ${NI?sec("入門問題",`はじめての人向けの${NI}問。やさしい順に並んでいます。いつでも無料で遊べます。`,intro,"この難易度の問題はありません。"):""}`;
 }
 const renderArc=()=>{const b=$("#arcBox");if(b)b.innerHTML=arcListHTML()};
 document.addEventListener("click",e=>{

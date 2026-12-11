@@ -1,6 +1,6 @@
 // 毎日ナゾ解き:オフラインでも遊べるようにするサービスワーカー
 // 問題やページを更新したら、VERSION の数字を1つ上げてください(古い保存データが入れかわります)
-const VERSION = "nazo-v73";
+const VERSION = "nazo-v74";
 const CORE = [
   "./", "./index.html", "./puzzles.js", "./chara.js", "./ads.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"
@@ -24,7 +24,7 @@ self.addEventListener("fetch", e => {
   // サイト内のファイル:まずネットから最新を取り、つながらない時は保存してあるものを使う
   if (url.origin === location.origin) {
     e.respondWith(
-      fetch(req).then(res => {
+      fetch(req, { cache: "no-cache" }).then(res => {  // ブラウザの一時保存を使わず、毎回サーバーに最新か確かめる
         if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
         return res;
       }).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match("./index.html")))
