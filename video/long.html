@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>毎日ナゾ解き まとめ動画レンダラー</title>
+<style>
+/* 横型(16:9)のまとめ動画。1問ごとに:タイトル→問題→シンキングタイム→答え→解説。render(t) で全体の t 秒目の絵になる */
+:root{--card:#ffffff;--ink:#2a1520;--fg:#0b3954;--acc:#f2c14e}
+*{box-sizing:border-box;margin:0}
+html,body{width:960px;height:540px;overflow:hidden;background:#7fd3f2}
+body{font-family:"Noto Sans CJK JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;color:var(--ink)}
+#stage{position:relative;width:960px;height:540px;overflow:hidden}
+canvas{position:absolute;inset:0;width:960px;height:540px}
+#world{position:absolute;inset:0}
+.l{position:absolute}
+.top{top:18px;left:34px;right:34px;display:flex;justify-content:space-between;align-items:center;color:var(--fg)}
+.brand{font-size:20px;font-weight:900;letter-spacing:.04em;text-shadow:0 2px 0 #ffffffb0}
+.tags{display:flex;gap:8px}
+.tag{background:var(--acc);color:var(--ink);font-weight:900;font-size:15px;padding:5px 14px;border-radius:999px;box-shadow:0 3px 0 #a07a12}
+.tag.g{background:var(--fg);color:#fff;box-shadow:0 3px 0 #0003}
+.bar{top:56px;left:34px;right:34px;height:7px;border-radius:4px;background:#0b395422;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f2c14e,#ff8a5c);width:0}
+.pic{top:84px;left:34px;width:400px;height:300px;background:#fbf3f6;border-radius:22px;display:flex;align-items:center;justify-content:center;padding:24px;border:4px solid var(--acc);box-shadow:0 8px 0 #0002,0 18px 36px #0003}
+.pic svg{width:100%;height:auto}
+.qbox{top:84px;left:466px;right:34px;color:var(--fg)}
+.qn{display:inline-block;font-size:15px;font-weight:900;color:var(--ink);background:var(--acc);padding:3px 12px;border-radius:999px}
+.qt{font-size:21px;line-height:1.6;font-weight:700;margin-top:8px;white-space:pre-line}
+.hint{top:300px;left:466px;right:34px;background:#fff8e6;border:4px solid var(--acc);border-radius:16px;padding:14px 16px 10px;font-size:16px;line-height:1.5;font-weight:700;box-shadow:0 5px 0 #a07a12}
+.hint b,.say b{position:absolute;top:-15px;left:14px;background:var(--acc);font-size:13px;padding:1px 10px;border-radius:999px;font-weight:900}
+.cd{left:34px;width:420px;top:402px;display:flex;align-items:center;gap:14px;color:var(--fg)}
+.ring{position:relative;width:110px;height:110px;flex:none}
+.ring svg{width:110px;height:110px}
+.num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900}
+.cd p{font-size:18px;font-weight:900;line-height:1.5}
+.cd small{display:block;font-size:14px;color:#2b6283;font-weight:700}
+.full{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--fg)}
+.full h1{font-size:70px;font-weight:900;display:flex;justify-content:center}
+.full h1 span{display:inline-block;text-shadow:0 4px 0 #ffffffcc}
+.pill{font-size:24px;font-weight:900;color:var(--ink);background:var(--acc);margin-top:14px;padding:6px 20px;border-radius:999px;box-shadow:0 4px 0 #a07a12}
+.m{font-size:17px;font-weight:700;color:#2b6283;margin-top:18px}
+.qcard .row{display:flex;gap:10px}
+.qcard .n{font-size:30px;font-weight:900;color:var(--ink);background:var(--acc);padding:4px 22px;border-radius:999px;box-shadow:0 5px 0 #a07a12}
+.qcard .gg{font-size:30px;font-weight:900;color:#fff;background:var(--fg);padding:4px 22px;border-radius:999px;box-shadow:0 5px 0 #0003}
+.qcard .t{font-size:60px;font-weight:900;margin-top:14px;text-shadow:0 3px 0 #ffffffb0}
+.dots{font-size:64px;font-weight:900;text-shadow:0 3px 0 #ffffffb0}
+.ans{inset:0;display:flex;align-items:center;justify-content:center;gap:36px;padding:0 56px 40px;color:var(--fg)}
+.ans .lft{text-align:center;flex:none;min-width:280px}
+.ans .k{font-size:26px;font-weight:900;letter-spacing:.2em}
+.ans .a{font-size:84px;font-weight:900;color:#ff5e3a;line-height:1.15;text-shadow:0 3px 0 #ffffffb0}
+.ans .e{background:#fff;color:var(--ink);border-radius:20px;padding:22px 26px;font-size:21px;line-height:1.65;font-weight:700;max-width:500px;border:4px solid var(--acc);box-shadow:0 8px 0 #0002}
+.say{top:96px;left:466px;right:34px;background:#fff;border:4px solid var(--fg);border-radius:22px;padding:26px 24px 22px;font-size:23px;line-height:1.7;font-weight:700;color:var(--ink);box-shadow:0 8px 0 #0002;min-height:170px}
+.say b{background:var(--fg);color:#fff}
+.say:after{content:"";position:absolute;right:120px;bottom:-26px;border:14px solid transparent;border-top:16px solid var(--fg)}
+.dotsrow{top:300px;left:466px;display:flex;gap:8px}
+.dotsrow i{width:12px;height:12px;border-radius:50%;background:#0b395433}
+.dotsrow i.on{background:var(--fg)}
+.recap{top:404px;left:34px;width:400px;display:flex;align-items:center;gap:12px;color:var(--fg);font-weight:900;font-size:20px}
+.recap span{background:#fff;border:3px solid var(--acc);border-radius:14px;padding:6px 16px;color:#ff5e3a;font-size:26px}
+#chr{position:absolute;transform-origin:50% 100%}
+#chr svg{width:100%;height:100%;display:block}
+#flash{position:absolute;inset:0;background:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg"></canvas>
+  <div id="world">
+    <div class="l top" id="top"><span class="brand" id="brand"></span><span class="tags"><span class="tag g" id="tg"></span><span class="tag" id="tag"></span></span></div>
+    <div class="l bar" id="bar"><i id="bari"></i></div>
+    <div class="l pic" id="pic"></div>
+    <div class="l qbox" id="qbox"><div class="qn" id="qn"></div><div class="qt" id="q"></div></div>
+    <div class="l hint" id="hint"><b>ヒント!</b><span id="ht"></span></div>
+    <div class="l cd" id="cd"><div class="ring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="#ffffffcc" stroke="#0b395422" stroke-width="12"/><circle id="arc" cx="70" cy="70" r="58" fill="none" stroke="#ff9f1c" stroke-width="12" stroke-linecap="round" transform="rotate(-90 70 70)" stroke-dasharray="364.4"/></svg><div class="num" id="num"></div></div><p>シンキングタイム<small>一時停止してじっくり考えてもOK</small></p></div>
+    <div class="l say" id="say"><b id="sl"></b><span id="st"></span></div>
+    <div class="l dotsrow" id="sdots"></div>
+    <div class="l recap" id="recap">答え<span id="rc"></span></div>
+    <div class="l full qcard" id="qcard"><div class="row"><div class="n" id="qcn"></div><div class="gg" id="qcg"></div></div><div class="t" id="qct"></div></div>
+    <div class="l full" id="pre"><div class="dots" id="dots"></div></div>
+    <div class="l ans" id="ans"><div class="lft"><div class="k">答え</div><div class="a" id="av"></div></div><div class="e" id="ae"></div></div>
+    <div class="l full" id="open"><h1 id="ob"></h1><div class="pill" id="os"></div><div class="m" id="om"></div></div>
+    <div class="l full" id="end"><h1 id="eh"></h1><div class="pill" id="es"></div><div class="m" id="em"></div></div>
+    <div id="chr"></div>
+  </div>
+  <canvas id="cf"></canvas>
+  <div id="flash"></div>
+</div>
+<script src="../chara.js"></script>
+<script src="fx.js"></script>
+<script src="../puzzles.js"></script>
+<script>
+{
+const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
+const $=id=>document.getElementById(id);
+const W=960,H=540;
+const T=S.longThink||15;            // 考える時間(秒)
+const OPEN=6,END=7;
+const Q_TITLE=2.2,Q_CD=3.8,PRE=1.4,ANS=5;
+// 解説1ステップの長さ:文字数に合わせて(読みやすい速さ)
+const stepDur=s=>Math.max(6.5,Math.min(12,3+s.length*0.13));
+let list=[],items=[],shown=-1;
+const letters=(id,s)=>{$(id).innerHTML=[...s].map(c=>`<span>${c===" "?"&nbsp;":c}</span>`).join("")};
+const pop=(id,t0,t)=>[...$(id).children].forEach((s,k)=>{const x=(t-t0-k*0.06)/0.35;s.style.transform=`translateY(${(1-back(x))*-70}px) scale(${0.3+0.7*back(x)})`;s.style.opacity=cl(x*3)});
+window.setRange=(a,b)=>{list=[];for(let i=a;i<=b&&i<P.length;i++)list.push(i);
+  let t=OPEN;items=list.map((i,k)=>{const p=P[i],ex=Q_CD+T+PRE+ANS;const sd=(p.steps||[]).map(stepDur);
+    const it={i,k,no:p.no,title:p.title,genre:p.genre,start:t,expl:t+ex,steps:sd,dur:ex+sd.reduce((x,y)=>x+y,0)+0.6};t+=it.dur;return it});
+  const first=P[list[0]].no,last=P[list[list.length-1]].no;
+  $("brand").textContent=S.brand;letters("ob",S.brand+" まとめ");letters("eh","おつかれさま!");
+  $("os").textContent=`${first}〜${last}(全${list.length}問)`;$("om").textContent=`${S.character||""}といっしょに挑戦しよう!時間が足りない時は一時停止してね`;
+  $("es").textContent=`${list.length}問中、何問わかった?`;$("em").textContent=S.site;
+  shown=-1;return timeline();};
+window.timeline=()=>{const qEnd=items.length?items[items.length-1].start+items[items.length-1].dur:OPEN;
+  return{total:qEnd+END,open:OPEN,end:END,cd:Q_CD,think:T,pre:PRE,ans:ANS,
+  items:items.map(it=>({no:it.no,title:it.title,genre:it.genre,start:it.start,expl:it.expl,steps:it.steps,dur:it.dur}))}};
+const fill=k=>{if(k===shown)return;shown=k;const p=P[list[k]];
+  $("tag").textContent=`${k+1} / ${list.length} 問`;$("tg").textContent=p.genre||"";$("pic").innerHTML=p.svg;
+  $("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");$("ht").textContent=p.hints[0]||"";
+  $("qcn").textContent=p.no;$("qcg").textContent=p.genre||"";$("qct").textContent=p.title;$("av").textContent=p.ans;$("ae").textContent=p.exp;$("rc").textContent=p.ans;
+  $("sdots").innerHTML=(p.steps||[]).map(()=>"<i></i>").join("")};
+const sh=(id,o,dx=0,dy=0,sc=1,rot=0)=>{const e=$(id);e.style.opacity=o;e.style.transform=`translate(${dx}px,${dy}px) scale(${sc}) rotate(${rot}deg)`;e.style.visibility=o>0.001?"visible":"hidden"};
+const CH=(t,x,y,size,mood,o=1)=>{const e=$("chr");e.innerHTML=FX.otter(mood,t);const bob=Math.sin(t*2.4)*4;
+  e.style.width=e.style.height=size+"px";e.style.left=x+"px";e.style.top=(y+bob)+"px";e.style.opacity=o;e.style.visibility=o>0.01?"visible":"hidden"};
+window.render=t=>{
+  const tl=timeline(),tot=tl.total,qEnd=tot-END;
+  FX.bg($("bg"),W,H,t);
+  let k=items.findIndex(it=>t<it.start+it.dur);if(k<0)k=items.length-1;fill(k);
+  const it=items[k],u=t-it.start,inQ=t>=OPEN&&t<qEnd,e=Q_CD+T,A=e+PRE,X=A+ANS,fadeOut=it.dur-0.4;
+  const rem=Math.max(0,T-(u-Q_CD)),inCD=inQ&&u>=Q_CD&&u<e;
+  // オープニング
+  pop("ob",0.15,t);sh("open",t<OPEN-0.35?1:1-cl((t-OPEN+0.35)/0.35),0,0,1+0.25*cl((t-OPEN+0.35)/0.35));
+  sh("os",cl((t-0.9)*5),0,0,back((t-0.9)/0.35));sh("om",cl((t-1.4)*4));
+  // 問題タイトル
+  sh("qcard",inQ&&u<Q_TITLE?(u<Q_TITLE-0.3?1:1-cl((u-Q_TITLE+0.3)/0.3)):0,0,0,u<Q_TITLE-0.3?0.4+0.6*back(u/0.4):1.2);
+  sh("qcg",cl((u-0.35)*5),0,0,back((u-0.35)/0.35));
+  // 問題本体
+  const qa=(u-Q_TITLE+0.2)/0.45,inBody=inQ&&u>=Q_TITLE-0.2;
+  const qo=inBody?(u<e+0.3?cl(qa*3):0):0;
+  sh("top",inQ&&u>=Q_TITLE-0.2&&!(u>=e&&u<X)?1:0);sh("bar",inQ&&u>=Q_TITLE-0.2&&!(u>=e&&u<X)?1:0);$("bari").style.width=(100*(k+1)/list.length)+"%";
+  sh("qbox",qo,60*(1-ease(qa)));
+  // カウントダウン
+  sh("cd",inQ&&u<e?cl((u-Q_CD+0.4)*4):0,0,0,back((u-Q_CD+0.4)/0.4));
+  const n=Math.ceil(rem-1e-6),fr=(rem%1)||1,pp=1+0.3*Math.pow(cl((fr-0.75)/0.25),2);
+  $("num").textContent=n;$("num").style.transform=`scale(${inCD?pp:1})`;$("arc").setAttribute("stroke-dashoffset",364.4*(1-rem/T));
+  const ha=(u-Q_CD-T/2)/0.45;sh("hint",inQ&&$("ht").textContent&&u<e?cl(ha*3):0,0,30*(1-ease(ha)),0.7+0.3*back(ha),(1-ease(ha))*3);
+  // 答えは…
+  const pa=u-e-0.2,dots=Math.min(3,Math.max(0,Math.floor(pa/0.3)));
+  $("dots").textContent="答えは"+["","・","・・","・・・"][dots];
+  sh("pre",inQ&&u>=e&&u<A?cl(pa*5):0,0,0,0.8+0.4*ease(pa/1.1));
+  // 答え
+  const aa=u-A;sh("ans",inQ&&u>=A&&u<X?(u<X-0.3?cl(aa/0.3):1-cl((u-X+0.3)/0.3)):0,0,0,0.94+0.06*ease(aa/0.4));
+  // 解説
+  const xu=u-X,inX=inQ&&xu>=0;
+  let si=-1,acc=0;for(let j=0;j<it.steps.length;j++){if(xu>=acc&&xu<acc+it.steps[j]){si=j;break}acc+=it.steps[j]}
+  if(inX&&si<0&&it.steps.length)si=it.steps.length-1;
+  const p=P[list[k]];
+  if(si>=0){$("sl").textContent=`解説 ${si+1} / ${it.steps.length}`;$("st").textContent=p.steps[si];
+    [...$("sdots").children].forEach((d,j)=>d.className=j<=si?"on":"")}
+  const sa=xu-acc;  // ステップ内の時間
+  const xo=inX?(u<fadeOut?cl(xu/0.35):1-cl((u-fadeOut)/0.3)):0;
+  sh("say",xo,0,si>=0?12*(1-ease(sa/0.3)):0,si>=0?0.96+0.04*ease(sa/0.3):1);sh("sdots",xo);sh("recap",xo);
+  // 絵は問題中と解説中に表示
+  const picO=inBody&&u<e+0.3?qo:xo;sh("pic",picO,inBody&&u<e?-60*(1-ease(qa)):0,0,inBody&&u<e?0.7+0.3*back(qa):1);
+  // エンディング
+  const ea=t-qEnd;pop("eh",qEnd+0.1,t);sh("end",ea>=0?1:0);sh("es",cl((ea-0.7)*5),0,0,back((ea-0.7)/0.35));
+  $("flash").style.opacity=ea>=0&&ea<0.3?(1-ea/0.3)*0.5:0;
+  FX.confetti($("cf"),W,H,ea>=0?ea:-1,W/2,H*0.42);
+  // キャラクター
+  if(t<OPEN)CH(t,400,330,190,t<OPEN-1.5?"happy":"talk",cl((t-1.2)*3)*(1-cl((t-OPEN+0.35)/0.3)));
+  else if(ea>=0)CH(t,700,320,180,"happy",cl(ea*3));
+  else if(u<Q_TITLE)CH(t,760,320,180,"happy",cl(u*4)*(1-cl((u-Q_TITLE+0.3)/0.3)));
+  else if(u<e)CH(t,806,392,140,u<Q_CD?"normal":"think",cl((u-Q_TITLE+0.2)*4));
+  else if(u<A)CH(t,770,330,170,"think",1);
+  else if(u<X)CH(t,40,350,170,"happy",u<X-0.3?1:1-cl((u-X+0.3)/0.3));
+  else CH(t,770,352,180,xo>0.5&&sa>0.3&&sa<Math.max(1,it.steps[Math.max(0,si)]-1.5)?"talk":"normal",xo);
+};
+const sp=new URLSearchParams(location.search);
+setRange(+(sp.get("a")||0),+(sp.get("b")||P.length-1));render(+(sp.get("t")||0));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+name: 動画を書き出す
+
+# GitHub の「Actions」タブ →「動画を書き出す」→「Run workflow」から実行します。
+# スマホの GitHub アプリやブラウザからも実行できます。
+# できた動画は、実行結果のページの一番下「Artifacts」からダウンロードします。
+
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: "作る動画の種類"
+        type: choice
+        options:
+          - ショート(縦・1問ずつ)
+          - まとめ(横・解説つき)
+        default: ショート(縦・1問ずつ)
+      from:
+        description: "何番目の問題から(1から数える)"
+        type: number
+        default: 1
+      to:
+        description: "何番目の問題まで(まとめは10問がおすすめ)"
+        type: number
+        default: 1
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: video/requirements.txt
+
+      - name: 必要なソフトを入れる(ffmpeg・日本語フォント・Chromium)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-color-emoji
+          pip install -r video/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: 番号をチェック
+        id: range
+        run: |
+          FROM=${{ inputs.from }}
+          TO=${{ inputs.to }}
+          if [ "$TO" -lt "$FROM" ]; then echo "「まで」は「から」以上にしてください"; exit 1; fi
+          echo "from=$FROM" >> "$GITHUB_OUTPUT"
+          echo "to=$TO" >> "$GITHUB_OUTPUT"
+
+      - name: ショート動画を書き出す
+        if: startsWith(inputs.kind, 'ショート')
+        working-directory: video
+        run: python make_videos.py $(seq ${{ steps.range.outputs.from }} ${{ steps.range.outputs.to }})
+
+      - name: まとめ動画を書き出す
+        if: startsWith(inputs.kind, 'まとめ')
+        working-directory: video
+        run: python make_long.py ${{ steps.range.outputs.from }} ${{ steps.range.outputs.to }}
+
+      - name: 動画をダウンロードできるようにする
+        uses: actions/upload-artifact@v4
+        with:
+          name: videos-${{ steps.range.outputs.from }}-${{ steps.range.outputs.to }}
+          path: |
+            video/out/*.mp4
+            video/out/*.txt
+          if-no-files-found: error
+          retention-days: 14

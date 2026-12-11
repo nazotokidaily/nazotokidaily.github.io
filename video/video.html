@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>毎日ナゾ解き ショート動画レンダラー</title>
+<style>
+/* 縦型ショート(9:16)。render(t) で t 秒目の絵になる */
+:root{--card:#ffffff;--ink:#2a1520;--sub:#7a5b6a;--acc:#f2c14e;--red:#ff4d6a}
+*{box-sizing:border-box;margin:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#7fd3f2}
+body{font-family:"Noto Sans CJK JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;color:var(--ink)}
+#stage{position:relative;width:540px;height:960px;overflow:hidden}
+canvas{position:absolute;inset:0;width:540px;height:960px}
+#world{position:absolute;inset:0}
+.l{position:absolute;left:0;right:0}
+.top{top:30px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;color:#0b3954}
+.brand{font-size:26px;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 #ffffffb0}
+.tag{background:var(--acc);color:var(--ink);font-weight:900;font-size:19px;padding:6px 16px;border-radius:999px;box-shadow:0 4px 0 #a07a12}
+.card{top:96px;left:26px;right:26px;background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 10px 0 #0003,0 24px 50px #0007;border:4px solid var(--acc)}
+.pic{background:#fbf3f6;border-bottom:3px dashed #ecdfe5;padding:16px 40px;color:var(--ink)}
+.pic svg{width:100%;height:auto;display:block}
+.qt{padding:16px 24px 22px;font-size:23px;line-height:1.55;font-weight:700}
+.qn{font-size:15px;color:#b0407a;font-weight:900;margin-bottom:4px}
+.hint{top:640px;left:26px;right:26px;background:#fff8e6;border:4px solid var(--acc);border-radius:18px;padding:16px 20px 14px;font-size:19px;line-height:1.5;font-weight:700;box-shadow:0 6px 0 #a07a12}
+.hint b{position:absolute;top:-17px;left:16px;background:var(--acc);font-size:15px;padding:2px 12px;border-radius:999px;font-weight:900}
+.cd{top:770px;display:flex;flex-direction:column;align-items:center;color:#0b3954}
+.ring{position:relative;width:140px;height:140px}
+.ring svg{width:140px;height:140px}
+.num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:62px;font-weight:900;text-shadow:0 3px 0 #ffffffb0}
+.cd p{font-size:19px;font-weight:900;margin-top:2px;letter-spacing:.1em}
+.intro{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0b3954;text-align:center}
+.intro h1{font-size:76px;font-weight:900;letter-spacing:.02em;display:flex}
+.intro h1 span{display:inline-block;text-shadow:0 4px 0 #ffffffcc}
+.intro p{font-size:30px;font-weight:900;margin-top:16px;color:var(--ink);background:var(--acc);padding:8px 22px;border-radius:999px;box-shadow:0 5px 0 #a07a12}
+.full{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 36px;color:#0b3954}
+.dots{font-size:72px;font-weight:900;text-shadow:0 3px 0 #ffffffb0}
+.k{font-size:30px;font-weight:900;color:#0b3954;letter-spacing:.2em}
+.a{font-size:104px;font-weight:900;color:#ff5e3a;line-height:1.1;margin:10px 0 28px;text-shadow:0 3px 0 #ffffffb0}
+.e{background:#fff;color:var(--ink);border-radius:22px;padding:22px 24px;font-size:21px;line-height:1.6;font-weight:700;text-align:left;border:4px solid var(--acc);box-shadow:0 8px 0 #0004}
+.big{font-size:52px;font-weight:900;line-height:1.25;text-shadow:0 3px 0 #ffffffb0;white-space:pre-line}
+.s{font-size:22px;margin-top:22px;color:var(--ink);background:var(--acc);padding:8px 20px;border-radius:999px;font-weight:900}
+#flash{position:absolute;inset:0;background:#fff;pointer-events:none}
+.genre{position:absolute;top:14px;left:14px;background:#0b3954;color:#fff;font-weight:900;font-size:17px;padding:5px 14px;border-radius:999px;box-shadow:0 3px 0 #0003}
+#q{white-space:pre-line}
+#chr{position:absolute;left:0;top:0;width:200px;height:200px;transform-origin:50% 100%}
+#chr svg{width:100%;height:100%;display:block}
+.igenre{font-size:22px;font-weight:900;color:#fff;background:#0b3954;padding:4px 16px;border-radius:999px;margin-top:12px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg"></canvas>
+  <div id="world">
+    <div class="l top" id="top"><span class="brand" id="brand"></span><span class="tag" id="tag"></span></div>
+    <div class="l card" id="card"><div class="pic" id="pic"></div><div class="genre" id="gn"></div><div class="qt"><div class="qn" id="qn"></div><div id="q"></div></div></div>
+    <div class="l hint" id="hint"><b>ヒント!</b><span id="ht"></span></div>
+    <div class="l cd" id="cd"><div class="ring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="#ffffffcc" stroke="#0b395422" stroke-width="12"/><circle id="arc" cx="70" cy="70" r="58" fill="none" stroke="#ff9f1c" stroke-width="12" stroke-linecap="round" transform="rotate(-90 70 70)" stroke-dasharray="364.4"/></svg><div class="num" id="num"></div></div><p id="cdl">シンキングタイム</p></div>
+    <div class="l intro" id="intro"><h1 id="ib"></h1><p id="ip"></p><div class="igenre" id="ig"></div></div>
+    <div class="l full" id="pre"><div class="dots" id="dots"></div></div>
+    <div class="l full" id="ans"><div class="k" id="ak">答え</div><div class="a" id="av"></div><div class="e" id="ae"></div></div>
+    <div class="l full" id="cta"><div class="big" id="cb"></div><div class="s" id="cs"></div></div>
+    <div id="chr"></div>
+  </div>
+  <canvas id="cf"></canvas>
+  <div id="flash"></div>
+</div>
+<script src="../chara.js"></script>
+<script src="fx.js"></script>
+<script src="../puzzles.js"></script>
+<script>
+{
+const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
+const $=id=>document.getElementById(id);
+const W=540,H=960,CD0=3,CDL=15,HINT=CD0+CDL/2,END=CD0+CDL,PRE=1.4,AT=END+PRE;
+window.duration=()=>S.showAnswer?END+PRE+9.6:END+4;
+window.timeline=()=>({cd0:CD0,cdl:CDL,hint:HINT,pre:END,ans:AT,cta:S.showAnswer?AT+6.6:END,total:duration()});
+window.setPuzzle=i=>{
+  const p=P[i];
+  $("brand").textContent=S.brand;$("tag").textContent=p.no;
+  $("pic").innerHTML=p.svg;$("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");
+  $("ht").textContent=p.hints[0]||"";$("gn").textContent=p.genre||"";$("ig").textContent="ジャンル:"+(p.genre||"");
+  $("ib").innerHTML=[...S.brand].map(c=>`<span>${c}</span>`).join("");$("ip").textContent=p.no+"「"+p.title+"」";
+  $("av").textContent=p.ans;$("ae").textContent=p.exp;
+  $("cb").textContent=S.showAnswer?"毎日1問\n新しいナゾ!":"答えは\nサイトで!";
+  $("cs").textContent=S.site;
+};
+const sh=(id,o,dx=0,dy=0,sc=1,rot=0)=>{const e=$(id);e.style.opacity=o;e.style.transform=`translate(${dx}px,${dy}px) scale(${sc}) rotate(${rot}deg)`;e.style.visibility=o>0.001?"visible":"hidden"};
+window.render=t=>{
+  const rem=Math.max(0,CDL-(t-CD0)),inCD=t>=CD0&&t<END;
+  FX.bg($("bg"),W,H,t);
+  // イントロ:一文字ずつ跳ねて登場
+  [...$("ib").children].forEach((s,k)=>{const x=(t-0.1-k*0.08)/0.35;s.style.transform=`translateY(${(1-back(x))*-80}px) scale(${0.3+0.7*back(x)})`;s.style.opacity=cl(x*3)});
+  const io=t<1.5?1:1-cl((t-1.5)/0.3);
+  sh("intro",io,0,0,1+0.25*cl((t-1.5)/0.3));
+  sh("ip",1,0,0,back((t-0.55)/0.35),(1-ease((t-0.55)/0.35))*-12);$("ip").style.opacity=cl((t-0.55)*5);
+  // 問題カード(弾んで登場)
+  const qa=(t-1.6)/0.45,qo=cl(qa*3);
+  sh("top",qo,0,-40*(1-ease(qa)));sh("card",t<END+0.3?qo:1-cl((t-END-0.3)/0.3),0,60*(1-ease(qa)),0.6+0.4*back(qa),(1-ease(qa))*-6);
+  // カウントダウン
+  const co=back((t-CD0+0.4)/0.4);sh("cd",t<END+0.3?cl((t-CD0+0.4)*4):1-cl((t-END-0.3)/0.3),0,0,co);
+  const n=Math.ceil(rem-1e-6),fr=(rem%1)||1,pop=1+0.3*Math.pow(cl((fr-0.75)/0.25),2);
+  $("num").textContent=n;$("num").style.transform=`scale(${inCD?pop:1})`;
+  $("arc").setAttribute("stroke-dashoffset",364.4*(1-rem/CDL));  // ヒント
+  const ha=(t-HINT)/0.45;sh("hint",$("ht").textContent?(t<END+0.3?cl(ha*3):1-cl((t-END-0.3)/0.3)):0,0,40*(1-ease(ha)),0.7+0.3*back(ha),(1-ease(ha))*4);
+  let flash=0,conf=-1;
+  if(S.showAnswer){
+    // 答えは…
+    const pa=t-END-0.3,dots=Math.min(3,Math.max(0,Math.floor(pa/0.3)));
+    $("dots").textContent="答えは"+["","・","・・","・・・"][dots];
+    sh("pre",t>=END+0.3&&t<AT?cl(pa*5):0,0,0,0.8+0.4*ease(pa/1.1));
+    // 正解(シンプルに表示)
+    const aa=t-AT,CT=AT+6.6;
+    sh("ans",aa>=0?(t<CT?cl(aa/0.3):1-cl((t-CT)/0.3)):0,0,0,0.94+0.06*ease(aa/0.4));
+    sh("ak",1);sh("av",1);sh("ae",1);
+    const ca=t-CT;sh("cta",cl(ca*4),0,0,back(ca/0.45));
+  }else{
+    sh("pre",0);sh("ans",0);const ca=t-END-0.3;sh("cta",cl(ca*4),0,0,back(ca/0.45));flash=ca>=0&&ca<0.3?(1-ca/0.3)*0.6:0;conf=ca;
+  }
+  // キャラクター(場面ごとに位置と表情を変える)
+  const CH=(x,y,size,mood,o=1)=>{const e=$("chr");e.innerHTML=FX.otter(mood,t);const bob=Math.sin(t*2.4)*5;
+    e.style.width=e.style.height=size+"px";e.style.left=x+"px";e.style.top=y+bob+"px";e.style.opacity=o;e.style.visibility=o>0.01?"visible":"hidden"};
+  const ctaT=S.showAnswer?AT+6.6:END+0.3;
+  if(t<1.8)CH(170,620,200,"happy",cl((t-0.4)*4)*(1-cl((t-1.5)/0.3)));
+  else if(t<END)CH(18,756,170,t<CD0?"normal":"think",cl((t-1.8)*4));
+  else if(S.showAnswer&&t<AT)CH(170,560,200,"think",1);
+  else if(S.showAnswer&&t<ctaT)CH(330,690,190,"happy",1);
+  else CH(170,600,200,"happy",cl((t-ctaT)*4));
+  $("flash").style.opacity=flash;
+  FX.confetti($("cf"),W,H,conf,W/2,H*0.4);
+};
+const sp=new URLSearchParams(location.search);
+setPuzzle(+(sp.get("i")||0));render(+(sp.get("t")||0));
+}
+</script>
+</body>
+</html>
