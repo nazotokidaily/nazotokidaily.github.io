@@ -280,6 +280,7 @@ a.today h3.t{font-size:clamp(22px,4.6vw,28px);margin:2px 0 10px}
 .list .item.here{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
 /* 過去問一覧はコンパクトに(番号・ジャンル・★を1行、タイトルを1行) */
 .list{gap:6px}
+.arch{font-size:20px;margin:18px 0 6px}.arch+.pnote{margin:0 0 8px}
 .list .item{padding:7px 46px 7px 12px;border-radius:14px;border-width:2px;line-height:1.45}
 .list .item .no{display:inline;font-size:12.5px}
 .list .item .lv{display:inline;font-size:11.5px;margin-left:6px;letter-spacing:-.5px}
@@ -515,7 +516,7 @@ const isLocked=i=>{if(i>=BASE||!pwActive()||passOK())return false;const R=releas
   if(R-1-i<(PW.freeDays||7)||i<(PW.freeIntro||0))return false;const r=ST[i];return!(r&&(r.done||r.h||r.miss))};
 function priceNote(){
   const d=pwStart(),fd=PW.freeDays||7,fi=PW.freeIntro||0;
-  const keep=`今日の問題と最近${fd}日分${fi?`、第1〜${fi}問の入門問題`:""}`;
+  const keep=`今日の問題と最近${fd}日分${fi?`、入門問題(${fi}問)`:""}`;
   if(!d)return`いまは、すべての問題を無料で遊べます。今後、公開から一定期間がたった過去問は有料(過去問パス)になる予定です。${keep}は、これからも無料です。`;
   if(!pwActive())return`いまは、すべての問題を無料で遊べます。${fmtDate(d)}から、公開から${fd}日以上たった過去問は有料(過去問パス ${PW.price||""})になります。${keep}は、これからも無料です。それまでに挑戦した問題は、その後も遊べます。`;
   return`${keep}は無料です。それより前の過去問は、過去問パス(${PW.price||""})で遊べます。有料化の前に挑戦した問題は、そのまま遊べます。${passOK()?"(過去問パスは有効です)":""}`;
@@ -675,16 +676,20 @@ function bind(i){
 }
 let lvFilter=0;
 const sortNew=()=>ST.sortNew!==false; // 最初は新しい順
+// 入門問題(初期解放の問題)の数。毎日の問題はその次から「第1問」と数える
+const INTRO=()=>Math.max(0,Math.min(BASE,FIRST-1));
 function arcListHTML(){
-  const R=released(),done=P.slice(0,R).filter((p,i)=>attempted(ST[i])).length;
-  let items=P.slice(0,R).map((p,i)=>({p,i})).filter(({p})=>!lvFilter||(p.level||1)==lvFilter);
-  if(sortNew())items.reverse();
+  const R=released(),NI=INTRO();
+  const pick=(a,b)=>{let it=P.slice(0,R).map((p,i)=>({p,i})).filter(({i})=>i>=a&&i<b).filter(({p})=>!lvFilter||(p.level||1)==lvFilter);if(sortNew())it.reverse();return it};
+  const row=({p,i})=>{const s=ST[i],lk=isLocked(i);
+    return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${isTodayI(i)?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`};
+  const sec=(t,note,it,empty)=>`<h2 class="arch">${t}</h2>${note?`<p class="pnote">${note}</p>`:""}<div class="list">${it.length?it.map(row).join(""):`<p>${empty}</p>`}</div>`;
+  const daily=pick(NI,R),intro=pick(0,Math.min(NI,R));
   return`<p class="pnote">${priceNote()}</p>
   <div class="bar2"><div class="filt" role="group" aria-label="難易度でしぼりこむ">${[0,1,2,3,4,5].map(l=>`<button class="fb" data-l="${l}" aria-pressed="${lvFilter==l}">${l?"★"+l:"すべて"}</button>`).join("")}</div>
   <div class="sort" role="group" aria-label="並び順"><button class="sb" data-sort="new" aria-pressed="${sortNew()}">新しい順</button><button class="sb" data-sort="old" aria-pressed="${!sortNew()}">古い順</button></div></div>
-  <div class="list">${items.length?"":`<p>この難易度の問題はまだありません。</p>`}${items.map(({p,i})=>{const s=ST[i];
-    const lk=isLocked(i);
-    return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${isTodayI(i)?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`}).join("")}</div>`;
+  ${sec("毎日の問題","毎日0時に1問ずつ増えます。",daily,R>NI?"この難易度の問題はまだありません。":`${launchText}から、毎日1問ずつ出題します。`)}
+  ${NI?sec("入門問題",`はじめての人向けの${NI}問。いつでも無料で遊べます。`,intro,"この難易度の問題はありません。"):""}`;
 }
 const renderArc=()=>{const b=$("#arcBox");if(b)b.innerHTML=arcListHTML()};
 document.addEventListener("click",e=>{
