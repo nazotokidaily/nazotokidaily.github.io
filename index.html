@@ -298,6 +298,7 @@ a.today h3.t{font-size:clamp(22px,4.6vw,28px);margin:2px 0 10px}
 footer{position:relative;z-index:1;text-align:center;font-size:13px;color:var(--sub);padding:0 16px 40px}
 footer a{margin:0 8px}
 .sample{font-size:13px;color:var(--sub)}
+.pvbar{position:sticky;top:64px;z-index:4;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#ff5e3a;color:#fff;font-weight:900;font-size:14px;padding:6px 12px}.pvbar button{border:2px solid #fff;background:transparent;color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;min-height:34px;cursor:pointer}
 .mokaabout{display:flex;align-items:center;gap:14px;margin:6px 0}
 .mokaabout .cat{width:120px;height:120px;flex:none}
 .mokaabout .cat svg{width:100%;height:100%;display:block}
@@ -326,8 +327,10 @@ const launchText=`${day0.getFullYear()}年${day0.getMonth()+1}月${day0.getDate(
 const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const BASE=P.length;
 // 公開日より前は、初期解放の問題(第1問〜第launchCount-1問)だけを出す。「今日の問題」は公開日から
-const preLaunch=()=>!S.showAll&&today()<day0;
-const released=()=>{if(S.showAll)return BASE;const d=Math.round((today()-day0)/864e5);return d<0?Math.min(BASE,FIRST-1):Math.min(BASE,FIRST+d)};
+// 全問を表示するか(設定の showAll か、この端末がプレビューモードの時)
+const allOpen=()=>S.showAll||!!(typeof ST==="object"&&ST.preview);
+const preLaunch=()=>!allOpen()&&today()<day0;
+const released=()=>{if(allOpen())return BASE;const d=Math.round((today()-day0)/864e5);return d<0?Math.min(BASE,FIRST-1):Math.min(BASE,FIRST+d)};
 const isTodayI=i=>!preLaunch()&&i===released()-1;
 // 記録(この端末だけに保存)
 const KEY="nazo-site-v1";let ST={};try{ST=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -927,7 +930,17 @@ function route(){
   if(h.startsWith("q-")){const n=parseInt(h.slice(2));if(n>=1&&n<=R)return play(n-1,isTodayI(n-1))}
   topPage();
 }
-addEventListener("hashchange",route);route();showInstBar();
+// ===== プレビューモード(運営者用):URLに ?preview=合言葉 を付けて開くと、この端末だけ未公開の問題も見られる。?preview=off でやめる =====
+function previewBar(){let b=$("#pvbar");if(!ST.preview){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="pvbar";b.className="pvbar";b.innerHTML=`<span>プレビュー中(この端末だけ、未公開の問題も表示)</span><button type="button" id="pvoff">やめる</button>`;document.querySelector("header").after(b)}}
+document.addEventListener("click",e=>{if(e.target.closest("#pvoff")){delete ST.preview;save();previewBar();route()}});
+async function previewCheck(){
+  const k=new URLSearchParams(location.search).get("preview");if(k===null)return;
+  if(k==="off")delete ST.preview;
+  else if(S.previewHash&&crypto.subtle){const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nazo-preview:"+k.trim())))).map(b=>b.toString(16).padStart(2,"0")).join("");if(h===S.previewHash)ST.preview=true}
+  save();history.replaceState(null,"",location.pathname+location.hash);previewBar();route();
+}
+addEventListener("hashchange",route);route();showInstBar();previewBar();previewCheck();
 loadPacks().then(()=>{const h=location.hash.slice(1);if(h.startsWith("x-"))route();else renderPrem()});
 }
 </script>
