@@ -17,7 +17,7 @@ window.SETTINGS = {
   showAnswer: true,   // false にするとショート動画は答えを出さず「答えはサイトで」で終わる
   longThink: 15,      // まとめ動画の考える時間(秒)
   launchDate: "2027-01-01", // サイトの公開日。この日より前は問題が表示されない
-  showAll: true,            // true のあいだは公開日に関係なく全問を表示(確認用)。本番前に false にもどす
+  showAll: false,           // true のあいだは公開日に関係なく全問を表示(確認用)。本番前に false にもどす
   launchCount: 21,          // 公開日に出ている問題数。第1問〜第20問は初期解放、第21問が1月1日の「今日の問題」。翌日から1日1問ずつ増える
   // 追加問題(有料パック)。いまは使わない。再開する時は { file: "premium/pack1.enc.json", buyUrl: "..." } を入れる
   packs: [],
