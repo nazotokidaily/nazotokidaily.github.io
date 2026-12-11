@@ -10,8 +10,36 @@ window.ADS_CONFIG = {
   mode: "demo",
   adUnitPath: "/0000000/nazo_rewarded",   // ←Google Ad Manager で作った広告ユニットのパスに変更
   dailyLimit: 5,
-  demoSeconds: 5
+  demoSeconds: 5,
+  // ページ内のバナー広告(Google AdSense)。2つとも入れると表示される。空のあいだは広告枠ごと非表示
+  adsenseClient: "",   // 例 "ca-pub-1234567890123456"(AdSense のサイト運営者ID)
+  adsenseSlot: ""      // 例 "1234567890"(AdSense で作ったディスプレイ広告ユニットのID)
 };
+
+// ===== バナー広告(AdSense)=====
+// ページの「広告枠」(class="ad")を見つけるたびに、本物の広告に入れかえる。設定が空なら枠を消す
+(() => {
+  const C = window.ADS_CONFIG;
+  const on = () => !!(C.adsenseClient && C.adsenseSlot);
+  let loaded = false;
+  const load = () => {
+    if (loaded) return; loaded = true;
+    const s = document.createElement("script");
+    s.async = true; s.crossOrigin = "anonymous";
+    s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(C.adsenseClient);
+    document.head.appendChild(s);
+  };
+  const fill = () => {
+    document.querySelectorAll(".ad:not([data-filled])").forEach(el => {
+      if (!on()) { el.remove(); return; }
+      el.dataset.filled = "1"; el.classList.add("live"); load();
+      el.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${C.adsenseClient}" data-ad-slot="${C.adsenseSlot}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+    });
+  };
+  const start = () => { fill(); const app = document.getElementById("app"); if (app) new MutationObserver(fill).observe(app, { childList: true, subtree: true }); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+})();
 
 // showRewarded() は、最後まで見たら true、途中で閉じたり広告がなかったら false を返す
 window.NAZO_ADS = (() => {
