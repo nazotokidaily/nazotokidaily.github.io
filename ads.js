@@ -12,7 +12,7 @@ window.ADS_CONFIG = {
   dailyLimit: 5,
   demoSeconds: 5,
   // ページ内のバナー広告(Google AdSense)。2つとも入れると表示される。空のあいだは広告枠ごと非表示
-  adsenseClient: "",   // 例 "ca-pub-1234567890123456"(AdSense のサイト運営者ID)
+  adsenseClient: "ca-pub-7450960817394711",   // AdSense のサイト運営者ID
   adsenseSlot: ""      // 例 "1234567890"(AdSense で作ったディスプレイ広告ユニットのID)
 };
 
@@ -24,6 +24,7 @@ window.ADS_CONFIG = {
   let loaded = false;
   const load = () => {
     if (loaded) return; loaded = true;
+    if (document.querySelector('script[src*="adsbygoogle.js"]')) return;  // index.html で読みこみ済み
     const s = document.createElement("script");
     s.async = true; s.crossOrigin = "anonymous";
     s.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + encodeURIComponent(C.adsenseClient);
