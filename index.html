@@ -324,7 +324,10 @@ const FIRST=Math.max(1,S.launchCount||1);
 const launchText=`${day0.getFullYear()}年${day0.getMonth()+1}月${day0.getDate()}日`;
 const today=()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const BASE=P.length;
-const released=()=>{if(S.showAll)return BASE;const d=Math.round((today()-day0)/864e5);return d<0?0:Math.min(BASE,FIRST+d)};
+// 公開日より前は、初期解放の問題(第1問〜第launchCount-1問)だけを出す。「今日の問題」は公開日から
+const preLaunch=()=>!S.showAll&&today()<day0;
+const released=()=>{if(S.showAll)return BASE;const d=Math.round((today()-day0)/864e5);return d<0?Math.min(BASE,FIRST-1):Math.min(BASE,FIRST+d)};
+const isTodayI=i=>!preLaunch()&&i===released()-1;
 // 記録(この端末だけに保存)
 const KEY="nazo-site-v1";let ST={};try{ST=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
@@ -628,9 +631,9 @@ async function makeShot(i){
 function bind(i){
   const p=P[i],s=st(i),f=$("#f");
   if(f)f.addEventListener("submit",e=>{e.preventDefault();const v=norm($("#a").value);if(!v)return;
-    if([...p.ok,p.ans].map(norm).includes(v)){tStop();s.done=true;s.cleared=true;justGot=award(i)?i:null;save();play(i,i===released()-1);showInstBar();window.scrollTo({top:0,behavior:"smooth"})}
+    if([...p.ok,p.ans].map(norm).includes(v)){tStop();s.done=true;s.cleared=true;justGot=award(i)?i:null;save();play(i,isTodayI(i));showInstBar();window.scrollTo({top:0,behavior:"smooth"})}
     else{s.miss++;save();const m=$("#msg");m.textContent="ちがうみたい。もう一度考えてみよう。";m.className="msg ng";f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake");setMoka("think","うーん、ちがうみたい…。ヒントを見てもいいよ。")}});
-  if(p.type&&!s.done)setupPlay(i,()=>{tStop();s.done=true;s.cleared=true;justGot=award(i)?i:null;save();play(i,i===released()-1);showInstBar();window.scrollTo({top:0,behavior:"smooth"})},
+  if(p.type&&!s.done)setupPlay(i,()=>{tStop();s.done=true;s.cleared=true;justGot=award(i)?i:null;save();play(i,isTodayI(i));showInstBar();window.scrollTo({top:0,behavior:"smooth"})},
     r=>{s.miss++;save();const m=$("#msg");m.textContent=r;m.className="msg ng";setMoka("think","うーん、ちがうみたい…。ヒントを見てもいいよ。")});
   refreshHints=()=>{const h=$(".hints");if(!h)return;h.innerHTML=hintsHTML(p,s);$("#hb")?.addEventListener("click",hintClick)};
   const hintClick=()=>{
@@ -652,10 +655,10 @@ function bind(i){
       if(!b.dataset.arm){b.dataset.arm="1";b.textContent=`本当に答えを見る?(もう一度押すと${ANS_COST}ポイント使う)`;b.classList.add("arm");
         setMoka("think","あきらめちゃう?もう少し考えてみるのもアリだよ。");return}
       ST.pts-=ANS_COST;showPts(true)}
-    tStop();s.done=true;s.gave=true;s.seen=true;justGot=null;save();play(i,i===released()-1)};
+    tStop();s.done=true;s.gave=true;s.seen=true;justGot=null;save();play(i,isTodayI(i))};
   $("#hb")?.addEventListener("click",hintClick);
   $("#gu")?.addEventListener("click",giveUp);
-  $("#rs")?.addEventListener("click",()=>{resetForRetry(i);play(i,i===released()-1)});
+  $("#rs")?.addEventListener("click",()=>{resetForRetry(i);play(i,isTodayI(i))});
   if(s.done)makeShot(i).then(blob=>{
     const img=$("#shimg");if(!img||!blob)return;const url=URL.createObjectURL(blob);img.src=url;
     $("#shnote").textContent="うまく保存できない時は、画像を長押し(パソコンは右クリック)して保存してね";
@@ -681,7 +684,7 @@ function arcListHTML(){
   <div class="sort" role="group" aria-label="並び順"><button class="sb" data-sort="new" aria-pressed="${sortNew()}">新しい順</button><button class="sb" data-sort="old" aria-pressed="${!sortNew()}">古い順</button></div></div>
   <div class="list">${items.length?"":`<p>この難易度の問題はまだありません。</p>`}${items.map(({p,i})=>{const s=ST[i];
     const lk=isLocked(i);
-    return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${i===R-1?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`}).join("")}</div>`;
+    return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${isTodayI(i)?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`}).join("")}</div>`;
 }
 const renderArc=()=>{const b=$("#arcBox");if(b)b.innerHTML=arcListHTML()};
 document.addEventListener("click",e=>{
@@ -735,7 +738,7 @@ document.addEventListener("submit",async e=>{
 });
 function todayHTML(){
   const R=released();
-  if(R<1)return`<p>${launchText}に公開します。お楽しみに!</p>`;
+  if(R<1||preLaunch())return`<p>${launchText}に「今日の問題」の公開が始まります。お楽しみに!${R?`<br>それまでは<a href="#archive">過去問一覧</a>の${R}問に挑戦できます。`:""}</p>`;
   const i=R-1,p=P[i],s=ST[i];
   const lab=cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦";
   const again=!!(s&&s.done);  // 解き終わっている→「もう一度解く」で解き直し
@@ -788,7 +791,7 @@ function topPage(){
     </div>
   </section>
   <nav class="menu" aria-label="メニュー">
-    ${item(R?linkTo(R-1):"#today","today","今日の問題",p?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦"}`:`${launchText}公開`)}
+    ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦"}`:`${launchText}公開`)}
     ${item("#archive","archive","過去問一覧","これまでの問題にいつでも挑戦できます")}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
   </nav>
@@ -916,7 +919,7 @@ function route(){
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
   if(h.startsWith("retry-")){const n=parseInt(h.slice(6));if(n>=1&&n<=R){if(st(n-1).done)resetForRetry(n-1);location.replace("#q-"+n);return}}
-  if(h.startsWith("q-")){const n=parseInt(h.slice(2));if(n>=1&&n<=R)return play(n-1,n===R)}
+  if(h.startsWith("q-")){const n=parseInt(h.slice(2));if(n>=1&&n<=R)return play(n-1,isTodayI(n-1))}
   topPage();
 }
 addEventListener("hashchange",route);route();showInstBar();
