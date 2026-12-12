@@ -733,8 +733,15 @@ Q("数",3,"ハエと自転車",
  "2台は合わせて時速20kmで近づくので、1時間後に出会います。ハエは1時間飛び続けたので15kmです。",
  ["ハエの往復を1回ずつ足していくのは、ものすごく大変。","2台は1時間に10km+10km=20km近づく。20km離れているから、ちょうど1時間で出会う。","ハエはその1時間ずっと時速15kmで飛んでいたから、15km!"],
  "天才数学者フォン・ノイマンがこの問題を一瞬で答え、「近道に気づいたの?」と聞かれて「いや、無限級数を計算した」と答えた、という有名な話があります。",
- SVG(`<line x1="20" y1="150" x2="320" y2="150" stroke="currentColor" stroke-width="3"/>`+T(50,136,"🚲",30)+T(290,136,"🚲",30)+T(170,70,"ハエ 時速15km",18)+T(170,182,"20km",18))),
-Q("数",4,"13日の金曜日",
+ SVG((()=>{const bike=(cx,d)=>{const y=136,r=[cx-14*d,y],f=[cx+14*d,y],c=[cx-2*d,y],st=[cx-8*d,114],h=[cx+10*d,112],L=(a,b)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>`;
+  return`<circle cx="${r[0]}" cy="${y}" r="14" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="${f[0]}" cy="${y}" r="14" fill="none" stroke="currentColor" stroke-width="3"/>`+L(r,c)+L(c,st)+L(r,st)+L(st,h)+L(c,h)+L(h,f)+L([h[0]+5*d,h[1]-5],[h[0]-1*d,h[1]-5])+L([st[0]-3*d,st[1]-4],[st[0]+3*d,st[1]-4])};
+  return`<line x1="14" y1="150" x2="326" y2="150" stroke="currentColor" stroke-width="3"/>`
+  +`<line x1="50" y1="12" x2="50" y2="108" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/><line x1="290" y1="12" x2="290" y2="108" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4"/>`
+  +ARW(170,24,52,24)+ARW(170,24,288,24)+T(170,16,"20km",17)
+  +`<path d="M62 100 L278 88 L62 76 L278 64 L62 54 L170 46" fill="none" stroke="#ff5e3a" stroke-width="3" stroke-dasharray="6 4" stroke-linejoin="round"/>`
+  +T(182,52,"🪰",24)+T(170,124,"ハエが何度も往復",14,{f:"#ff5e3a"})
+  +bike(50,1)+bike(290,-1)+ARW(82,136,114,136)+ARW(258,136,226,136)
+  +T(50,174,"時速10km",15)+T(290,174,"時速10km",15)+T(170,174,"ハエは時速15km",15,{f:"#ff5e3a"})})())),Q("数",4,"13日の金曜日",
  "1年のうちに「13日の金曜日」は、多いときで何回ある?",
  ["各月の13日が何曜日になるかを考えよう。","1月13日が月曜日なら、2月13日は木曜日(31日後)。","うるう年かどうかや、1月13日の曜日を変えて調べてみよう。"],
  ["3","3回","三回"],"3回",
@@ -2255,7 +2262,8 @@ Q("論理",4,"21を言ったら勝ち",
 );
 // 追加問題に番号をつける(基礎の後ろから Q.1, Q.2…)
 { const P = window.PUZZLES, NI = Math.max(0, (window.SETTINGS.launchCount || 1) - 1);
-  P.forEach((q, i) => { if (!q.no) q.no = `Q.${i - NI + 1}`; }); }
+  { const k = P.findIndex(q => q.title === "ハエと自転車"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 1, 0, f); } }   // 2問目(Q.2)に移動
+  P.forEach((q, i) => { if (!q.no || (i >= NI && /^Q\./.test(q.no))) q.no = `Q.${i - NI + 1}`; }); }
 }
 
 // ===== 基礎問題(初期解放の問題)を「基礎◯」の番号順(やさしい→むずかしい)に並べる =====
