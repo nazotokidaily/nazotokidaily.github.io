@@ -515,7 +515,7 @@ function setupPlay(i,onSolved,onWrong){
   }else if(p.type=="select"){
     let sel=new Set();
     const draw=()=>{box.innerHTML=`<div class="pick">${p.cards.map(c=>`<button class="card2${c.length>1?" long":""}" data-c="${esc(c)}" aria-pressed="${sel.has(c)}">${esc(c)}</button>`).join("")}</div><p class="status" style="text-align:center">選んだもの:${sel.size?[...sel].join("・"):"なし"}</p>`};
-    box.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);draw()};
+    box.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;if(sel.has(c))sel.delete(c);else{if(p.sol.length===1)sel.clear();sel.add(c)}draw()};   // 答えが1つだけの問題は、1つしか選べない(別のを押すと選びなおし)
     check=()=>sel.size&&[...sel].sort().join()===[...p.sol].sort().join()?true:"ちがうみたい。もう一度考えてみよう。";
     reset=()=>{sel=new Set();draw()};draw();
   }
