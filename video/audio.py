@@ -1,11 +1,14 @@
 """BGMと効果音をその場で合成する(音源ファイル不要・著作権フリーのオリジナル)。
-近未来っぽいシンセ(スーパーソウ・FMベル・サブベース)+ディレイ+リバーブ、ステレオ。"""
+落ち着いた雰囲気:ドラムなし、低音を強くしない、鋭い音を使わない。
+やわらかいパッド+オルゴールのような小さな音+ごく軽い残響。全体の音量も小さめ(save の LUFS_TARGET)。"""
 import wave
 import numpy as np
 from scipy.signal import butter, lfilter, fftconvolve
 
 SR = 44100
 _rng = np.random.default_rng(7)
+LUFS_TARGET = -21.0   # 全体の音量のめやす(YouTubeの標準 -14 より、かなり小さめ)
+PEAK_LIMIT = 0.45     # 一番大きい瞬間でもこの値(約 -7dB)を超えない
 
 
 def hz(n):
@@ -16,12 +19,6 @@ def tt(sec):
     return np.arange(int(sec * SR)) / SR
 
 
-def adsr(n, a=0.005, d=0.1, s=0.0, r=0.05):
-    x = np.arange(n) / SR
-    e = np.where(x < a, x / max(a, 1e-6), s + (1 - s) * np.exp(-(x - a) / max(d, 1e-6)))
-    return e * np.clip((n / SR - x) / max(r, 1e-6), 0, 1)
-
-
 def noise(sec):
     return _rng.uniform(-1, 1, int(sec * SR))
 
@@ -29,10 +26,6 @@ def noise(sec):
 def filt(sig, f, kind="low", order=2):
     b, a = butter(order, min(f, SR / 2 - 100) / (SR / 2), btype=kind)
     return lfilter(b, a, sig, axis=-1)
-
-
-def saw(f, sec, ph=0.0):
-    return 2 * ((f * tt(sec) + ph) % 1.0) - 1
 
 
 def stereo(sig, pan=0.0):
@@ -46,28 +39,15 @@ _IR = None
 
 
 def reverb(sig, mix=0.3, size=1.8):
-    """きらっと広がる空間(ステレオのリバーブ)"""
+    """やわらかく広がる空間(高い音を落とした、暗めの残響)"""
     global _IR
     if _IR is None:
         n = int(size * SR)
-        dec = np.exp(-tt(size) * 3.2)
-        _IR = np.vstack([filt(noise(size), 6000) * dec, filt(noise(size), 6000) * dec]) * 0.06
+        dec = np.exp(-tt(size) * 3.0)
+        _IR = np.vstack([filt(noise(size), 3500) * dec, filt(noise(size), 3500) * dec]) * 0.06
     s = stereo(sig)
     wet = np.vstack([fftconvolve(s[0], _IR[0])[: s.shape[1]], fftconvolve(s[1], _IR[1])[: s.shape[1]]])
     return s * (1 - mix) + wet * mix * 3
-
-
-def pingpong(sig, delay, fb=0.45, n=5):
-    """左右に跳ねるディレイ"""
-    s = stereo(sig)
-    d = int(delay * SR)
-    out = np.zeros((2, s.shape[1] + d * n))
-    out[:, : s.shape[1]] += s
-    mono = s.mean(0)
-    for k in range(1, n + 1):
-        ch = k % 2
-        out[ch, k * d: k * d + len(mono)] += filt(mono, 5000) * (fb ** k)
-    return out
 
 
 class Mix:
@@ -84,9 +64,19 @@ class Mix:
         self.buf[:, i:e] += s[:, : e - i] * vol
 
     def save(self, path):
-        b = self.buf[:, : int(self.sec * SR)]
-        b = np.tanh(b * 1.2) / np.tanh(1.2)
-        b = b / max(1e-9, np.max(np.abs(b))) * 0.9
+        b = self.buf[:, : int(self.sec * SR)].copy()
+        # 目標の音量(LUFS)にそろえる。ただし一番大きい瞬間が PEAK_LIMIT を超えない範囲で
+        mono = b.mean(0)
+        hp = filt(mono, 60, "high")                         # 聞こえない低音は音量の計算から外す
+        win = int(0.4 * SR)
+        ms = np.array([(hp[i:i + win] ** 2).mean() for i in range(0, max(1, len(hp) - win), win // 2)])
+        ms = ms[ms > 1e-9 * ms.max()] if ms.max() > 0 else ms
+        loud = -0.691 + 10 * np.log10(max(ms.mean(), 1e-12) * 1.0)   # おおよその LUFS(簡易)
+        gain = 10 ** ((LUFS_TARGET - loud) / 20)
+        b = b * gain
+        pk = np.max(np.abs(b))
+        if pk > PEAK_LIMIT:
+            b = b * (PEAK_LIMIT / pk)
         with wave.open(str(path), "wb") as w:
             w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
             w.writeframes((b.T * 32767).astype("<i2").tobytes())
@@ -96,184 +86,132 @@ def cut(m, sec):
     return m.buf[:, : int(sec * SR)]
 
 
-# ---------- 音色 ----------
-def supersaw(notes, sec, cutoff=2400):
-    """厚みのあるパッド(デチューンした7本のノコギリ波×和音)"""
-    L = np.zeros(int(sec * SR)); R = np.zeros_like(L)
+# ---------- 音色(どれも、出だしをなだらかにして「ポン」と鋭く鳴らさない) ----------
+def soft(n, sec=1.2, dec=3.5, bright=0.22, att=0.012):
+    """オルゴールのようなやわらかい音。丸い正弦波が中心で、倍音は少しだけ"""
+    x = tt(sec)
+    f = hz(n)
+    s = (np.sin(2 * np.pi * f * x)
+         + bright * np.sin(2 * np.pi * 2 * f * x) * np.exp(-x * dec * 1.2)
+         + bright * 0.25 * np.sin(2 * np.pi * 3 * f * x) * np.exp(-x * dec * 2.4))
+    env = np.minimum(1.0, x / att) ** 2 * np.exp(-x * dec) * np.clip((sec - x) / 0.04, 0, 1)
+    return s * env
+
+
+def pad(notes, sec, cutoff=1100, att=1.1, rel=1.1):
+    """ゆっくり立ち上がる、やわらかいパッド(少しずらした正弦波の重ね+高音をカット)"""
+    x = tt(sec)
+    L = np.zeros_like(x); R = np.zeros_like(x)
     for n in notes:
-        for k, dt in enumerate([-0.18, -0.11, -0.05, 0, 0.05, 0.11, 0.18]):
-            w = saw(hz(n) * 2 ** (dt / 12), sec, ph=k * 0.137)
-            (L if k % 2 else R)[:] += w
-            if k == 3:
-                L += w
+        f = hz(n)
+        for d, side in ((-0.0035, L), (0.0035, R), (0.0, L), (0.0, R)):
+            side += np.sin(2 * np.pi * f * (1 + d) * x) + 0.18 * np.sin(2 * np.pi * 2 * f * (1 + d) * x + 0.7)
     s = np.vstack([L, R]) / (len(notes) * 4)
     s = filt(s, cutoff)
-    return s * adsr(s.shape[1], 0.25, 2.0, 0.75, 0.4)
+    env = np.minimum(1.0, x / att) ** 2 * np.clip((sec - x) / rel, 0, 1) ** 2
+    return s * env
 
 
-def fmbell(n, sec=0.6, ratio=3.5, idx=2.5, dec=5.0):
-    """近未来っぽいFMベル"""
-    x = tt(sec)
-    mod = np.sin(2 * np.pi * hz(n) * ratio * x) * idx * np.exp(-x * dec * 1.5)
-    return np.sin(2 * np.pi * hz(n) * x + mod) * np.exp(-x * dec) * adsr(len(x), 0.002, 9, 1, 0.03)
+def breath(sec, lo=300, hi=2200, peak=0.5):
+    """息のような、ごくやわらかい風の音(ゆっくり出て、ゆっくり消える)"""
+    x = np.linspace(0, 1, int(sec * SR))
+    n = filt(filt(noise(sec), hi), lo, "high")
+    return n * np.sin(np.pi * x) ** 2 * peak
 
 
-def sub(n, sec):
-    x = tt(sec)
-    return (np.sin(2 * np.pi * hz(n) * x) + 0.25 * np.tanh(3 * np.sin(2 * np.pi * hz(n) * x))) * adsr(len(x), 0.005, 9, 1, 0.03)
-
-
-def kick():
-    x = tt(0.35)
-    f = 45 + 120 * np.exp(-x * 35)
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 9) * 1.1
-
-
-def clap():
-    s = np.zeros(int(0.25 * SR))
-    for k, o in enumerate([0, 0.011, 0.022]):
-        i = int(o * SR); n = filt(noise(0.25), 1200, "high")[: len(s) - i]
-        s[i:] += n * np.exp(-tt(0.25)[: len(s) - i] * (40 if k < 2 else 14))
-    return filt(s, 7000) * 0.7
-
-
-def hat(open_=False):
-    l = 0.18 if open_ else 0.05
-    return filt(noise(l), 8000, "high") * np.exp(-tt(l) * (18 if open_ else 80)) * 0.5
-
-
-def blip(up=True):
-    """ピッという電子音(カウント用)"""
-    x = tt(0.09)
-    f = (1800 if up else 1400) * (1 + 0.3 * np.exp(-x * 60))
-    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 45)
-
-
-tick = lambda hi=False: blip()
+# ---------- 効果音 ----------
+def tick(hi=False):
+    """カウントの音:小さな、まるい「コツ」"""
+    return soft(79 if hi else 74, 0.16, 28, 0.1, 0.006)
 
 
 def whoosh(sec=0.5):
-    """シュッと通り過ぎるSF風の音"""
-    n = noise(sec)
-    x = np.linspace(0, 1, len(n))
-    out = np.zeros_like(n)
-    for k, f in enumerate([600, 1500, 3500, 7000]):  # 帯域をずらして重ね、上昇感を出す
-        band = filt(filt(n, f * 1.4), f * 0.7, "high")
-        out += band * np.exp(-((x - 0.3 - k * 0.12) ** 2) / 0.02)
-    return reverb(out * 2.0, 0.35)
+    """場面が切りかわる、やわらかい風の音"""
+    return reverb(breath(sec, 350, 1800, 0.9), 0.3)
 
 
 def sparkle():
-    """キラリン(ヒント登場)"""
+    """ヒントが出る音:やさしい3つのベル"""
     m = Mix(2.0)
-    for k, n in enumerate([88, 91, 95, 100, 103]):
-        m.add(fmbell(n, 0.5, 2.0, 1.2, 9), k * 0.045, 0.22, pan=-0.6 + k * 0.3)
-    return reverb(cut(m, 2.0), 0.45)
+    for k, n in enumerate([84, 88, 91]):
+        m.add(soft(n, 1.6, 3.2, 0.18), k * 0.12, 0.22, pan=-0.3 + k * 0.3)
+    return reverb(cut(m, 2.0), 0.4)
 
 
 def jingle():
-    """オープニングのジングル(上昇するFMアルペジオ→和音)"""
+    """オープニング:やわらかく上がる3音と、やさしい和音"""
     m = Mix(3.0)
-    for k, n in enumerate([69, 76, 81, 83, 88]):
-        m.add(pingpong(fmbell(n, 0.4, 3.5, 2.2, 7), 0.12, 0.35, 3), k * 0.07, 0.28)
-    m.add(supersaw([57, 64, 69, 71, 76], 1.6, 3500), 0.35, 0.9)
-    m.add(sub(45, 1.0), 0.35, 0.35)
-    m.add(kick(), 0.35, 0.6)
-    m.add(fmbell(93, 1.4, 2.0, 1.0, 2.5), 0.35, 0.15)
-    return reverb(cut(m, 3.0), 0.3)
+    for k, n in enumerate([72, 76, 79]):
+        m.add(soft(n, 1.8, 2.8, 0.2), k * 0.22, 0.3, pan=-0.2 + k * 0.2)
+    m.add(pad([60, 64, 67, 71], 2.6, 900, 0.5, 1.4), 0.3, 0.35)
+    return reverb(cut(m, 3.0), 0.35)
 
 
 def drumroll(sec=1.3):
-    """「答えは…」のライザー(ノイズとシンセがせり上がる)"""
-    x = tt(sec); p = x / sec
-    n = noise(sec)
-    rise = filt(n, 1500, "high") * p ** 2 * 0.5
-    f = 200 * 2 ** (p * 3)
-    tone = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.15 * p
+    """「答えは」のあいだ:ゆっくりふくらむ、やさしい響き(ドラムや連打は使わない)"""
     m = Mix(sec)
-    m.add(rise + tone, 0, 1.0)
-    t = 0.0
-    while t < sec - 0.05:  # 細かくなっていくパルス
-        m.add(blip(False) * (0.2 + 0.5 * t / sec), t, 0.6, pan=0.4 if int(t * 20) % 2 else -0.4)
-        t += 0.16 - 0.11 * t / sec
-    return reverb(cut(m, sec), 0.3)
+    m.add(pad([55, 62], sec, 800, sec * 0.8, 0.3), 0, 0.5)
+    m.add(breath(sec, 400, 1500, 0.25), 0, 1.0)
+    return reverb(cut(m, sec), 0.25)
 
 
 def fanfare():
-    """正解の音(控えめな、やわらかいベルの和音)"""
-    m = Mix(2.5)
-    for k, n in enumerate([76, 81, 85, 88]):
-        m.add(fmbell(n, 1.6, 2.0, 0.8, 2.8), k * 0.06, 0.12, pan=-0.45 + k * 0.3)
-    m.add(supersaw([69, 73, 76, 81], 1.6, 1800), 0.05, 0.25)
-    return reverb(cut(m, 2.5), 0.4)
+    """正解:ふわっとほどける、やさしいベルの和音"""
+    m = Mix(3.0)
+    for k, n in enumerate([72, 76, 79, 84]):
+        m.add(soft(n, 2.4, 2.2, 0.15), k * 0.09, 0.2, pan=-0.3 + k * 0.2)
+    m.add(pad([60, 64, 67], 2.4, 800, 0.35, 1.2), 0.0, 0.25)
+    return reverb(cut(m, 3.0), 0.4)
 
 
-def bgm(sec, bpm=118):
-    """シンキングタイムのBGM。近未来系のシンセポップ。
-    Fmaj7 - G6 - Em7 - Am9 の4小節ループ、サブベースとパッドはキックに合わせてうねる(サイドチェイン)"""
+def page():
+    """解説のページ送り:ごく小さなやわらかい音"""
+    return reverb(soft(79, 0.6, 7, 0.1, 0.01) * 0.6, 0.25)
+
+
+# ---------- BGM ----------
+# C - Am - F - G の、おだやかな4小節(明るすぎず、暗すぎない)
+_CH = [
+    (48, [60, 64, 67, 71], [72, 76, 79, 76]),   # Cmaj7
+    (45, [57, 60, 64, 67], [69, 72, 76, 72]),   # Am7
+    (41, [57, 60, 64, 65], [72, 69, 76, 69]),   # Fmaj7
+    (43, [59, 62, 64, 67], [71, 74, 79, 74]),   # G6
+]
+
+
+def bgm(sec, bpm=68):
+    """シンキングタイムのBGM。ドラムなし。ゆっくりしたパッドと、ぽつぽつ鳴る小さなオルゴール"""
     beat = 60 / bpm
     total = int(sec * SR)
-    chords = [(41, [65, 69, 72, 76]), (43, [67, 71, 74, 76]), (40, [64, 67, 71, 74]), (45, [69, 72, 76, 71 + 12])]
-    arps = [[77, 81, 84, 88], [79, 83, 86, 88], [76, 79, 83, 86], [81, 84, 88, 83]]
-    music = Mix(sec + 2)
-    drums = Mix(sec + 2)
-    nb = int(sec / beat) + 1
-    for b in range(nb):
-        tb = b * beat
-        bar = (b // 4) % 4
-        root, ch = chords[bar]
-        if b % 4 == 0:
-            music.add(supersaw(ch, beat * 4 + 0.3, 2200 + 600 * (bar % 2)), tb, 0.55)
-        for h in range(2):  # サブベース(8分)
-            music.add(sub(root, beat / 2 * 0.95), tb + h * beat / 2, 0.42)
-        drums.add(kick(), tb, 0.75)
-        if b % 2 == 1:
-            drums.add(reverb(clap(), 0.35), tb, 0.35)
-        drums.add(hat(), tb + beat / 2, 0.35, pan=0.3)
-        for k in range(4):
-            drums.add(hat(), tb + k * beat / 4, 0.12, pan=-0.3)
-        for k in range(4):  # FMベルのアルペジオ(16分・ピンポンディレイ)
-            n = arps[bar][(k + b) % 4]
-            music.add(fmbell(n, 0.35, 3.5, 1.8, 9), tb + k * beat / 4, 0.09, pan=-0.5 if k % 2 else 0.5)
-    # サイドチェイン(キックのたびにパッドとベースが少し引っ込む)
-    pump = np.ones(music.buf.shape[1])
-    x = np.arange(int(beat * SR)) / SR
-    shape = 1 - 0.55 * np.exp(-x * 9)
-    for b in range(nb):
-        i = int(b * beat * SR)
-        e = min(len(pump), i + len(shape))
-        pump[i:e] = shape[: e - i]
-    music.buf *= pump
-    m = music.buf[:, :total]
-    m = pingpong(m, beat * 0.75, 0.3, 3)[:, :total] * 0.8 + reverb(m, 0.25) * 0.4
-    out = m + drums.buf[:, :total]
-    fade = int(0.3 * SR)
-    out[:, :int(0.25 * SR)] *= np.linspace(0, 1, int(0.25 * SR))
-    out[:, -fade:] *= np.linspace(1, 0, fade)
-    return out
-
-
-def bgm_soft(sec, bpm=84):
-    """解説中のおだやかなBGM(ドラムなし。パッドとベルだけ)"""
-    beat = 60 / bpm
     m = Mix(sec + 2)
-    chords = [[65, 69, 72, 76], [67, 71, 74, 79], [64, 67, 71, 74], [69, 72, 76, 79]]
     nb = int(sec / beat) + 1
     for b in range(nb):
         tb = b * beat
-        ch = chords[(b // 4) % 4]
+        root, ch, arp = _CH[(b // 4) % 4]
         if b % 4 == 0:
-            m.add(supersaw(ch, beat * 4 + 0.6, 1300), tb, 0.35)
-            m.add(sub(ch[0] - 24, beat * 4), tb, 0.12)
-        if b % 2 == 0:
-            m.add(fmbell(ch[(b // 2) % 4] + 12, 1.2, 2.0, 0.9, 3.0), tb, 0.06, pan=-0.4 if b % 4 else 0.4)
-    out = m.buf[:, : int(sec * SR)]
-    out = pingpong(out, beat * 0.75, 0.3, 3)[:, : int(sec * SR)] * 0.7 + reverb(out, 0.3) * 0.5
-    f = int(0.6 * SR)
+            m.add(pad(ch, beat * 4 + 1.4, 1000, 1.2, 1.4), tb, 0.55)
+            m.add(pad([root], beat * 4 + 1.4, 300, 1.2, 1.4), tb, 0.35)       # 低音はごく控えめ
+        if b % 2 == 0 or b % 4 == 3:                                          # 全部の拍では鳴らさず、間をあける
+            m.add(soft(arp[b % 4], 1.6, 3.0, 0.2), tb, 0.13, pan=-0.35 if (b // 2) % 2 else 0.35)
+    out = reverb(m.buf[:, :total], 0.35)
+    f = int(0.8 * SR)
     out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
     return out
 
 
-def page():
-    """解説のページめくり音"""
-    return reverb(fmbell(84, 0.25, 1.5, 0.6, 14) * 0.6, 0.3)
+def bgm_soft(sec, bpm=56):
+    """解説中のBGM。さらに静かに。パッドと、ときどき小さなベル"""
+    beat = 60 / bpm
+    m = Mix(sec + 2)
+    nb = int(sec / beat) + 1
+    for b in range(nb):
+        tb = b * beat
+        root, ch, arp = _CH[(b // 4) % 4]
+        if b % 4 == 0:
+            m.add(pad(ch, beat * 4 + 1.6, 900, 1.4, 1.6), tb, 0.5)
+        if b % 4 == 2:
+            m.add(soft(arp[1] + 0, 2.0, 2.6, 0.15), tb, 0.08, pan=-0.3 if (b // 4) % 2 else 0.3)
+    out = reverb(m.buf[:, : int(sec * SR)], 0.4)
+    f = int(0.9 * SR)
+    out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
+    return out

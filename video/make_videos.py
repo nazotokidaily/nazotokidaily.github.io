@@ -15,22 +15,23 @@ from render import render_many
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
-ANSWER_VOL = 0.3   # 正解の音の大きさ(大きいと感じたら下げる)
+ANSWER_VOL = 0.5   # 正解の音の大きさ(全体の音量は audio.py の LUFS_TARGET で決まる)
 
 
 def make_audio(path, tl, show_answer):
     m = A.Mix(tl["total"])
-    m.add(A.jingle(), 0.05, 0.6)
-    m.add(A.whoosh(0.5), 1.35, 0.5)                       # 問題カード登場
-    m.add(A.bgm(tl["cdl"]), tl["cd0"], 0.55)              # シンキングタイムBGM
+    m.add(A.jingle(), 0.05, 0.7)
+    m.add(A.whoosh(0.5), 1.35, 0.4)                       # 問題カード登場
+    m.add(A.bgm(tl["cdl"]), tl["cd0"], 0.8)              # シンキングタイムBGM
     for k in range(int(tl["cdl"])):                       # カウント音(BGMの上に軽く)
-        m.add(A.tick(), tl["cd0"] + k, 0.1)
-    m.add(A.sparkle(), tl["hint"], 0.5)                   # ヒント
+        m.add(A.tick(), tl["cd0"] + k, 0.12)
+    m.add(A.sparkle(), tl["hint"], 0.7)                   # ヒント
     if show_answer:
         m.add(A.drumroll(tl["ans"] - tl["pre"] - 0.05), tl["pre"], 0.7)
         m.add(A.fanfare(), tl["ans"], ANSWER_VOL)
-        m.add(A.whoosh(0.4), tl["cta"] - 0.1, 0.4)
-        m.add(A.sparkle(), tl["cta"], 0.4)
+        m.add(A.bgm_soft(tl["cta"] - tl["ans"] + 0.6), tl["ans"] + 0.3, 0.6)       # 答えを読むあいだのやさしい余韻
+        m.add(A.whoosh(0.4), tl["cta"] - 0.1, 0.3)
+        m.add(A.sparkle(), tl["cta"], 0.5)
     else:
         m.add(A.fanfare(), tl["cta"] + 0.3, ANSWER_VOL)
     m.save(path)

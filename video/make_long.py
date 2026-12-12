@@ -23,27 +23,27 @@ def ts(sec):
 
 def make_audio(path, tl):
     m = A.Mix(tl["total"])
-    m.add(A.jingle(), 0.1, 0.6)
-    m.add(A.bgm_soft(tl["open"] - 0.5), 0.5, 0.5)
+    m.add(A.jingle(), 0.1, 0.7)
+    m.add(A.bgm_soft(tl["open"] - 0.5), 0.5, 0.8)
     for it in tl["items"]:
         s = it["start"]
-        m.add(A.whoosh(0.4), s - 0.2, 0.5); m.add(A.jingle(), s + 0.05, 0.4)   # 問題タイトル
-        m.add(A.whoosh(0.5), s + 1.9, 0.4)                                      # 問題登場
+        m.add(A.whoosh(0.4), s - 0.2, 0.4); m.add(A.jingle(), s + 0.05, 0.5)   # 問題タイトル
+        m.add(A.whoosh(0.5), s + 1.9, 0.3)                                      # 問題登場
         cd = s + tl["cd"]
-        m.add(A.bgm(tl["think"]), cd, 0.55)                                     # シンキングタイムBGM
+        m.add(A.bgm(tl["think"]), cd, 0.8)                                     # シンキングタイムBGM
         for k in range(int(tl["think"])):
-            m.add(A.tick(), cd + k, 0.08)
-        m.add(A.sparkle(), cd + tl["think"] / 2, 0.5)                           # ヒント
+            m.add(A.tick(), cd + k, 0.12)
+        m.add(A.sparkle(), cd + tl["think"] / 2, 0.7)                           # ヒント
         e = cd + tl["think"]
         m.add(A.drumroll(tl["pre"] - 0.05), e, 0.7)
         m.add(A.fanfare(), e + tl["pre"], ANSWER_VOL)                           # 正解(控えめ)
         x = it["expl"]
-        m.add(A.bgm_soft(s + it["dur"] - x), x, 0.5)                            # 解説BGM
+        m.add(A.bgm_soft(s + it["dur"] - x), x, 0.8)                            # 解説BGM
         acc = 0
         for d in it["steps"]:
-            m.add(A.page(), x + acc, 0.4); acc += d                              # 解説のページめくり
+            m.add(A.page(), x + acc, 0.5); acc += d                              # 解説のページめくり
     end = tl["total"] - tl["end"]
-    m.add(A.jingle(), end, 0.5); m.add(A.bgm_soft(tl["end"]), end + 0.8, 0.45)
+    m.add(A.jingle(), end, 0.6); m.add(A.bgm_soft(tl["end"]), end + 0.8, 0.7)
     m.save(path)
 
 
