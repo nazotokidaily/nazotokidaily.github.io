@@ -256,6 +256,12 @@ details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 
 .mbtn:hover{transform:translateY(-2px);border-color:var(--acc)}
 .mbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b395418}
 .mbtn.hot{border-color:var(--acc);background:light-dark(#fffaf0,#2d2a1c)}
+/* 今日の問題が未挑戦のときは目立たせる / 解いた後はチェックマーク */
+.mbtn.fresh{border-color:var(--hot);background:light-dark(#fff3ec,#3a2820);box-shadow:0 6px 0 #ff5e3a45;animation:nudge 2.2s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 6px 0 #ff5e3a45,0 0 0 0 #ff5e3a66}60%{box-shadow:0 6px 0 #ff5e3a45,0 0 0 9px #ff5e3a00}}
+.mbtn .nb{display:inline-block;margin-left:8px;font-size:13px;font-weight:900;background:var(--hot);color:#fff;border-radius:999px;padding:0 10px;line-height:1.7;vertical-align:3px;white-space:nowrap}
+.mbtn.fresh .arr{color:var(--hot)}.mbtn.fresh small .st{color:light-dark(#b93a14,#ffb199);font-weight:900}
+.mbtn .chk{position:static;transform:none;flex:none;width:34px;height:34px}.mbtn .chk svg{width:22px;height:22px}
 .mic{width:52px;height:52px;flex:none;color:#0b3954}
 .mic svg{width:100%;height:100%}
 .mtx{flex:1;display:flex;flex-direction:column;gap:2px}
@@ -884,7 +890,8 @@ function topPage(){
   document.title="毎日ナゾ解き | 毎日1問の謎解きパズル";
   const R=released(),s=R?ST[R-1]:null,p=R?P[R-1]:null;
   const solved=P.slice(0,R).filter((q,i)=>attempted(ST[i])).length;
-  const item=(href,key,title,sub,hot)=>`<a class="mbtn${hot?" hot":""}" href="${href}"><span class="mic">${ICON[key]}</span><span class="mtx"><b>${title}</b><small>${sub}</small></span><span class="arr" aria-hidden="true">›</span></a>`;
+  const item=(href,key,title,sub,hot,mark)=>`<a class="mbtn${hot?" hot":""}${mark==="new"?" fresh":""}" href="${href}"><span class="mic">${ICON[key]}</span><span class="mtx"><b>${title}${mark==="new"?`<span class="nb">挑戦しよう</span>`:""}</b><small>${sub}</small></span>${mark==="done"?CHECK:`<span class="arr" aria-hidden="true">›</span>`}</a>`;
+  const open=!!(p&&!preLaunch()),mark=open?(attempted(s)?"done":"new"):"";
   app.innerHTML=`<section class="hero" aria-labelledby="h-hero">
     <div class="htext">
       <p class="kicker">毎日1問の謎解きパズル</p>
@@ -893,7 +900,7 @@ function topPage(){
     </div>
   </section>
   <nav class="menu" aria-label="メニュー">
-    ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦"}`:`${launchText}公開`)}
+    ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark)}
     ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます")}
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
