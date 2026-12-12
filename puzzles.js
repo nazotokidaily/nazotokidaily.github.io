@@ -10,7 +10,7 @@ window.SETTINGS = {
   site: "毎日1問、サイトで挑戦中",
   siteUrl: "https://nazotokidaily.github.io/",        // サイトを公開したアドレス(例: "https://example.com/")。シェア文に問題のURLが入る。空なら今開いているアドレスを使う
   xUrl: "https://x.com/nazotoki_daily",                    // XアカウントのURL。「サイトについて」のお問い合わせに表示
-  youtubeUrl: "https://www.youtube.com/@nazotoki_daily",   // YouTubeチャンネルのURL
+  youtubeUrl: "https://www.youtube.com/@nazotokidaily",   // YouTubeチャンネルのURL
   tiktokUrl: "https://www.tiktok.com/@mainichinazotoki",   // TikTokアカウントのURL
   email: "mainichinazotoki@gmail.com",   // お問い合わせ用のメールアドレス
   character: "ロボットのモカ",

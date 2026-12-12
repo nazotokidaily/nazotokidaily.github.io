@@ -170,17 +170,18 @@ def page():
 
 
 # ---------- BGM ----------
-# C - Am - F - G の、おだやかな4小節(明るすぎず、暗すぎない)
+# C - G - Am - F(明るくおだやかな、よく聞く進行)。パッドは「add9」で少しきらっとさせる
 _CH = [
-    (48, [60, 64, 67, 71], [72, 76, 79, 76]),   # Cmaj7
-    (45, [57, 60, 64, 67], [69, 72, 76, 72]),   # Am7
-    (41, [57, 60, 64, 65], [72, 69, 76, 69]),   # Fmaj7
-    (43, [59, 62, 64, 67], [71, 74, 79, 74]),   # G6
+    (48, [60, 64, 67, 74], [72, 76, 79, 84]),   # C(add9)
+    (43, [59, 62, 67, 69], [71, 74, 79, 83]),   # G(add9)
+    (45, [57, 60, 64, 71], [69, 72, 76, 81]),   # Am(add9)
+    (41, [57, 60, 65, 67], [72, 77, 81, 84]),   # F(add9)
 ]
+_PAT = [0, 1, 2, 1, 3, 2, 1, 2]                  # 1小節(8分音符8つ)のアルペジオの並び
 
 
-def bgm(sec, bpm=68):
-    """シンキングタイムのBGM。ドラムなし。ゆっくりしたパッドと、ぽつぽつ鳴る小さなオルゴール"""
+def bgm(sec, bpm=88):
+    """シンキングタイムのBGM。ドラムなし。明るいパッドと、軽やかに転がるオルゴール"""
     beat = 60 / bpm
     total = int(sec * SR)
     m = Mix(sec + 2)
@@ -189,18 +190,20 @@ def bgm(sec, bpm=68):
         tb = b * beat
         root, ch, arp = _CH[(b // 4) % 4]
         if b % 4 == 0:
-            m.add(pad(ch, beat * 4 + 1.4, 1000, 1.2, 1.4), tb, 0.55)
-            m.add(pad([root], beat * 4 + 1.4, 300, 1.2, 1.4), tb, 0.35)       # 低音はごく控えめ
-        if b % 2 == 0 or b % 4 == 3:                                          # 全部の拍では鳴らさず、間をあける
-            m.add(soft(arp[b % 4], 1.6, 3.0, 0.2), tb, 0.13, pan=-0.35 if (b // 2) % 2 else 0.35)
-    out = reverb(m.buf[:, :total], 0.35)
-    f = int(0.8 * SR)
+            m.add(pad(ch, beat * 4 + 1.2, 2200, 0.9, 1.2), tb, 0.5)
+            m.add(pad([root], beat * 4 + 1.2, 320, 0.9, 1.2), tb, 0.3)        # 低音はごく控えめ
+        for h in range(2):                                                    # 8分音符でオルゴール
+            k = _PAT[((b % 4) * 2 + h) % 8]
+            m.add(soft(arp[k], 1.3, 3.4, 0.32), tb + h * beat / 2, 0.15 if h == 0 else 0.10,
+                  pan=-0.35 if k % 2 else 0.35)
+    out = reverb(m.buf[:, :total], 0.3)
+    f = int(0.6 * SR)
     out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
     return out
 
 
-def bgm_soft(sec, bpm=56):
-    """解説中のBGM。さらに静かに。パッドと、ときどき小さなベル"""
+def bgm_soft(sec, bpm=70):
+    """解説中のBGM。シンキングよりも静かで、やさしい明るさ。パッドと、ゆったりしたオルゴール"""
     beat = 60 / bpm
     m = Mix(sec + 2)
     nb = int(sec / beat) + 1
@@ -208,10 +211,10 @@ def bgm_soft(sec, bpm=56):
         tb = b * beat
         root, ch, arp = _CH[(b // 4) % 4]
         if b % 4 == 0:
-            m.add(pad(ch, beat * 4 + 1.6, 900, 1.4, 1.6), tb, 0.5)
-        if b % 4 == 2:
-            m.add(soft(arp[1] + 0, 2.0, 2.6, 0.15), tb, 0.08, pan=-0.3 if (b // 4) % 2 else 0.3)
-    out = reverb(m.buf[:, : int(sec * SR)], 0.4)
-    f = int(0.9 * SR)
+            m.add(pad(ch, beat * 4 + 1.4, 1800, 1.1, 1.4), tb, 0.5)
+        if b % 2 == 0:
+            m.add(soft(arp[(b // 2) % 4], 1.8, 3.0, 0.25), tb, 0.09, pan=-0.3 if (b // 2) % 2 else 0.3)
+    out = reverb(m.buf[:, : int(sec * SR)], 0.35)
+    f = int(0.8 * SR)
     out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
     return out
