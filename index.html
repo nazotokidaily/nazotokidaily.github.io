@@ -875,7 +875,7 @@ function todayHTML(){
     <p class="next">次の問題まで あと${nextTime()}</p>`;
 }
 // SNSのリンク。アカウント名がわかれば「@名前」、わからなければURLをそのまま表示
-const snsLink=(u,ph)=>{if(!u)return`<span class="blank">${ph}</span>`;const m=String(u).match(/\/@([A-Za-z0-9_.]+)/)||String(u).match(/\/\/(?:www\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]+)/);return`<a href="${esc(u)}" target="_blank" rel="noopener">${m?"@"+esc(m[1]):esc(String(u).replace(/^https?:\/\//,""))}</a>`};
+const snsLink=(u,ph)=>{if(!u)return`<span class="blank">${ph}</span>`;const m=String(u).match(/\/@([A-Za-z0-9_.]+)/)||String(u).match(/\/\/(?:www\.)?(?:x|twitter|instagram)\.com\/([A-Za-z0-9_]+)/);return`<a href="${esc(u)}" target="_blank" rel="noopener">${m?"@"+esc(m[1]):esc(String(u).replace(/^https?:\/\//,""))}</a>`};
 function aboutHTML(){
   return`<h2>サイトについて</h2>
   <p>「毎日ナゾ解き」は、毎日1問ずつ新しい謎解きパズルを公開するサイトです。論理、合体漢字、法則、暗号、図形、熟語、ひらめきなど、いろいろなジャンルの問題を用意しています。</p>
