@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今週の問題 確認画面(非公開・ローカル用)</title>
+<style>
+:root{--ink:#0b3954;--sub:#2f5a73;--line:#cfe6f0;--card:#fff;--acc:#f2c14e;--hot:#ff5e3a;--ok:#1f9d6a;--ng:#d9473f;--pic:#fbf3f6}
+*{box-sizing:border-box}
+body{margin:0;background:#e9f7fc;color:var(--ink);font:16px/1.7 "Zen Maru Gothic","Yu Gothic",system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fffffff0;border-bottom:2px solid var(--line);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+header h1{font-size:17px;margin:0}
+button,input{font:inherit}
+button{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:4px 14px;font-weight:700;cursor:pointer}
+button.pri{background:var(--ink);color:#fff}
+input[type=number]{width:70px;border:2px solid var(--ink);border-radius:10px;padding:3px 8px}
+main{max-width:1000px;margin:0 auto;padding:14px;display:grid;gap:18px}
+.sum{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;padding:1px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--line);text-decoration:none;color:inherit}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.ng{border-color:var(--ng);color:var(--ng);background:#fff3f1}.chip.cur{background:var(--ink);color:#fff;border-color:var(--ink)}
+article{background:#fff;border:3px solid var(--ink);border-radius:20px;overflow:hidden}
+article.done{border-color:var(--ok)}
+.grid{display:grid;grid-template-columns:minmax(260px,380px) 1fr}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.pic{background:var(--pic);color:#2a1520;--card:#fff;padding:14px;border-right:2px dashed var(--line);display:flex;align-items:center}
+.pic svg{width:100%;height:auto;max-height:300px}
+.ansfig{margin-top:8px}.ansfig svg{width:100%;max-width:300px;height:auto}
+.body{padding:12px 16px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:900}
+.tag{background:var(--ink);color:#fff;border-radius:999px;padding:0 12px;font-size:14px}.tag.y{background:var(--acc);color:var(--ink)}
+.lv{color:#e0a100}
+h2{margin:2px 0;font-size:22px}
+.q{margin:4px 0;font-weight:700;white-space:pre-wrap}
+dl{margin:8px 0;display:grid;grid-template-columns:92px 1fr;gap:3px 8px;font-size:15px}
+dt{font-weight:900;color:var(--sub)}dd{margin:0}
+dd ol{margin:0;padding-left:20px}
+.ans{font-weight:900;font-size:18px;color:var(--ok)}
+.checks{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
+.note{width:100%;min-height:54px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font:inherit;resize:vertical}
+.note:focus{outline:none;border-color:var(--ink)}
+label.okc{font-weight:900;cursor:pointer}
+#out{display:none;position:fixed;inset:0;background:#0008;z-index:9;align-items:center;justify-content:center;padding:16px}
+#out div{background:#fff;border-radius:16px;padding:16px;width:min(720px,100%)}
+#out textarea{width:100%;height:50vh;font:14px/1.6 monospace}
+</style></head><body>
+<header>
+  <h1>今週の問題 確認</h1>
+  <button id="prev">← 前の週</button>
+  <label>Q.<input type="number" id="from" min="1" value="1"> から <input type="number" id="cnt" min="1" max="14" value="7"> 問</label>
+  <button id="next">次の週 →</button>
+  <span id="prog" style="font-weight:900"></span>
+  <button class="pri" id="copy">修正指示をまとめる</button>
+</header>
+<main><div class="sum" id="sum"></div><div id="list" style="display:grid;gap:18px"></div></main>
+<div id="out"><div><p id="outm" style="margin:0 0 6px;font-weight:700"></p><textarea id="outt" readonly></textarea><p><button class="pri" id="outcopy">コピーする</button> <button id="outx">閉じる</button></p></div></div>
+<script src="../chara.js"></script><script src="../puzzles.js"></script>
+<script>
+const P=window.PUZZLES,N=window.NAZO,$=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const stars=l=>"★".repeat(l||1)+"☆".repeat(5-(l||1));
+const K="nazo-review:";const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(K+k))??d}catch{return d}},sv=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v));
+const qn=q=>{const m=/^Q\.(\d+)$/.exec(q.no||"");return m?+m[1]:0};
+const MAXQ=Math.max(...P.map(qn));
+function figure(p){if(p.type=="match")return N.matchSvg(p.sol);if(p.type=="clock")return N.clockSvg(p.sol);if(p.type=="select")return N.cardsSvg(p.cards,p.sol);return""}
+function checks(p){const c=[],add=(ok,t)=>c.push([ok,t]);
+  const ans=String(p.ans||"");
+  add(!!p.svg,"図あり");
+  add((p.hints||[]).length==3,"ヒント3つ");
+  add((p.steps||[]).length>=2,`解説${(p.steps||[]).length}ステップ`);
+  add(!!p.exp,"解説文あり");
+  add(!!p.origin,"豆知識あり");
+  add(p.type=="select"||p.type=="match"||p.type=="clock"||(Array.isArray(p.ok)&&p.ok.length>0),"正解の判定あり");
+  add([...p.q].length<=170,`問題文 ${[...p.q].length}字(動画では170字以内が目安)`);
+  add(!p.title.includes(ans.replace(/[約およそ]/g,""))||ans.length<2,"タイトルに答えと同じ語がない");
+  add(!(p.hints||[]).some(h=>ans.length>=2&&h.includes(ans)),"ヒントに答えと同じ語がない(要確認)");
+  return c}
+let from=+(new URLSearchParams(location.search).get("from")||ld("from",1)),cnt=+ld("cnt",7);
+function render(){
+  from=Math.max(1,Math.min(from,MAXQ));cnt=Math.max(1,Math.min(14,cnt||7));sv("from",from);sv("cnt",cnt);
+  $("#from").value=from;$("#cnt").value=cnt;
+  const items=P.filter(q=>{const n=qn(q);return n>=from&&n<from+cnt}).sort((a,b)=>qn(a)-qn(b));
+  $("#list").innerHTML=items.map(p=>{const k=p.title,cs=checks(p),done=ld("ok:"+k,false);
+    return`<article id="a${qn(p)}" class="${done?"done":""}"><div class="grid"><div class="pic">${p.svg}</div><div class="body">
+    <div class="tags"><span class="tag">${esc(p.genre)}</span><span class="tag y">${esc(p.no)}</span><span class="lv">${stars(p.level)}</span></div>
+    <h2>${esc(p.title)}</h2><p class="q">${esc(p.q)}</p>
+    <dl><dt>答え</dt><dd><span class="ans">${esc(p.ans)}</span>${p.ok&&p.type!="select"&&p.type!="match"&&p.type!="clock"?`<br><small>入力OK: ${esc((p.ok||[]).join(" / "))}</small>`:""}${figure(p)?`<div class="ansfig">${figure(p)}</div>`:""}</dd>
+    <dt>ヒント</dt><dd><ol>${(p.hints||[]).map(h=>`<li>${esc(h)}</li>`).join("")}</ol></dd>
+    <dt>解説</dt><dd>${esc(p.exp)}</dd>
+    <dt>モカの説明</dt><dd><ol>${(p.steps||[]).map(h=>`<li>${esc(h)}</li>`).join("")}</ol></dd>
+    <dt>豆知識</dt><dd>${esc(p.origin||"(なし)")}</dd></dl>
+    <div class="checks">${cs.map(([ok,t])=>`<span class="chip ${ok?"ok":"ng"}">${ok?"✔":"✖"} ${esc(t)}</span>`).join("")}</div>
+    <textarea class="note" data-k="${esc(k)}" placeholder="直したいところがあれば書く(例: 図の矢印が分かりにくい、ヒント2をもっと簡単に)">${esc(ld("note:"+k,""))}</textarea>
+    <p style="margin:6px 0 0"><label class="okc"><input type="checkbox" class="dn" data-k="${esc(k)}" ${done?"checked":""}> 確認OK</label></p>
+    </div></div></article>`}).join("")||"<p>この範囲に問題がありません。</p>";
+  $("#sum").innerHTML=items.map(p=>{const d=ld("ok:"+p.title,false),bad=checks(p).some(c=>!c[0]);return`<a class="chip ${d?"ok":bad?"ng":""}" href="#a${qn(p)}">${esc(p.no)} ${esc(p.title)}${d?" ✔":""}</a>`}).join("");
+  const nd=items.filter(p=>ld("ok:"+p.title,false)).length;$("#prog").textContent=`確認OK ${nd} / ${items.length}`;
+}
+document.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("note"))sv("note:"+t.dataset.k,t.value)});
+document.addEventListener("change",e=>{const t=e.target;if(t.classList.contains("dn")){sv("ok:"+t.dataset.k,t.checked);render()}});
+$("#from").onchange=e=>{from=+e.target.value;render()};$("#cnt").onchange=e=>{cnt=+e.target.value;render()};
+$("#prev").onclick=()=>{from-=cnt;render();scrollTo(0,0)};$("#next").onclick=()=>{from+=cnt;render();scrollTo(0,0)};
+$("#copy").onclick=()=>{
+  const items=P.filter(q=>{const n=qn(q);return n>=from&&n<from+cnt}).sort((a,b)=>qn(a)-qn(b));
+  const lines=items.filter(p=>(ld("note:"+p.title,"")||"").trim()).map(p=>`【${p.no} ${p.title}】\n${ld("note:"+p.title,"").trim()}`);
+  $("#outm").textContent=lines.length?`${lines.length}問の修正指示です。Claudeにそのまま貼り付けてください。`:"修正指示のメモはまだありません。";
+  $("#outt").value=lines.length?"次の問題を直してください。\n\n"+lines.join("\n\n"):"";$("#out").style.display="flex"};
+$("#outx").onclick=()=>$("#out").style.display="none";
+$("#outcopy").onclick=async()=>{await navigator.clipboard.writeText($("#outt").value);$("#outcopy").textContent="コピーしました"};
+render();
+</script></body></html>
