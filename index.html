@@ -10,6 +10,8 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7450960817394711" crossorigin="anonymous"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#d6f6ff">
+<script>/* 前に選んだ明るい/暗い画面を、表示前に反映する(ちらつき防止) */
+try{if(localStorage.getItem("nazo-theme")==="dark"){document.documentElement.dataset.theme="dark";document.querySelector("meta[name=theme-color]").content="#0b2a3d"}}catch(e){}</script>
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,12 +26,13 @@
    PICTURE: 問題イラストのカード+モカの吹き出し
    COLOUR/TYPE: 水色の地+白カード+黄色アクセント+紺の文字 / Zen Maru Gothic
    LAYOUT: 中央1カラム。上にナビ、モカ、問題カード、ヒント、解説 */
-/* 背景は動画(video/fx.js の COL)と同じ水色。端末が暗い設定でも、動画と同じ明るい配色にする */
-:root{color-scheme:only light;--bg1:#d6f6ff;--bgm:#9be3fb;--bg2:#4fbde8;--card:light-dark(#ffffff,#16364a);--ink:light-dark(#0b3954,#e3f4fb);--sub:light-dark(#2f5a73,#9fc6d8);--line:light-dark(#d7ecf5,#2a5670);--acc:#f2c14e;--hot:#ff5e3a;--ok:#1f9d6a;--ng:#d9473f;--pic:light-dark(#fbf3f6,#f4eef1)}
+/* 背景は動画(video/fx.js の COL)と同じ水色。端末の設定に関係なく明るい配色がはじめの状態で、上の月のボタンで暗い画面に切り替える */
+:root{color-scheme:only light;--bg1:light-dark(#d6f6ff,#0b2a3d);--bgm:light-dark(#9be3fb,#0f3550);--bg2:light-dark(#4fbde8,#123f59);--glow:light-dark(#ffffff8c,#ffffff0d);--card:light-dark(#ffffff,#16364a);--ink:light-dark(#0b3954,#e3f4fb);--sub:light-dark(#2f5a73,#9fc6d8);--line:light-dark(#d7ecf5,#2a5670);--acc:#f2c14e;--hot:#ff5e3a;--ok:#1f9d6a;--ng:#d9473f;--pic:light-dark(#fbf3f6,#f4eef1)}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 html{min-height:100%;background:var(--bgm)}
-html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 90vmax at 30% -10%,#ffffff8c,#fff0),linear-gradient(180deg,var(--bg1),var(--bgm) 50%,var(--bg2))}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 90vmax at 30% -10%,var(--glow),#fff0),linear-gradient(180deg,var(--bg1),var(--bgm) 50%,var(--bg2))}
 body{margin:0;color:var(--ink);font:16px/1.7 "Zen Maru Gothic",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
@@ -80,9 +83,12 @@ body.has-inst footer{padding-bottom:110px}
 .ptbox .hcat{margin:0 auto 8px;justify-content:center}
 .pts i{flex:none}
 .nav{gap:8px!important}
-.tophome:active{transform:translateY(1px)}
+.tophome:active,.themebtn:active{transform:translateY(1px)}
+.themebtn{margin-left:auto;flex:none;width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;border:3px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+.themebtn svg{width:20px;height:20px}.themebtn+.tophome{margin-left:0}
+.themebtn .sun,:root[data-theme=dark] .themebtn .moon{display:none}:root[data-theme=dark] .themebtn .sun{display:block}
 .nav{flex-wrap:nowrap!important}
-@media(max-width:420px){.logo{font-size:18px;gap:4px}.logo svg{width:28px;height:28px}.ptl{display:none}.pts{padding:2px 10px 2px 5px}.pts b::after{content:"pt";font-size:12px;margin-left:2px}.tophome{padding:0 12px;font-size:14px}}
+@media(max-width:420px){.logo{font-size:18px;gap:4px}.logo svg{width:28px;height:28px}.ptl{display:none}.pts{padding:2px 10px 2px 5px}.pts b::after{content:"pt";font-size:12px;margin-left:2px}.tophome{padding:0 12px;font-size:0;gap:0}}
 .links{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
 .links a{text-decoration:none;font-weight:700;font-size:15px;padding:8px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
 main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px 56px}
@@ -90,6 +96,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px
 <div class="bubbles" id="bubbles" aria-hidden="true"></div>
 <header><nav class="nav">
   <a class="logo" href="#top"><span id="logoCat"></span>毎日ナゾ解き</a><a class="pts" id="pts" href="#points" aria-label="持っているポイント(タップでポイントをもらう)"><i></i><b>0</b><span class="ptl">ポイント</span></a>
+  <button class="themebtn" id="themeBtn" type="button" aria-label="暗い画面に切り替える"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z" fill="currentColor"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <a class="tophome" href="#top" aria-label="トップへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v9.5h4.5v-5h3v5H18V10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg>トップ</a>
 </nav></header>
 
@@ -101,6 +108,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px
 .card{background:var(--card);border-radius:24px;border:4px solid var(--acc);box-shadow:0 8px 0 #0b395418,0 18px 40px #0b395422;overflow:hidden;position:relative}
 .memobtn{display:inline-flex;align-items:center;gap:5px;margin-left:auto;padding:5px 12px;font-size:14px;position:relative;z-index:6}.memobtn svg{width:16px;height:16px}
 .memobtn[aria-pressed=true]{background:#f2c14e;border-color:#f2c14e;color:#222}
+.memobtn,.tags .tag{white-space:nowrap;flex:none}@media(max-width:420px){.memobtn[aria-pressed=true] svg{display:none}}
 .memo{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}.memo svg{display:block;width:100%;height:100%;pointer-events:none}
 /* メモ中は白い層を重ねず、カードを明るい色にして問題のほうを薄くする(重ねた層が真っ白に表示される環境があるため) */
 .card.memo-on{color-scheme:light;color:var(--ink)}
@@ -117,6 +125,7 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px
 .pic svg{display:block;width:100%;height:auto;max-height:300px}
 .tags{display:flex;gap:6px;margin-bottom:8px;align-items:center}
 .tag{font-weight:900;font-size:14px;padding:3px 12px;border-radius:999px;background:#0b3954;color:#fff}
+@media(max-width:420px){.tags{flex-wrap:wrap}.tags .tag{font-size:12.5px;padding:3px 8px}.tags .lv{font-size:13px;letter-spacing:0;white-space:nowrap}.tags .memobtn{padding:5px 8px;font-size:13px}}
 .tag.y{background:var(--acc);color:#2a1520}
 .body{padding:18px clamp(16px,4vw,28px) 24px}
 h1.t{font-size:clamp(24px,5vw,32px);line-height:1.25;margin:0 0 8px;text-wrap:balance}
@@ -223,6 +232,7 @@ details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 
 .law thead{display:none}
 @media(max-width:600px){.law th,.law td{display:block;width:auto}.law th{border-bottom:0;padding-bottom:0;color:var(--sub);font-size:14px}}
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;background:linear-gradient(160deg,#ffffffcc,#ffffff66);border:3px solid #ffffffcc;border-radius:28px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 36px #0b395422}
+:root[data-theme=dark] .hero{background:linear-gradient(160deg,#16364acc,#16364a66);border-color:#2a5670}
 .kicker{margin:0;font-weight:900;color:var(--sub);font-size:15px}
 .hero h1{font-size:clamp(40px,10vw,64px);line-height:1.05;margin:4px 0 10px;letter-spacing:.02em}
 .lead{margin:0 0 16px;font-weight:700;font-size:clamp(15px,2.4vw,17px);max-width:34em}
@@ -347,6 +357,9 @@ const released=()=>{if(allOpen())return BASE;const d=Math.round((today()-day0)/8
 const isTodayI=i=>!preLaunch()&&i===released()-1;
 // 記録(この端末だけに保存)
 const KEY="nazo-site-v1";let ST={};try{ST=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+// 明るい画面 ⇔ 暗い画面の切り替え(選んだほうを端末に覚えておく)
+{const b=$("#themeBtn"),root=document.documentElement,lab=()=>{const d=root.dataset.theme==="dark",t=d?"明るい画面に切り替える":"暗い画面に切り替える";b.setAttribute("aria-label",t);b.title=t;document.querySelector("meta[name=theme-color]").content=d?"#0b2a3d":"#d6f6ff"};
+  b.onclick=()=>{const d=root.dataset.theme!=="dark";if(d)root.dataset.theme="dark";else delete root.dataset.theme;try{localStorage.setItem("nazo-theme",d?"dark":"light")}catch(e){}lab()};lab()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
 // 一度でも自力で正解したか(解き直し中でも「正解済み」として扱う)
 const cleared=r=>!!(r&&(r.cleared||(r.done&&!r.gave)));
