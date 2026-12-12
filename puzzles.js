@@ -104,12 +104,17 @@ window.NAZO = (() => {
     return `<svg viewBox="0 0 340 200">${cards.map((c, i) => { const x = x0 + i * (w + gap), on = sel.includes(c);
       return `<rect x="${x}" y="44" width="${w}" height="96" rx="10" fill="${on ? "#f2c14e" : "var(--card)"}" stroke="currentColor" stroke-width="4"/><text x="${x + w / 2}" y="${92 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="currentColor">${c}</text>`; }).join("")}</svg>`;
   }
+  // 吹き出し:枠としっぽを1本の線でつなげて描く(しっぽが枠から浮かない)。cx=中心のx, y=上, w=幅, h=高さ, tail=しっぽの長さ
+  function bubble(cx, y, w, h, tail = 16) {
+    const x0 = cx - w / 2, x1 = cx + w / 2, y1 = y + h, r = 14, b = 9, f = n => +n.toFixed(2);
+    return `<path d="M${f(x0 + r)} ${y} H${f(x1 - r)} Q${f(x1)} ${y} ${f(x1)} ${y + r} V${y1 - r} Q${f(x1)} ${y1} ${f(x1 - r)} ${y1} H${cx + b} L${cx} ${y1 + tail} L${cx - b} ${y1} H${f(x0 + r)} Q${f(x0)} ${y1} ${f(x0)} ${y1 - r} V${y + r} Q${f(x0)} ${y} ${f(x0 + r)} ${y}Z" fill="var(--card)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`;
+  }
   // 矢印:矢の先が終点にぴったり来て、棒は矢の根元で止まる(短い矢印は矢も小さくする)
   function arrow(x1, y1, x2, y2) {
     const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len, h = Math.min(13, len * 0.62), w = h * 0.58, bx = x2 - ux * h, by = y2 - uy * h, f = n => +n.toFixed(2);
     return `<line x1="${x1}" y1="${y1}" x2="${f(bx + ux)}" y2="${f(by + uy)}" stroke="currentColor" stroke-width="4"/><path d="M${x2} ${y2} L${f(bx - uy * w)} ${f(by + ux * w)} L${f(bx + uy * w)} ${f(by - ux * w)}Z" fill="currentColor"/>`;
   }
-  return { arrow, cells, geom, stick, matchSvg, decode, valid, GAP, NUM, clockSvg, clockCheck, cardsSvg };
+  return { arrow, bubble, cells, geom, stick, matchSvg, decode, valid, GAP, NUM, clockSvg, clockCheck, cardsSvg };
 })();
 
 {
@@ -125,7 +130,7 @@ window.PUZZLES = [
  ok:["c","cくん","しー"],ans:"C",
  exp:"Cが食べたときだけ、本当のことを言っているのがBの1人になります。",
  steps:["1人ずつ「この人が食べた」と仮定して、本当のことを言っている人数を数えてみよう。","Aが食べたとすると、BとCの「食べてない」が両方本当。本当が2人だからダメ。","Bが食べたとすると、Aの「Bが食べた」とCの「食べてない」が本当。これも2人でダメ。","Cが食べたとすると、本当なのはBだけ。条件にぴったり合うから、食べたのはCだね。"],
- svg:SVG([["A","Bが食べた"],["B","食べてない"],["C","食べてない"]].map(([n,s],i)=>{const x=60+i*110;return`<circle cx="${x}" cy="150" r="30" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,161,n,30)}<rect x="${x-50}" y="40" width="100" height="44" rx="14" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M${x-8} 83 L${x} 100 L${x+8} 83Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><rect x="${x-9}" y="80" width="18" height="5" fill="var(--card)"/>${T(x,69,s,15)}`}).join('')+`<ellipse cx="170" cy="30" rx="34" ry="6" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M152 28 V10 Q170 2 188 10 V28Z" fill="#fff3d6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M152 12 Q161 18 170 12 Q179 18 188 12" fill="none" stroke="#ff8fa3" stroke-width="4"/><circle cx="170" cy="4" r="5" fill="#ff4d6a" stroke="currentColor" stroke-width="2"/>`)},
+ svg:SVG([["A","Bが食べた"],["B","食べてない"],["C","食べてない"]].map(([n,s],i)=>{const x=60+i*110;return`<circle cx="${x}" cy="150" r="30" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,161,n,30)}${window.NAZO.bubble(x,40,100,44)}${T(x,69,s,15)}`}).join('')+`<ellipse cx="170" cy="30" rx="34" ry="6" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M152 28 V10 Q170 2 188 10 V28Z" fill="#fff3d6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M152 12 Q161 18 170 12 Q179 18 188 12" fill="none" stroke="#ff8fa3" stroke-width="4"/><circle cx="170" cy="4" r="5" fill="#ff4d6a" stroke="currentColor" stroke-width="2"/>`)},
 
 {no:"基礎5",genre:"法則",level:2,title:"数字の正体",
  q:"ある法則があります。\n8→2、6→1、1→0、9→1\nでは、868→?",
@@ -252,7 +257,7 @@ const seq=a=>{const w=Math.min(52,(320-(a.length-1)*8)/a.length),x0=(340-(a.leng
 // 熟語クロス
 const cross=(t,l,r,b)=>SVG(`${BOX(144,74,52,52,'#f2c14e')}${T(170,111,"?",32)}${BOX(144,4,52,48)}${T(170,40,t,30)}${ARW(170,54,170,70)}${BOX(64,74,52,52)}${T(90,111,l,30)}${ARW(118,100,140,100)}${BOX(224,74,52,52)}${T(250,111,r,30)}${ARW(198,100,220,100)}${BOX(144,148,52,48)}${T(170,183,b,30)}${ARW(170,128,170,144)}`);
 // 吹き出しで話す人たち
-const talk=(list)=>SVG(list.map(([n,s],i)=>{const x=(340/(list.length))*(i+0.5);return`<circle cx="${x}" cy="160" r="28" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,170,n,26)}<rect x="${x-52}" y="30" width="104" height="70" rx="14" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M${x-8} 99 L${x} 116 L${x+8} 99Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><rect x="${x-9}" y="96" width="18" height="5" fill="var(--card)"/>`+s.split("/").map((t,k,arr)=>T(x,64+k*20-(arr.length-1)*10,t,14)).join("")}).join(""));
+const talk=(list)=>SVG(list.map(([n,s],i)=>{const x=(340/(list.length))*(i+0.5);return`<circle cx="${x}" cy="160" r="28" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,170,n,26)}${window.NAZO.bubble(x,30,104,70)}`+s.split("/").map((t,k,arr)=>T(x,69+k*20-(arr.length-1)*10,t,14)).join("")}).join(""));
 const coin=(x,y,r=12,f='#f2c14e')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="currentColor" stroke-width="3"/>`;
 const die=(x,y,s,n)=>{const P={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.28,.22],[.72,.22],[.28,.5],[.72,.5],[.28,.78],[.72,.78]]};
   return`<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="${s*.18}" fill="var(--card)" stroke="currentColor" stroke-width="3.5"/>`+(P[n]||[]).map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="${s*.08}" fill="${n==1?'#e0483e':'currentColor'}"/>`).join("")};
@@ -413,7 +418,7 @@ const N=window.NAZO;
 const seq=a=>{const w=Math.min(52,(320-(a.length-1)*8)/a.length),x0=(340-(a.length*w+(a.length-1)*8))/2;
   return SVG(a.map((n,i)=>{const x=x0+i*(w+8),q=n==="?";return BOX(x,72,w,56,q?'#f2c14e':'var(--card)',3)+T(x+w/2,110,n,String(n).length>4?13:String(n).length>2?18:24)}).join(""))};
 const cross=(t,l,r,b)=>SVG(`${BOX(144,74,52,52,'#f2c14e')}${T(170,111,"?",32)}${BOX(144,4,52,48)}${T(170,40,t,30)}${ARW(170,54,170,70)}${BOX(64,74,52,52)}${T(90,111,l,30)}${ARW(118,100,140,100)}${BOX(224,74,52,52)}${T(250,111,r,30)}${ARW(198,100,220,100)}${BOX(144,148,52,48)}${T(170,183,b,30)}${ARW(170,128,170,144)}`);
-const talk=list=>SVG(list.map(([n,s],i)=>{const x=(340/list.length)*(i+0.5);return`<circle cx="${x}" cy="160" r="28" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,170,n,26)}<rect x="${x-52}" y="30" width="104" height="70" rx="14" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M${x-8} 99 L${x} 116 L${x+8} 99Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><rect x="${x-9}" y="96" width="18" height="5" fill="var(--card)"/>`+s.split("/").map((t,k,arr)=>T(x,64+k*20-(arr.length-1)*10,t,14)).join("")}).join(""));
+const talk=list=>SVG(list.map(([n,s],i)=>{const x=(340/list.length)*(i+0.5);return`<circle cx="${x}" cy="160" r="28" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,170,n,26)}${window.NAZO.bubble(x,30,104,70)}`+s.split("/").map((t,k,arr)=>T(x,69+k*20-(arr.length-1)*10,t,14)).join("")}).join(""));
 const combo=(a,b,ans="?")=>SVG(`${BOX(30,64,72,72)}${T(66,116,a,44)}${T(124,114,"+",36)}${BOX(146,64,72,72)}${T(182,116,b,44)}${ARW(230,100,256,100)}${BOX(264,64,64,72,'#f2c14e')}${T(296,116,ans,40)}`);
 const words=rows=>SVG(rows.map(([a,b],i)=>{const y=14+i*62;return BOX(30,y,120,50,'var(--card)',3)+T(90,y+35,a,a.length>4?20:24)+ARW(158,y+25,192,y+25)+BOX(200,y,110,50,b==="?"?'#f2c14e':'var(--card)',3)+T(255,y+35,b,24)}).join(""));
 const die=(x,y,s,n)=>{const P={1:[[.5,.5]],2:[[.28,.28],[.72,.72]],3:[[.25,.25],[.5,.5],[.75,.75]],4:[[.28,.28],[.72,.28],[.28,.72],[.72,.72]],5:[[.25,.25],[.75,.25],[.5,.5],[.25,.75],[.75,.75]],6:[[.28,.22],[.72,.22],[.28,.5],[.72,.5],[.28,.78],[.72,.78]]};
@@ -614,7 +619,7 @@ const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 const seq=a=>{const w=Math.min(52,(320-(a.length-1)*8)/a.length),x0=(340-(a.length*w+(a.length-1)*8))/2;
   return SVG(a.map((n,i)=>{const x=x0+i*(w+8),q=n==="?";return BOX(x,72,w,56,q?'#f2c14e':'var(--card)',3)+T(x+w/2,110,n,String(n).length>4?13:String(n).length>2?18:String(n).length>1&&w<40?18:24)}).join(""))};
 const cross=(t,l,r,b)=>SVG(`${BOX(144,74,52,52,'#f2c14e')}${T(170,111,"?",32)}${BOX(144,4,52,48)}${T(170,40,t,30)}${ARW(170,54,170,70)}${BOX(64,74,52,52)}${T(90,111,l,30)}${ARW(118,100,140,100)}${BOX(224,74,52,52)}${T(250,111,r,30)}${ARW(198,100,220,100)}${BOX(144,148,52,48)}${T(170,183,b,30)}${ARW(170,128,170,144)}`);
-const talk=list=>SVG(list.map(([n,s],i)=>{const x=(340/list.length)*(i+0.5),w=Math.min(104,340/list.length-8);return`<circle cx="${x}" cy="160" r="26" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,169,n,24)}<rect x="${x-w/2}" y="24" width="${w}" height="80" rx="14" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M${x-8} 103 L${x} 120 L${x+8} 103Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><rect x="${x-9}" y="100" width="18" height="5" fill="var(--card)"/>`+s.split("/").map((t,k,arr)=>T(x,68+k*20-(arr.length-1)*10,t,list.length>3?12:14)).join("")}).join(""));
+const talk=list=>SVG(list.map(([n,s],i)=>{const x=(340/list.length)*(i+0.5),w=Math.min(104,340/list.length-8);return`<circle cx="${x}" cy="160" r="26" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,169,n,24)}${window.NAZO.bubble(x,24,w,80)}`+s.split("/").map((t,k,arr)=>T(x,68+k*20-(arr.length-1)*10,t,list.length>3?12:14)).join("")}).join(""));
 const combo=(a,b,c)=>c?SVG(`${BOX(14,64,64,72)}${T(46,114,a,40)}${T(92,112,"+",30)}${BOX(106,64,64,72)}${T(138,114,b,40)}${T(184,112,"+",30)}${BOX(198,64,64,72)}${T(230,114,c,40)}${ARW(268,100,284,100)}${BOX(288,64,44,72,'#f2c14e')}${T(310,114,"?",32)}`)
   :SVG(`${BOX(30,64,72,72)}${T(66,116,a,44)}${T(124,114,"+",36)}${BOX(146,64,72,72)}${T(182,116,b,44)}${ARW(230,100,256,100)}${BOX(264,64,64,72,'#f2c14e')}${T(296,116,"?",40)}`);
 // 文字だけの絵(問題の大事なところを大きく見せる)
