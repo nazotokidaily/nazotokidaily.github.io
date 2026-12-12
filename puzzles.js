@@ -164,7 +164,7 @@ const lang=(()=>{const k=Math.tan(80*Math.PI/180)/2,s=106,X=x=>170+s*(x-.5),Y=y=
     while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const pt=(t,rr)=>`${(v[0]+rr*Math.cos(t)).toFixed(1)} ${(v[1]+rr*Math.sin(t)).toFixed(1)}`,m=a1+da/2;
     return`<path d="M${pt(a1,r)} A${r} ${r} 0 0 ${da>0?1:0} ${pt(a1+da,r)}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`+T(v[0]+lr*Math.cos(m),yfix??(v[1]+lr*Math.sin(m)+4.5),lab,size)};
   return`<svg viewBox="0 0 340 340">`+`<path d="M${p(A)} L${p(B)} L${p(C)}Z" fill="var(--card)" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>`+
-   wedge(A,B,C,44,"#2f80c9","20°",112,12)+wedge(B,C,D,24,"#2f80c9","60°",42,12,Y(0)-12)+wedge(C,B,E,24,"#2f80c9","50°",42,12,Y(0)-12)+wedge(D,B,E,30,"#ff5e3a","x",46,16)+
+   wedge(A,B,C,44,"#2f80c9","",0,12)+T(X(A[0]),Y(A[1])+86,"20",12)+T(X(A[0])+7,Y(A[1])+86,"°",12,{a:"start"})+wedge(B,C,D,24,"#2f80c9","60°",42,12,Y(0)-12)+wedge(C,B,E,24,"#2f80c9","50°",36,12,Y(0)-12)+wedge(D,B,E,30,"#ff5e3a","x",46,16)+
    `<path d="M${p(B)} L${p(D)} M${p(C)} L${p(E)} M${p(E)} L${p(D)}" stroke="currentColor" stroke-width="2.5"/>`+
    T(X(A[0]),Y(A[1])-8,"A",16)+T(X(B[0])-12,Y(B[1])+5,"B",16)+T(X(C[0])+12,Y(C[1])+5,"C",16)+T(X(D[0])+12,Y(D[1])+4,"D",16)+T(X(E[0])-12,Y(E[1])+4,"E",16)+`</svg>`})();
 // 誕生日の候補
