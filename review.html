@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>今週の問題 確認画面(非公開・ローカル用)</title>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>今週の問題 確認画面(関係者用)</title>
 <style>
 :root{--ink:#0b3954;--sub:#2f5a73;--line:#cfe6f0;--card:#fff;--acc:#f2c14e;--hot:#ff5e3a;--ok:#1f9d6a;--ng:#d9473f;--pic:#fbf3f6}
 *{box-sizing:border-box}
@@ -50,7 +50,7 @@ label.okc{font-weight:900;cursor:pointer}
 </header>
 <main><div class="sum" id="sum"></div><div id="list" style="display:grid;gap:18px"></div></main>
 <div id="out"><div><p id="outm" style="margin:0 0 6px;font-weight:700"></p><textarea id="outt" readonly></textarea><p><button class="pri" id="outcopy">コピーする</button> <button id="outx">閉じる</button></p></div></div>
-<script src="../chara.js"></script><script src="../puzzles.js"></script>
+<script src="chara.js"></script><script src="puzzles.js"></script>
 <script>
 const P=window.PUZZLES,N=window.NAZO,$=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -103,5 +103,15 @@ $("#copy").onclick=()=>{
   $("#outt").value=lines.length?"次の問題を直してください。\n\n"+lines.join("\n\n"):"";$("#out").style.display="flex"};
 $("#outx").onclick=()=>$("#out").style.display="none";
 $("#outcopy").onclick=async()=>{await navigator.clipboard.writeText($("#outt").value);$("#outcopy").textContent="コピーしました"};
-render();
+// 関係者だけが開けるように、プレビューと同じキーを確認する(キーは端末に保存される)
+async function gate(){
+  const H=window.SETTINGS.previewHash;
+  const ok=async k=>{if(!H)return location.protocol==="file:";if(!crypto.subtle)return location.protocol==="file:";
+    const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nazo-preview:"+k.trim())))).map(b=>b.toString(16).padStart(2,"0")).join("");return h===H};
+  if(location.protocol==="file:")return true;
+  let k=localStorage.getItem(K+"key")||"";
+  for(let i=0;i<3;i++){if(k&&await ok(k)){localStorage.setItem(K+"key",k);return true}
+    k=prompt("プレビューのキーを入力してください")||"";if(!k)break}
+  return false}
+gate().then(y=>{if(y)render();else document.body.innerHTML="<p style='padding:24px;font-weight:700'>キーが確認できませんでした。再読み込みして、もう一度入力してください。</p>"});
 </script></body></html>
