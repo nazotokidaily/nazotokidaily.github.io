@@ -155,13 +155,19 @@ const T=(x,y,s,size=20,o={})=>`<text x="${x}" y="${y}" font-size="${size}" font-
 const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 const N=window.NAZO;
 // ラングレーの角度の図(実際の角度で計算)
-const lang=(()=>{const k=Math.tan(80*Math.PI/180)/2,s=64,X=x=>130+s*x*1.25,Y=y=>192-s*y;
+const lang=(()=>{const k=Math.tan(80*Math.PI/180)/2,s=64,X=x=>94+s*x*2.4,Y=y=>192-s*y;
   const A=[.5,2*k/2*1],B=[0,0],C=[1,0];A[1]=k;
   const ray=(P,a,Q1,Q2)=>{const dx=Math.cos(a*Math.PI/180),dy=Math.sin(a*Math.PI/180),ex=Q2[0]-Q1[0],ey=Q2[1]-Q1[1],den=dx*ey-dy*ex,t=((Q1[0]-P[0])*ey-(Q1[1]-P[1])*ex)/den;return[P[0]+t*dx,P[1]+t*dy]};
   const D=ray(B,60,C,A),E=ray(C,130,B,A),p=q=>`${X(q[0])} ${Y(q[1])}`;
   return SVG(`<path d="M${p(A)} L${p(B)} L${p(C)}Z" fill="var(--card)" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M${p(B)} L${p(D)} M${p(C)} L${p(E)}" stroke="currentColor" stroke-width="2.5"/><path d="M${p(E)} L${p(D)}" stroke="#ff5e3a" stroke-width="3"/>`+
    T(X(A[0]),Y(A[1])-4,"A",15)+T(X(B[0])-10,Y(B[1])+4,"B",15)+T(X(C[0])+10,Y(C[1])+4,"C",15)+T(X(D[0])+11,Y(D[1])+4,"D",15)+T(X(E[0])-11,Y(E[1])+4,"E",15)+
-   T(X(A[0])+22,Y(A[1])+30,"20°",12,{a:"start"})+T(X(B[0])+28,Y(B[1])-6,"60°",12,{a:"start"})+T(X(C[0])-30,Y(C[1])-6,"50°",12,{a:"end"})+T(X(D[0])-14,Y(D[1])+6,"x",16,{f:"#ff5e3a"})+
+   T(X(A[0])+22,Y(A[1])+30,"20°",12,{a:"start"})+T(X(B[0])+28,Y(B[1])-6,"60°",12,{a:"start"})+T(X(C[0])-30,Y(C[1])-6,"50°",12,{a:"end"})+(()=>{ // ∠BDE を弧で示し、その中に x を書く
+     const d=[X(D[0]),Y(D[1])],pb=[X(B[0]),Y(B[1])],pe=[X(E[0]),Y(E[1])];
+     const ang=q=>Math.atan2(q[1]-d[1],q[0]-d[0]),a1=ang(pb),a2=ang(pe),r=36;
+     let da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+     const pt=(a,rr)=>`${(d[0]+rr*Math.cos(a)).toFixed(1)} ${(d[1]+rr*Math.sin(a)).toFixed(1)}`,mid=a1+da/2;
+     const [lx,ly]=[d[0]+54*Math.cos(mid),d[1]+54*Math.sin(mid)];
+     return`<path d="M${d[0]} ${d[1]} L${pt(a1,r)} A${r} ${r} 0 0 ${da>0?1:0} ${pt(a2,r)}Z" fill="#ff5e3a" fill-opacity=".22" stroke="#ff5e3a" stroke-width="2.5"/>`+T(lx,ly+6,"x",18,{f:"#ff5e3a"});})()+
    `<line x1="${X(A[0])}" y1="${Y(A[1])+18}" x2="${X(A[0])+20}" y2="${Y(A[1])+26}" stroke="currentColor" stroke-width="1"/>`)})();
 // 誕生日の候補
 const BD=[[3,[11,18,20]],[4,[12,17]],[9,[11,12,19]],[10,[19,20]]];
@@ -178,7 +184,7 @@ window.PUZZLES.push(
  steps:["まずは、1本足す・1本取ると数字がどう変わるかを考えよう。","「9」の左上の1本を取ると「3」になる。","その1本を「6」の右上に置くと「8」になる。","8−5=3。式が正しくなったね。動かせるのは1本だけ、というのがポイント。"],
  svg:N.matchSvg("6-5=9")},
 
-{no:"基礎10",genre:"マッチ棒",level:3,type:"match",expr:"8-4=8",k:2,sol:"9-9=0",
+{no:"基礎11",genre:"マッチ棒",level:3,type:"match",expr:"8-4=8",k:2,sol:"9-9=0",
  title:"2本で大変身",
  q:"マッチ棒を2本動かして、正しい式にしてください。\n(マッチ棒をタップで持ち上げ、置きたい場所をタップ)",
  hints:["答えの式では、3つの数字がすべて変わります。","右の「8」のまん中の1本を取ると「0」になります。","「4」の上と下に1本ずつ足すと、何になる?"],
@@ -188,7 +194,7 @@ window.PUZZLES.push(
  steps:["2本動かすと、数字は最大で4か所変わる。全部の数字を疑ってみよう。","左の「8」の左下を取ると「9」。右の「8」のまん中を取ると「0」。","取った2本を「4」の上と下に置くと、「4」が「9」に変身する。","9−9=0。3つの数字が全部変わる、気づきにくい答えだよ。"],
  svg:N.matchSvg("8-4=8")},
 
-{no:"基礎11",genre:"線を引く",level:3,type:"clock",target:26,sol:[[2,10],[4,8]],
+{no:"基礎10",genre:"線を引く",level:2,type:"clock",target:26,sol:[[2,10],[4,8]],
  title:"時計を3つに",
  q:"時計の文字盤に、まっすぐな線を2本引いて3つの部分に分けます。それぞれの部分にある数字の合計が、すべて同じになるようにしてください。\n(数字と数字のあいだの点を2つタップすると線が引けます)",
  hints:["1から12までの合計は78。3つに分けると、1つあたりはいくつ?","1つあたり26です。2本の線は交わらなくても大丈夫。","2本の線は平行になります。「11・12・1・2」で26。"],
