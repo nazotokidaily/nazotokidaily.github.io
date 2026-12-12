@@ -261,6 +261,18 @@ details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 
 @keyframes nudge{0%,100%{box-shadow:0 6px 0 #ff5e3a45,0 0 0 0 #ff5e3a66}60%{box-shadow:0 6px 0 #ff5e3a45,0 0 0 9px #ff5e3a00}}
 .mbtn .nb{display:inline-block;margin-left:8px;font-size:13px;font-weight:900;background:var(--hot);color:#fff;border-radius:999px;padding:0 10px;line-height:1.7;vertical-align:3px;white-space:nowrap}
 .mbtn.fresh .arr{color:var(--hot)}.mbtn.fresh small .st{color:light-dark(#b93a14,#ffb199);font-weight:900}
+/* トップの「今日の問題」:大きなカードに問題画像を出す */
+.mbtn.big{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;position:relative}
+.mbtn.big .nb{position:absolute;top:10px;left:12px;margin:0;font-size:14px;padding:2px 12px;line-height:1.6;z-index:1}
+@media(max-width:560px){.hero.home .lead{font-size:14.5px;line-height:1.6}}
+.mbtn.big .tpic{background:var(--pic);color:#2a1520;--card:#ffffff;padding:12px clamp(16px,6vw,48px);border-bottom:2px dashed var(--line)}
+.mbtn.big .tpic svg{display:block;width:100%;height:auto;max-height:230px}
+.mbtn.big .trow{display:flex;align-items:center;gap:14px;padding:14px 16px 16px}
+.mbtn.big .mtx b{font-size:clamp(22px,5.6vw,28px)}.mbtn.big .mtx small{font-size:15px}.mbtn.big .mic{width:56px;height:56px}
+/* トップのモカ:「毎日ナゾ解き」の右に */
+.hero.home{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+.hero.home h1{font-size:clamp(30px,8.6vw,64px)}
+.hero.home .hcat .cat{width:clamp(84px,24vw,170px);height:clamp(84px,24vw,170px)}
 .sns{margin:22px 0 4px;text-align:center}.sns p{margin:0 0 10px;font-weight:900;font-size:15px}
 .snsrow{display:flex;justify-content:center;gap:18px;flex-wrap:wrap}
 .snsrow a{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;font-size:13px;font-weight:900;color:inherit}
@@ -901,17 +913,21 @@ function topPage(){
   document.title="毎日ナゾ解き | 毎日1問の謎解きパズル";
   const R=released(),s=R?ST[R-1]:null,p=R?P[R-1]:null;
   const solved=P.slice(0,R).filter((q,i)=>attempted(ST[i])).length;
-  const item=(href,key,title,sub,hot,mark)=>`<a class="mbtn${hot?" hot":""}${mark==="new"?" fresh":""}" href="${href}"><span class="mic">${ICON[key]}</span><span class="mtx"><b>${title}${mark==="new"?`<span class="nb">挑戦しよう</span>`:""}</b><small>${sub}</small></span>${mark==="done"?CHECK:`<span class="arr" aria-hidden="true">›</span>`}</a>`;
+  const item=(href,key,title,sub,hot,mark,pic)=>{const inner=`<span class="mic">${ICON[key]}</span><span class="mtx"><b>${title}${mark==="new"?`<span class="nb">挑戦しよう</span>`:""}</b><small>${sub}</small></span>${mark==="done"?CHECK:`<span class="arr" aria-hidden="true">›</span>`}`;
+    return`<a class="mbtn${hot?" hot":""}${mark==="new"?" fresh":""}${pic?" big":""}" href="${href}">${pic?`<div class="tpic">${pic}</div><div class="trow">${inner}</div>`:inner}</a>`};
+  // 公開前は問題を見せない(「?」のカードだけ)
+  const QPIC='<svg viewBox="0 0 340 110" aria-hidden="true"><rect x="125" y="8" width="90" height="94" rx="18" fill="#f2c14e" stroke="currentColor" stroke-width="4"/><text x="170" y="80" text-anchor="middle" font-size="70" font-weight="900" fill="currentColor">?</text></svg>';
   const open=!!(p&&!preLaunch()),mark=open?(attempted(s)?"done":"new"):"";
-  app.innerHTML=`<section class="hero" aria-labelledby="h-hero">
+  app.innerHTML=`<section class="hero home" aria-labelledby="h-hero">
     <div class="htext">
       <p class="kicker">毎日1問の謎解きパズル</p>
       <h1 id="h-hero">毎日ナゾ解き</h1>
       <p class="lead">ひらめきと論理で解く、1日1問のナゾ。<br>問題は毎日0時に更新!</p>
     </div>
+    <div class="hcat" aria-hidden="true"><div class="cat">${CHARA("happy",1)}</div></div>
   </section>
   <nav class="menu" aria-label="メニュー">
-    ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark)}
+    ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark,open?p.svg:QPIC)}
     ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます")}
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
