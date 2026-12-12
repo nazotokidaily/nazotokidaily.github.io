@@ -97,7 +97,19 @@ main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px
 .moka .cat{width:96px;height:96px;flex:none}
 .say{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:20px;padding:10px 16px;font-weight:700;margin-bottom:18px;max-width:520px}
 .say::before{content:"";position:absolute;left:-14px;bottom:14px;border:8px solid transparent;border-right:12px solid var(--ink)}
-.card{background:var(--card);border-radius:24px;border:4px solid var(--acc);box-shadow:0 8px 0 #0b395418,0 18px 40px #0b395422;overflow:hidden}
+.card{background:var(--card);border-radius:24px;border:4px solid var(--acc);box-shadow:0 8px 0 #0b395418,0 18px 40px #0b395422;overflow:hidden;position:relative}
+.memobar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.memobtn{display:inline-flex;align-items:center;gap:6px}.memobtn svg{width:18px;height:18px}
+.memobtn[aria-pressed=true]{background:#f2c14e;border-color:#f2c14e;color:#222}
+canvas.memo{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:5}
+.card.memo-on{outline:4px dashed #f2c14e;outline-offset:3px}
+.card.memo-on canvas.memo{pointer-events:auto;touch-action:none;cursor:crosshair}
+.memotools{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0 auto;width:fit-content;z-index:45;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;
+  background:var(--card);border:3px solid #f2c14e;border-radius:18px;padding:8px;box-shadow:0 8px 24px #0b395440;max-width:calc(100% - 16px)}
+.memotools .mt{font:inherit;font-size:13px;font-weight:800;border:2px solid currentColor;background:var(--card);color:inherit;border-radius:12px;padding:7px 10px;cursor:pointer}
+.memotools .mt.col{padding:6px;width:38px;display:flex;align-items:center;justify-content:center}.memotools .mt.col i{width:20px;height:20px;border-radius:50%;background:var(--c);display:block}
+.memotools .mt[aria-pressed=true]{background:#f2c14e;color:#222}.memotools .mt:disabled{opacity:.4}
+.memotools .mt.done{background:#0b3954;color:#fff;border-color:#0b3954}
 .pic{position:relative;background:var(--pic);color:#2a1520;--card:#ffffff;padding:18px clamp(16px,8vw,70px);border-bottom:2px dashed var(--line)}
 .pic svg{display:block;width:100%;height:auto;max-height:300px}
 .tags{display:flex;gap:6px;margin-bottom:8px}
@@ -553,7 +565,51 @@ function resetForRetry(i){
   ST[keyOf(i)]={h:0,miss:0,done:false,gave:false,awarded:s.awarded,bought:s.bought,seen:s.seen,cleared:cleared(s)};
   justGot=null;save();
 }
+// ===== メモ:問題のカードの上に、指やマウスで自由に書きこめる =====
+const MEMO={}; // 問題ごとの線(このページを開いている間は残る)
+try{Object.assign(MEMO,JSON.parse(sessionStorage.getItem("nazo-memo")||"{}"))}catch(e){}
+const saveMemo=()=>{try{sessionStorage.setItem("nazo-memo",JSON.stringify(MEMO))}catch(e){}};
+let memoOff=null;
+function setupMemo(i){
+  if(memoOff)memoOff();
+  const card=$("article.card"),btn=$("#memoBtn");if(!card||!btn)return;
+  const cv=document.createElement("canvas");cv.className="memo";card.appendChild(cv);
+  const ctx=cv.getContext("2d"),strokes=MEMO[i]||(MEMO[i]=[]);
+  let on=false,tool="#222",cur=null,bar=null;
+  const W={pen:3.5,eraser:22};
+  const draw1=st=>{if(st.p.length<2&&st.t!=="e"){const[x,y]=st.p[0];ctx.globalCompositeOperation="source-over";ctx.fillStyle=st.c;ctx.beginPath();ctx.arc(x,y,st.w/2,0,7);ctx.fill();return}
+    ctx.globalCompositeOperation=st.t==="e"?"destination-out":"source-over";ctx.strokeStyle=st.c;ctx.lineWidth=st.w;ctx.lineCap=ctx.lineJoin="round";
+    ctx.beginPath();st.p.forEach(([x,y],k)=>k?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()};
+  const redraw=()=>{const r=card.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(card.scrollHeight*d);cv.style.height=card.scrollHeight+"px";
+    ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,r.width,card.scrollHeight);strokes.forEach(draw1);ctx.globalCompositeOperation="source-over"};
+  const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10]};
+  const down=e=>{if(!on)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+    cur={t:tool==="e"?"e":"p",c:tool==="e"?"#000":tool,w:tool==="e"?W.eraser:W.pen,p:[pos(e)]};strokes.push(cur);draw1(cur)};
+  const move=e=>{if(!cur)return;e.preventDefault();const q=pos(e),l=cur.p[cur.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<1.5)return;
+    ctx.globalCompositeOperation=cur.t==="e"?"destination-out":"source-over";ctx.strokeStyle=cur.c;ctx.lineWidth=cur.w;ctx.lineCap=ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(l[0],l[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();cur.p.push(q)};
+  const up=()=>{if(cur){cur=null;saveMemo();upd()}};
+  cv.addEventListener("pointerdown",down);cv.addEventListener("pointermove",move);
+  cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+  const ro=new ResizeObserver(redraw);ro.observe(card);redraw();
+  const upd=()=>{if(!bar)return;bar.querySelectorAll("[data-tool]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.tool===tool));
+    bar.querySelector("[data-act=undo]").disabled=!strokes.length;bar.querySelector("[data-act=clear]").disabled=!strokes.length};
+  const setOn=v=>{on=v;card.classList.toggle("memo-on",on);btn.setAttribute("aria-pressed",on);btn.lastChild.textContent=on?"メモ中":"メモ";
+    if(on&&!bar){bar=document.createElement("div");bar.className="memotools";bar.setAttribute("role","toolbar");bar.setAttribute("aria-label","メモの道具");
+      bar.innerHTML=`${[["#222","黒"],["#e5484d","赤"],["#2f80c9","青"]].map(([c,n])=>`<button class="mt col" data-tool="${c}" aria-label="${n}のペン" style="--c:${c}"><i></i></button>`).join("")}
+        <button class="mt" data-tool="e" aria-label="消しゴム">消しゴム</button><button class="mt" data-act="undo">1つ戻す</button><button class="mt" data-act="clear">全部消す</button><button class="mt done" data-act="close">閉じる</button>`;
+      bar.onclick=e=>{const b=e.target.closest("button");if(!b)return;
+        if(b.dataset.tool){tool=b.dataset.tool;upd()}
+        else if(b.dataset.act==="undo"){strokes.pop();redraw();saveMemo();upd()}
+        else if(b.dataset.act==="clear"){strokes.length=0;redraw();saveMemo();upd()}
+        else if(b.dataset.act==="close")setOn(false)};
+      document.body.appendChild(bar);upd()}
+    else if(!on&&bar){bar.remove();bar=null}};
+  btn.onclick=()=>setOn(!on);
+  memoOff=()=>{ro.disconnect();if(bar)bar.remove();bar=null;memoOff=null};
+}
 function play(i,isToday){
+  if(memoOff)memoOff();
   if(ST.lastArc!==i){ST.lastArc=i;save()} // 過去問一覧で、この問題の行に戻れるように
   if(isLocked(i)){lockedView(i);return}
   const p=P[i],s=st(i),R=released();
@@ -564,6 +620,7 @@ function play(i,isToday){
   const hintHTML=hintsHTML(p,s);
   app.innerHTML=`${i<BASE?`${pagerHTML(i,R)}`:
     `<nav class="pager top">${i>BASE&&P[i-1].pack===p.pack?`<a class="sbtn" href="#x-${P[i-1].id}">← ${esc(P[i-1].no)}</a>`:"<span></span>"}<a class="sbtn" href="#premium">追加問題一覧</a>${P[i+1]&&P[i+1].pack===p.pack?`<a class="sbtn" href="#x-${P[i+1].id}">${esc(P[i+1].no)} →</a>`:"<span></span>"}</nav>`}
+  ${s.done?"":`<div class="memobar"><button class="sbtn memobtn" id="memoBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M13.5 6.5l4 4" stroke="currentColor" stroke-width="2.2"/></svg>メモ</button></div>`}
   <article class="card">
     ${p.type&&p.type!=="select"&&!s.done?"":`<div class="pic">${p.svg}</div>`}
     <div class="body">
@@ -584,7 +641,7 @@ function play(i,isToday){
   </details>`:""}
   ${isToday?`<p class="next">次の問題まで あと${nextTime()}</p>`:""}`;
   bind(i);
-  if(!s.done)tStart(i);
+  if(!s.done){tStart(i);setupMemo(i)}
 }
 // ===== シェア画像(1080×1080) =====
 const loadImg=src=>new Promise((ok,ng)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=ng;im.src=src});
@@ -937,6 +994,7 @@ document.addEventListener("click",e=>{
 });
 
 function route(){
+  if(memoOff)memoOff();
   tStop();refreshHints=null;
   const h=location.hash.slice(1)||"top",R=released();
   const cur=h.startsWith("q-")?"archive":h;
