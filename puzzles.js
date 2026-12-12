@@ -155,19 +155,19 @@ const T=(x,y,s,size=20,o={})=>`<text x="${x}" y="${y}" font-size="${size}" font-
 const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 const N=window.NAZO;
 // ラングレーの角度の図(実際の角度で計算)
-const lang=(()=>{const k=Math.tan(80*Math.PI/180)/2,s=64,X=x=>94+s*x*2.4,Y=y=>192-s*y;
-  const A=[.5,2*k/2*1],B=[0,0],C=[1,0];A[1]=k;
+const lang=(()=>{const k=Math.tan(80*Math.PI/180)/2,s=58,X=x=>94+s*x*2.6,Y=y=>190-s*y;
+  const A=[.5,k],B=[0,0],C=[1,0];
   const ray=(P,a,Q1,Q2)=>{const dx=Math.cos(a*Math.PI/180),dy=Math.sin(a*Math.PI/180),ex=Q2[0]-Q1[0],ey=Q2[1]-Q1[1],den=dx*ey-dy*ex,t=((Q1[0]-P[0])*ey-(Q1[1]-P[1])*ex)/den;return[P[0]+t*dx,P[1]+t*dy]};
-  const D=ray(B,60,C,A),E=ray(C,130,B,A),p=q=>`${X(q[0])} ${Y(q[1])}`;
-  return SVG(`<path d="M${p(A)} L${p(B)} L${p(C)}Z" fill="var(--card)" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M${p(B)} L${p(D)} M${p(C)} L${p(E)}" stroke="currentColor" stroke-width="2.5"/><path d="M${p(E)} L${p(D)}" stroke="#ff5e3a" stroke-width="3"/>`+
-   T(X(A[0]),Y(A[1])-4,"A",15)+T(X(B[0])-10,Y(B[1])+4,"B",15)+T(X(C[0])+10,Y(C[1])+4,"C",15)+T(X(D[0])+11,Y(D[1])+4,"D",15)+T(X(E[0])-11,Y(E[1])+4,"E",15)+
-   T(X(A[0])+22,Y(A[1])+30,"20°",12,{a:"start"})+T(X(B[0])+28,Y(B[1])-6,"60°",12,{a:"start"})+T(X(C[0])-30,Y(C[1])-6,"50°",12,{a:"end"})+(()=>{ // ∠BDE を弧で示し、その中に x を書く
-     const d=[X(D[0]),Y(D[1])],pb=[X(B[0]),Y(B[1])],pe=[X(E[0]),Y(E[1])];
-     const ang=q=>Math.atan2(q[1]-d[1],q[0]-d[0]),a1=ang(pb),a2=ang(pe),r=36;
-     let da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
-     const pt=(a,rr)=>`${(d[0]+rr*Math.cos(a)).toFixed(1)} ${(d[1]+rr*Math.sin(a)).toFixed(1)}`,mid=a1+da/2;
-     const [lx,ly]=[d[0]+54*Math.cos(mid),d[1]+54*Math.sin(mid)];
-     return`<path d="M${d[0]} ${d[1]} L${pt(a1,r)} A${r} ${r} 0 0 ${da>0?1:0} ${pt(a2,r)}Z" fill="#ff5e3a" fill-opacity=".22" stroke="#ff5e3a" stroke-width="2.5"/>`+T(lx,ly+6,"x",18,{f:"#ff5e3a"});})()+
+  const D=ray(B,60,C,A),E=ray(C,130,B,A),sc=q=>[X(q[0]),Y(q[1])],p=q=>sc(q).join(" ");
+  // 角の扇形:頂点V、2点P1・P2の方向、半径r、色、ラベル
+  const wedge=(V,P1,P2,r,col,lab,lr,size)=>{const v=sc(V),a=q=>{const w=sc(q);return Math.atan2(w[1]-v[1],w[0]-v[0])},a1=a(P1);let da=a(P2)-a1;
+    while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;const pt=(t,rr)=>`${(v[0]+rr*Math.cos(t)).toFixed(1)} ${(v[1]+rr*Math.sin(t)).toFixed(1)}`,m=a1+da/2;
+    return`<path d="M${v[0]} ${v[1]} L${pt(a1,r)} A${r} ${r} 0 0 ${da>0?1:0} ${pt(a1+da,r)}Z" fill="${col}" fill-opacity=".25" stroke="${col}" stroke-width="2.2"/>`+T(v[0]+lr*Math.cos(m),v[1]+lr*Math.sin(m)+5,lab,size,{f:col})};
+  return SVG(`<path d="M${p(A)} L${p(B)} L${p(C)}Z" fill="var(--card)" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>`+
+   wedge(B,C,D,26,"#2f80c9","60°",46,12)+wedge(C,B,E,26,"#2f80c9","50°",46,12)+wedge(D,B,E,34,"#ff5e3a","x",52,18)+
+   `<path d="M${p(B)} L${p(D)} M${p(C)} L${p(E)} M${p(E)} L${p(D)}" stroke="currentColor" stroke-width="2.5"/>`+
+   T(X(A[0]),Y(A[1])-6,"A",15)+T(X(B[0])-10,Y(B[1])+4,"B",15)+T(X(C[0])+10,Y(C[1])+4,"C",15)+T(X(D[0])+11,Y(D[1])+4,"D",15)+T(X(E[0])-11,Y(E[1])+4,"E",15)+
+   T(X(A[0])+22,Y(A[1])+30,"20°",12,{a:"start"})+
    `<line x1="${X(A[0])}" y1="${Y(A[1])+18}" x2="${X(A[0])+20}" y2="${Y(A[1])+26}" stroke="currentColor" stroke-width="1"/>`)})();
 // 誕生日の候補
 const BD=[[3,[11,18,20]],[4,[12,17]],[9,[11,12,19]],[10,[19,20]]];
