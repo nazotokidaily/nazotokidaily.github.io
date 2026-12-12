@@ -519,7 +519,7 @@ const isLocked=i=>{if(i>=BASE||!pwActive()||passOK())return false;const R=releas
   if(R-1-i<(PW.freeDays||7)||i<(PW.freeIntro||0))return false;const r=ST[i];return!(r&&(r.done||r.h||r.miss))};
 function priceNote(){
   const d=pwStart(),fd=PW.freeDays||7,fi=PW.freeIntro||0;
-  const keep=`今日の問題と最近${fd}日分${fi?`、入門問題(${fi}問)`:""}`;
+  const keep=`今日の問題と最近${fd}日分`;
   if(!d)return`いまは、すべての問題を無料で遊べます。今後、公開から一定期間がたった過去問は有料(過去問パス)になる予定です。${keep}は、これからも無料です。`;
   if(!pwActive())return`いまは、すべての問題を無料で遊べます。${fmtDate(d)}から、公開から${fd}日以上たった過去問は有料(過去問パス ${PW.price||""})になります。${keep}は、これからも無料です。それまでに挑戦した問題は、その後も遊べます。`;
   return`${keep}は無料です。それより前の過去問は、過去問パス(${PW.price||""})で遊べます。有料化の前に挑戦した問題は、そのまま遊べます。${passOK()?"(過去問パスは有効です)":""}`;
