@@ -892,8 +892,8 @@ function aboutHTML(){
   <h3>モカについて</h3>
   <div class="mokaabout"><div class="cat">${CHARA("happy",1)}</div><p>案内役のモカは、丸っこい小さなロボットです。考えるのが大好きで、問題の解説もしてくれます。</p></div>
   <h3>動画でも出題中</h3>
-  <p>TikTokとYouTubeでも問題を出題しています。10問まとめて解ける動画もあります。</p>
-  <ul class="snsl"><li>TikTok:${snsLink(S.tiktokUrl,"(TikTokアカウントのURL)")}</li><li>YouTube:${snsLink(S.youtubeUrl,"(YouTubeチャンネルのURL)")}</li></ul>
+  <p>TikTok・YouTube・Instagramでも問題を出題しています。10問まとめて解ける動画もあります。</p>
+  <ul class="snsl"><li>TikTok:${snsLink(S.tiktokUrl,"(TikTokアカウントのURL)")}</li><li>YouTube:${snsLink(S.youtubeUrl,"(YouTubeチャンネルのURL)")}</li><li>Instagram:${snsLink(S.instagramUrl,"(InstagramアカウントのURL)")}</li></ul>
   <h3>お問い合わせ</h3>
   <ul class="snsl"><li>X:${snsLink(S.xUrl,"(XアカウントのURL)")}</li><li>メール:${S.email?`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`:`<span class="blank">(メールアドレス)</span>`}</li></ul>`;
 }
@@ -907,6 +907,7 @@ const ICON={
 const SNSICON={
   youtube:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`,
   tiktok:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5.02c1.3-.02 2.6-.01 3.9-.02.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.3-4.2-1-.6-.3-1.1-.6-1.6-.9 0 2.9 0 5.8-.02 8.7-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1-2-1.2-3.4-3.4-3.7-5.7 0-.5 0-1 0-1.5.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7 0 1.5 0 3-.04 4.4-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.8-.2.5-.1 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4 0-4 0-8.1 0-12.1z"/></svg>`,
+  instagram:`<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3zm5 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.5-3.7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>`,
   x:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.2 2.25h3.3l-7.2 8.26 8.5 11.24h-6.65l-5.2-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.4-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.92 15.64z"/></svg>`
 };
 function topPage(){
@@ -932,7 +933,7 @@ function topPage(){
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
   </nav>
-  ${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).length?`<section class="sns" aria-label="公式アカウント"><p>動画やSNSでも毎日出題中!</p><div class="snsrow">${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).map(([k,n,u,c])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}(新しいタブで開きます)"><i>${SNSICON[k]}</i>${n}</a>`).join("")}</div></section>`:""}
+  ${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).length?`<section class="sns" aria-label="公式アカウント"><p>動画やSNSでも毎日出題中!</p><div class="snsrow">${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).map(([k,n,u,c])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}(新しいタブで開きます)"><i>${SNSICON[k]}</i>${n}</a>`).join("")}</div></section>`:""}
   <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>`;
 }
 const back="";

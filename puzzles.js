@@ -9,6 +9,7 @@ window.SETTINGS = {
   brand: "毎日ナゾ解き",
   site: "動画は毎日12時に更新",
   siteUrl: "https://nazotokidaily.github.io/",        // サイトを公開したアドレス(例: "https://example.com/")。シェア文に問題のURLが入る。空なら今開いているアドレスを使う
+  instagramUrl: "https://www.instagram.com/nazotoki_daily",   // InstagramアカウントのURL。トップページと「サイトについて」に表示
   xUrl: "https://x.com/nazotoki_daily",                    // XアカウントのURL。「サイトについて」のお問い合わせに表示
   youtubeUrl: "https://www.youtube.com/@nazotokidaily",   // YouTubeチャンネルのURL
   tiktokUrl: "https://www.tiktok.com/@mainichinazotoki",   // TikTokアカウントのURL
