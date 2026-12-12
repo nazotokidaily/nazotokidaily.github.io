@@ -7,7 +7,7 @@
 //   svg:   イラスト(viewBox 340x200。色は currentColor / var(--card) / #f2c14e)
 window.SETTINGS = {
   brand: "毎日ナゾ解き",
-  site: "毎日1問、サイトで挑戦中",
+  site: "動画は毎日12時に更新",
   siteUrl: "https://nazotokidaily.github.io/",        // サイトを公開したアドレス(例: "https://example.com/")。シェア文に問題のURLが入る。空なら今開いているアドレスを使う
   xUrl: "https://x.com/nazotoki_daily",                    // XアカウントのURL。「サイトについて」のお問い合わせに表示
   youtubeUrl: "https://www.youtube.com/@nazotokidaily",   // YouTubeチャンネルのURL
