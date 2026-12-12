@@ -474,7 +474,7 @@ function setupPlay(i,onSolved,onWrong){
     let sel=new Set();
     const draw=()=>{box.innerHTML=`<div class="pick">${p.cards.map(c=>`<button class="card2${c.length>1?" long":""}" data-c="${esc(c)}" aria-pressed="${sel.has(c)}">${esc(c)}</button>`).join("")}</div><p class="status" style="text-align:center">選んだもの:${sel.size?[...sel].join("・"):"なし"}</p>`};
     box.onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c;sel.has(c)?sel.delete(c):sel.add(c);draw()};
-    check=()=>sel.size&&[...sel].sort().join()===[...p.sol].sort().join()?true:"それだとルール違反を見のがすかも…";
+    check=()=>sel.size&&[...sel].sort().join()===[...p.sol].sort().join()?true:"ちがうみたい。もう一度考えてみよう。";
     reset=()=>{sel=new Set();draw()};draw();
   }
   else if(p.type=="bridge"){
