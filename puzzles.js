@@ -104,13 +104,18 @@ window.NAZO = (() => {
     return `<svg viewBox="0 0 340 200">${cards.map((c, i) => { const x = x0 + i * (w + gap), on = sel.includes(c);
       return `<rect x="${x}" y="44" width="${w}" height="96" rx="10" fill="${on ? "#f2c14e" : "var(--card)"}" stroke="currentColor" stroke-width="4"/><text x="${x + w / 2}" y="${92 + fs * 0.36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="currentColor">${c}</text>`; }).join("")}</svg>`;
   }
-  return { cells, geom, stick, matchSvg, decode, valid, GAP, NUM, clockSvg, clockCheck, cardsSvg };
+  // 矢印:矢の先が終点にぴったり来て、棒は矢の根元で止まる(短い矢印は矢も小さくする)
+  function arrow(x1, y1, x2, y2) {
+    const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len, h = Math.min(13, len * 0.62), w = h * 0.58, bx = x2 - ux * h, by = y2 - uy * h, f = n => +n.toFixed(2);
+    return `<line x1="${x1}" y1="${y1}" x2="${f(bx + ux)}" y2="${f(by + uy)}" stroke="currentColor" stroke-width="4"/><path d="M${x2} ${y2} L${f(bx - uy * w)} ${f(by + ux * w)} L${f(bx + uy * w)} ${f(by - ux * w)}Z" fill="currentColor"/>`;
+  }
+  return { arrow, cells, geom, stick, matchSvg, decode, valid, GAP, NUM, clockSvg, clockCheck, cardsSvg };
 })();
 
 {
 const T=(x,y,s,size=20,o={})=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w||900}" text-anchor="${o.a||'middle'}" fill="${o.f||'currentColor'}">${s}</text>`;
 const BOX=(x,y,w,h,f='var(--card)',sw=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${f}" stroke="currentColor" stroke-width="${sw}"/>`;
-const ARW=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M${x2} ${y2} L${x2-h*Math.cos(a-0.5)} ${y2-h*Math.sin(a-0.5)} L${x2-h*Math.cos(a+0.5)} ${y2-h*Math.sin(a+0.5)}Z" fill="currentColor"/>`};
+const ARW=window.NAZO.arrow;
 const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 
 window.PUZZLES = [
@@ -238,7 +243,7 @@ window.PUZZLES.push(
 {
 const T=(x,y,s,size=20,o={})=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w||900}" text-anchor="${o.a||'middle'}" fill="${o.f||'currentColor'}">${s}</text>`;
 const BOX=(x,y,w,h,f='var(--card)',sw=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${f}" stroke="currentColor" stroke-width="${sw}"/>`;
-const ARW=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M${x2} ${y2} L${x2-h*Math.cos(a-0.5)} ${y2-h*Math.sin(a-0.5)} L${x2-h*Math.cos(a+0.5)} ${y2-h*Math.sin(a+0.5)}Z" fill="currentColor"/>`};
+const ARW=window.NAZO.arrow;
 const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 const N=window.NAZO;
 // 数の並び(最後が「?」)
@@ -402,7 +407,7 @@ window.PUZZLES.push(
 {
 const T=(x,y,s,size=20,o={})=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w||900}" text-anchor="${o.a||'middle'}" fill="${o.f||'currentColor'}">${s}</text>`;
 const BOX=(x,y,w,h,f='var(--card)',sw=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${f}" stroke="currentColor" stroke-width="${sw}"/>`;
-const ARW=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M${x2} ${y2} L${x2-h*Math.cos(a-0.5)} ${y2-h*Math.sin(a-0.5)} L${x2-h*Math.cos(a+0.5)} ${y2-h*Math.sin(a+0.5)}Z" fill="currentColor"/>`};
+const ARW=window.NAZO.arrow;
 const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 const N=window.NAZO;
 const seq=a=>{const w=Math.min(52,(320-(a.length-1)*8)/a.length),x0=(340-(a.length*w+(a.length-1)*8))/2;
@@ -572,7 +577,7 @@ window.PUZZLES.push(
  exp:"BとCが2人とも赤なら、Aは自分が白だとわかります。Aがわからないので「BとCの少なくとも1人は白」。Bは、もしCが赤なら自分が白だとわかるはずですが、わからないと言いました。だからCは白です。",
  origin:"「ぼうしのパズル」は、相手の発言から情報を読み取る論理パズルの定番として、世界中で昔から親しまれています。",
  steps:["赤いぼうしは2つだけ。Aから見てBとCが2人とも赤なら、Aは「自分は白」とすぐにわかるはず。","でもAは「わからない」と言った。つまり、BとCが2人とも赤ということはない。Bもこれを聞いているよ。","Bの気持ちになってみよう。もしCが赤なら、「2人とも赤ではない」から自分は白だとわかる。","でもBも「わからない」と言った。ということは、Cは赤じゃない。Cは自分の色が見えなくても、白だとわかるんだ!"],
- svg:SVG(["A","B","C"].map((n,i)=>{const x=280-i*110;return`<circle cx="${x}" cy="128" r="26" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,137,n,24)}<path d="M${x-26} 102 L${x} 56 L${x+26} 102Z" fill="#e8e8e8" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>${T(x,95,"?",22)}`}).join("")+ARW(320,30,24,30)+T(34,22,"前",14,{a:"start"})+T(170,186,"ぼうしは 赤2つ・白3つ",15))},
+ svg:SVG(["A","B","C"].map((n,i)=>{const x=280-i*110;return`<circle cx="${x}" cy="128" r="26" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,137,n,24)}<path d="M${x-26} 102 L${x} 56 L${x+26} 102Z" fill="#e8e8e8" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>${T(x,95,"?",22)}`}).join("")+ARW(320,30,24,30)+T(6,35,"前",14,{a:"start"})+T(170,186,"ぼうしは 赤2つ・白3つ",15))},
 
 {no:"Q.29",genre:"数",level:4,title:"100個のロッカー",
  q:"廊下に1〜100番のロッカーがあり、全部閉まっています。1人目は全部のロッカーを開けます。2人目は2の倍数の番号のロッカーを、3人目は3の倍数の番号のロッカーを、開いていれば閉め、閉まっていれば開けます。これを100人目まで続けると、最後に開いているロッカーはいくつ?",
@@ -604,7 +609,7 @@ window.PUZZLES.push(
 {
 const T=(x,y,s,size=20,o={})=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="${o.w||900}" text-anchor="${o.a||'middle'}" fill="${o.f||'currentColor'}">${s}</text>`;
 const BOX=(x,y,w,h,f='var(--card)',sw=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${f}" stroke="currentColor" stroke-width="${sw}"/>`;
-const ARW=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M${x2} ${y2} L${x2-h*Math.cos(a-0.5)} ${y2-h*Math.sin(a-0.5)} L${x2-h*Math.cos(a+0.5)} ${y2-h*Math.sin(a+0.5)}Z" fill="currentColor"/>`};
+const ARW=window.NAZO.arrow;
 const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 const seq=a=>{const w=Math.min(52,(320-(a.length-1)*8)/a.length),x0=(340-(a.length*w+(a.length-1)*8))/2;
   return SVG(a.map((n,i)=>{const x=x0+i*(w+8),q=n==="?";return BOX(x,72,w,56,q?'#f2c14e':'var(--card)',3)+T(x+w/2,110,n,String(n).length>4?13:String(n).length>2?18:String(n).length>1&&w<40?18:24)}).join(""))};
