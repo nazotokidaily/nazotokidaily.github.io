@@ -9,7 +9,7 @@
 <meta name="google-adsense-account" content="ca-pub-7450960817394711">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7450960817394711" crossorigin="anonymous"></script>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#eefbff">
+<meta name="theme-color" content="#d6f6ff">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,11 +24,12 @@
    PICTURE: 問題イラストのカード+モカの吹き出し
    COLOUR/TYPE: 水色の地+白カード+黄色アクセント+紺の文字 / Zen Maru Gothic
    LAYOUT: 中央1カラム。上にナビ、モカ、問題カード、ヒント、解説 */
-:root{color-scheme:light dark;--bg1:light-dark(#eefbff,#0b2a3d);--bg2:light-dark(#b8eafb,#123f59);--card:light-dark(#ffffff,#16364a);--ink:light-dark(#0b3954,#e3f4fb);--sub:light-dark(#3f6d88,#9fc6d8);--line:light-dark(#d7ecf5,#2a5670);--acc:#f2c14e;--hot:#ff5e3a;--ok:#1f9d6a;--ng:#d9473f;--pic:light-dark(#fbf3f6,#f4eef1)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 背景は動画(video/fx.js の COL)と同じ水色。端末が暗い設定でも、動画と同じ明るい配色にする */
+:root{color-scheme:only light;--bg1:#d6f6ff;--bgm:#9be3fb;--bg2:#4fbde8;--card:light-dark(#ffffff,#16364a);--ink:light-dark(#0b3954,#e3f4fb);--sub:light-dark(#2f5a73,#9fc6d8);--line:light-dark(#d7ecf5,#2a5670);--acc:#f2c14e;--hot:#ff5e3a;--ok:#1f9d6a;--ng:#d9473f;--pic:light-dark(#fbf3f6,#f4eef1)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-html{min-height:100%;background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+html{min-height:100%;background:var(--bgm)}
+html::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle 90vmax at 30% -10%,#ffffff8c,#fff0),linear-gradient(180deg,var(--bg1),var(--bgm) 50%,var(--bg2))}
 body{margin:0;color:var(--ink);font:16px/1.7 "Zen Maru Gothic",system-ui,sans-serif;min-height:100vh;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 a{color:inherit}
@@ -222,8 +223,6 @@ details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 
 .law thead{display:none}
 @media(max-width:600px){.law th,.law td{display:block;width:auto}.law th{border-bottom:0;padding-bottom:0;color:var(--sub);font-size:14px}}
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;background:linear-gradient(160deg,#ffffffcc,#ffffff66);border:3px solid #ffffffcc;border-radius:28px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 36px #0b395422}
-:root[data-theme=dark] .hero{background:linear-gradient(160deg,#16364acc,#16364a66);border-color:#2a5670}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hero{background:linear-gradient(160deg,#16364acc,#16364a66);border-color:#2a5670}}
 .kicker{margin:0;font-weight:900;color:var(--sub);font-size:15px}
 .hero h1{font-size:clamp(40px,10vw,64px);line-height:1.05;margin:4px 0 10px;letter-spacing:.02em}
 .lead{margin:0 0 16px;font-weight:700;font-size:clamp(15px,2.4vw,17px);max-width:34em}
@@ -309,7 +308,7 @@ a.today h3.t{font-size:clamp(22px,4.6vw,28px);margin:2px 0 10px}
 .doc h2{font-size:20px;margin:24px 0 6px}
 .doc p,.doc li{max-width:66ch}
 .blank{background:light-dark(#fff3c4,#4a4320);padding:0 6px;border-radius:6px}
-footer{position:relative;z-index:1;text-align:center;font-size:13px;color:var(--sub);padding:0 16px 40px}
+footer{position:relative;z-index:1;text-align:center;font-size:13px;padding:0 16px 40px;color:var(--ink)}
 footer a{margin:0 8px}
 .sample{font-size:13px;color:var(--sub)}
 .pvbar{position:sticky;top:64px;z-index:4;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#ff5e3a;color:#fff;font-weight:900;font-size:14px;padding:6px 12px}.pvbar button{border:2px solid #fff;background:transparent;color:#fff;font-weight:900;border-radius:999px;padding:2px 12px;min-height:34px;cursor:pointer}
