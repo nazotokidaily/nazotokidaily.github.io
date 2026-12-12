@@ -1,0 +1,77 @@
+name: 毎日の投稿(X・Instagram)
+
+# 毎日12時(日本時間)に、その日の問題の動画を作って、X と Instagram に投稿します。
+# 鍵は、リポジトリの Settings → Secrets and variables → Actions に登録します(手順は video/自動投稿の準備.md)。
+# 鍵が入っていない SNS は、自動で飛ばします。
+# 手で動かすとき: Actions →「毎日の投稿」→ Run workflow。「dry_run」を入れると、投稿せずに動画と文章だけ確認できます。
+
+on:
+  schedule:
+    - cron: "0 3 * * *"        # 03:00 UTC = 12:00 日本時間
+  workflow_dispatch:
+    inputs:
+      number:
+        description: "問題の番号(1から数えた順番。Q.1 は 21)。空なら今日の問題"
+        type: string
+        default: ""
+      only:
+        description: "投稿先(空なら両方)"
+        type: choice
+        options: ["", x, instagram]
+        default: ""
+      dry_run:
+        description: "投稿せず、動画と文章だけ作る"
+        type: boolean
+        default: true
+
+concurrency:
+  group: post-daily
+  cancel-in-progress: false
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: video/requirements.txt
+
+      - name: 必要なソフトを入れる(ffmpeg・日本語フォント・Chromium)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-color-emoji
+          pip install -r video/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: 投稿する
+        working-directory: video
+        env:
+          X_API_KEY: ${{ secrets.X_API_KEY }}
+          X_API_SECRET: ${{ secrets.X_API_SECRET }}
+          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
+          X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          NUMBER: ${{ inputs.number }}
+          ONLY: ${{ inputs.only }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          ARGS=""
+          [ -n "$NUMBER" ] && ARGS="$ARGS --number $NUMBER"
+          [ -n "$ONLY" ] && ARGS="$ARGS --only $ONLY"
+          [ "$DRY" = "true" ] && ARGS="$ARGS --dry-run"
+          python daily_post.py $ARGS
+
+      - name: 動画を残す(確認用・7日間)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: posted-video
+          path: video/out/*.mp4
+          if-no-files-found: ignore
+          retention-days: 7

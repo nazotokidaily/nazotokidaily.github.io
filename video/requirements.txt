@@ -1,3 +1,5 @@
 playwright
 numpy
 scipy
+requests
+tweepy
