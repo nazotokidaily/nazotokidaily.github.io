@@ -169,52 +169,118 @@ def page():
     return reverb(soft(79, 0.6, 7, 0.1, 0.01) * 0.6, 0.25)
 
 
+# ---------- 軽快な電子ミュージック用の音 ----------
+def pluck(n, sec=0.35, cutoff=3400, dec=12.0, det=0.004):
+    """シンセのプラック音(2本のノコギリ波+少しの矩形波を、やわらかく削って、すぐ減衰)"""
+    x = tt(sec); f = hz(n); w = np.zeros_like(x)
+    for d in (-det, det):
+        w += 2 * ((f * (1 + d) * x) % 1.0) - 1
+    w = w / 2 * 0.8 + 0.25 * np.sign(np.sin(2 * np.pi * f * x))
+    env = np.minimum(1.0, x / 0.004) * np.exp(-x * dec) * np.clip((sec - x) / 0.03, 0, 1)
+    return filt(w, cutoff) * env
+
+
+def stab(notes, sec=0.28):
+    """裏拍で「ぽん」と鳴る、短いコード"""
+    return sum(pluck(n, sec, 2600, 15.0) for n in notes) / len(notes) * 1.4
+
+
+def bass(n, sec=0.3):
+    """軽くはずむ、まるいベース(低い音は強くしすぎない)"""
+    x = tt(sec); f = hz(n)
+    s = np.sin(2 * np.pi * f * x) + 0.3 * np.sin(2 * np.pi * 2 * f * x)
+    return s * np.minimum(1.0, x / 0.005) * np.exp(-x * 7.0) * np.clip((sec - x) / 0.03, 0, 1)
+
+
+def kick_soft():
+    """やわらかく丸いキック(ドンと響かせず、「ポッ」と拍を刻むだけ)"""
+    x = tt(0.2); f = 52 + 80 * np.exp(-x * 32)
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 17) * np.minimum(1.0, x / 0.004) * 0.8
+
+
+def hat(open_=False):
+    l = 0.16 if open_ else 0.05
+    x = tt(l)
+    return filt(noise(l), 7000, "high") * np.exp(-x * (28 if open_ else 75)) * np.minimum(1.0, x / 0.002) * 0.45
+
+
+def clap_soft():
+    """小さなクラップ(2拍目・4拍目)"""
+    x = tt(0.18)
+    return filt(filt(noise(0.18), 5500), 1200, "high") * np.exp(-x * 26) * np.minimum(1.0, x / 0.005) * 0.55
+
+
 # ---------- BGM ----------
-# C - G - Am - F(明るくおだやかな、よく聞く進行)。パッドは「add9」で少しきらっとさせる
+# C - G - Am - F(明るい進行はそのまま)。パッドは「add9」で少しきらっとさせる
 _CH = [
     (48, [60, 64, 67, 74], [72, 76, 79, 84]),   # C(add9)
     (43, [59, 62, 67, 69], [71, 74, 79, 83]),   # G(add9)
     (45, [57, 60, 64, 71], [69, 72, 76, 81]),   # Am(add9)
     (41, [57, 60, 65, 67], [72, 77, 81, 84]),   # F(add9)
 ]
-_PAT = [0, 1, 2, 1, 3, 2, 1, 2]                  # 1小節(8分音符8つ)のアルペジオの並び
+_PAT16 = [0, 2, 1, 3, 2, 3, 1, 2, 0, 2, 1, 3, 3, 2, 1, 2]     # 1小節(16分音符16個)のアルペジオ
+_BGM_RMS = -14.8        # BGMだけの音量(効果音との釣り合いのため、曲を変えても同じにそろえる)
+_SOFT_RMS = -17.8
 
 
-def bgm(sec, bpm=88):
-    """シンキングタイムのBGM。ドラムなし。明るいパッドと、軽やかに転がるオルゴール"""
-    beat = 60 / bpm
+def _level(out, target_db):
+    rms = 20 * np.log10(np.sqrt((out.mean(0) ** 2).mean()) + 1e-9)
+    out = out * 10 ** ((target_db - rms) / 20)
+    return np.tanh(out / 1.6) * 1.6                     # ごくやわらかい頭打ち(とがった音を作らない)
+
+
+def bgm(sec, bpm=116):
+    """シンキングタイムのBGM。軽快な電子ミュージック(はずむベース・小さなキック・転がるシンセ)。大きな音は使わない"""
+    beat = 60 / bpm; six = beat / 4
     total = int(sec * SR)
-    m = Mix(sec + 2)
+    bed = Mix(sec + 2); lead = Mix(sec + 2); drums = Mix(sec + 2)
     nb = int(sec / beat) + 1
     for b in range(nb):
         tb = b * beat
         root, ch, arp = _CH[(b // 4) % 4]
         if b % 4 == 0:
-            m.add(pad(ch, beat * 4 + 1.2, 2200, 0.9, 1.2), tb, 0.5)
-            m.add(pad([root], beat * 4 + 1.2, 320, 0.9, 1.2), tb, 0.3)        # 低音はごく控えめ
-        for h in range(2):                                                    # 8分音符でオルゴール
-            k = _PAT[((b % 4) * 2 + h) % 8]
-            m.add(soft(arp[k], 1.3, 3.4, 0.32), tb + h * beat / 2, 0.15 if h == 0 else 0.10,
-                  pan=-0.35 if k % 2 else 0.35)
-    out = reverb(m.buf[:, :total], 0.3)
-    f = int(0.6 * SR)
+            bed.add(pad(ch, beat * 4 + 0.6, 2800, 0.12, 0.6), tb, 0.35)
+        bed.add(bass(root, beat * 0.55), tb, 0.26)                           # はずむベース(拍と裏拍)
+        bed.add(bass(root + 12, beat * 0.4), tb + beat * 0.5, 0.16)
+        drums.add(kick_soft(), tb, 0.3)
+        drums.add(hat(), tb + beat * 0.5, 0.4, pan=0.25)
+        drums.add(hat(), tb + beat * 0.25, 0.12, pan=-0.25); drums.add(hat(), tb + beat * 0.75, 0.12, pan=-0.25)
+        if b % 2 == 1:
+            drums.add(reverb(clap_soft(), 0.3), tb, 0.35)
+        if b % 4 == 3:
+            drums.add(hat(True), tb + beat * 0.5, 0.35, pan=0.3)
+        for k in range(4):                                                   # 16分音符のシンセ
+            n = arp[_PAT16[(b % 4) * 4 + k]]
+            lead.add(pluck(n, 0.32, 3400, 13), tb + k * six, 0.32 if k % 2 == 0 else 0.2, pan=-0.4 if k % 2 else 0.4)
+        if b % 2 == 1:
+            lead.add(stab(ch[:3]), tb + beat * 0.5, 0.2)                       # 裏拍の短いコード
+    # キックに合わせて、パッドとベースを少し引っ込める(電子ミュージックらしい、ふくらみ)
+    pump = np.ones(bed.buf.shape[1]); x = np.arange(int(beat * SR)) / SR; shape = 1 - 0.35 * np.exp(-x * 10)
+    for b in range(nb):
+        i = int(b * beat * SR); e = min(len(pump), i + len(shape)); pump[i:e] = shape[: e - i]
+    bed.buf *= pump
+    mus = reverb(bed.buf[:, :total] + lead.buf[:, :total], 0.22)
+    out = _level(mus + drums.buf[:, :total], _BGM_RMS)
+    f = int(0.5 * SR)
     out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
     return out
 
 
-def bgm_soft(sec, bpm=70):
-    """解説中のBGM。シンキングよりも静かで、やさしい明るさ。パッドと、ゆったりしたオルゴール"""
+def bgm_soft(sec, bpm=100):
+    """解説中のBGM。同じ軽快さで、ドラムなし・音数も少なめ(やさしく楽しい)"""
     beat = 60 / bpm
-    m = Mix(sec + 2)
+    m = Mix(sec + 2); drums = Mix(sec + 2)
     nb = int(sec / beat) + 1
     for b in range(nb):
         tb = b * beat
         root, ch, arp = _CH[(b // 4) % 4]
         if b % 4 == 0:
-            m.add(pad(ch, beat * 4 + 1.4, 1800, 1.1, 1.4), tb, 0.5)
-        if b % 2 == 0:
-            m.add(soft(arp[(b // 2) % 4], 1.8, 3.0, 0.25), tb, 0.09, pan=-0.3 if (b // 2) % 2 else 0.3)
-    out = reverb(m.buf[:, : int(sec * SR)], 0.35)
-    f = int(0.8 * SR)
+            m.add(pad(ch, beat * 4 + 0.8, 2400, 0.3, 0.8), tb, 0.4)
+        m.add(bass(root, beat * 0.5), tb, 0.2)
+        for k in range(2):                                                   # 8分音符のシンセ
+            m.add(pluck(arp[_PAT16[(b % 4) * 4 + k * 2]], 0.32, 3000, 12), tb + k * beat / 2, 0.14 if k == 0 else 0.09, pan=-0.3 if k else 0.3)
+        drums.add(hat(), tb + beat * 0.5, 0.2, pan=0.25)
+    out = _level(reverb(m.buf[:, : int(sec * SR)], 0.3) + drums.buf[:, : int(sec * SR)], _SOFT_RMS)
+    f = int(0.6 * SR)
     out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
     return out
