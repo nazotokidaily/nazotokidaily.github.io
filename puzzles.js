@@ -114,7 +114,7 @@ const ARW=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1),h=10;return`<line x1="
 const SVG=s=>`<svg viewBox="0 0 340 200">${s}</svg>`;
 
 window.PUZZLES = [
-{no:"基礎3",genre:"論理",level:2,title:"ケーキを食べたのは?",
+{no:"基礎4",genre:"論理",level:2,title:"ケーキを食べたのは?",
  q:"A・B・Cの3人のうち、1人だけがケーキを食べました。Aは「Bが食べた」、Bは「ぼくは食べてない」、Cは「ぼくは食べてない」と言っています。本当のことを言っているのは1人だけ。食べたのは誰?",
  hints:["1人ずつ「この人が食べた」と仮定してみよう。","Aが食べたとすると、本当のことを言っているのは何人?","本当のことを言う人が1人になるのは、1通りだけです。"],
  ok:["c","cくん","しー"],ans:"C",
@@ -122,7 +122,7 @@ window.PUZZLES = [
  steps:["1人ずつ「この人が食べた」と仮定して、本当のことを言っている人数を数えてみよう。","Aが食べたとすると、BとCの「食べてない」が両方本当。本当が2人だからダメ。","Bが食べたとすると、Aの「Bが食べた」とCの「食べてない」が本当。これも2人でダメ。","Cが食べたとすると、本当なのはBだけ。条件にぴったり合うから、食べたのはCだね。"],
  svg:SVG([["A","Bが食べた"],["B","食べてない"],["C","食べてない"]].map(([n,s],i)=>{const x=60+i*110;return`<circle cx="${x}" cy="150" r="30" fill="var(--card)" stroke="currentColor" stroke-width="4"/>${T(x,161,n,30)}<rect x="${x-50}" y="40" width="100" height="44" rx="14" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M${x-8} 83 L${x} 100 L${x+8} 83Z" fill="var(--card)" stroke="currentColor" stroke-width="3"/><rect x="${x-9}" y="80" width="18" height="5" fill="var(--card)"/>${T(x,69,s,15)}`}).join('')+`<ellipse cx="170" cy="30" rx="34" ry="6" fill="var(--card)" stroke="currentColor" stroke-width="3"/><path d="M152 28 V10 Q170 2 188 10 V28Z" fill="#fff3d6" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M152 12 Q161 18 170 12 Q179 18 188 12" fill="none" stroke="#ff8fa3" stroke-width="4"/><circle cx="170" cy="4" r="5" fill="#ff4d6a" stroke="currentColor" stroke-width="2"/>`)},
 
-{no:"基礎4",genre:"法則",level:2,title:"数字の正体",
+{no:"基礎5",genre:"法則",level:2,title:"数字の正体",
  q:"ある法則があります。\n8→2、6→1、1→0、9→1\nでは、868→?",
  hints:["計算ではなく、数字の「形」に注目しよう。","8には丸い穴が2つ、6と9には1つあります。","868の穴の数を全部数えると…?"],
  ok:["5","五","5個","5つ"],ans:"5",
@@ -130,7 +130,7 @@ window.PUZZLES = [
  steps:["8→2、1→0…。計算で考えると、なかなかうまくいかないね。","数字の形を見てみよう。8には丸い穴が2つ、6と9には1つ、1には穴がない。","つまり、数字の中の穴の数を答えていたんだ。","868は、8が2つと6が1つ。2+1+2で、答えは5。"],
  svg:SVG([["8","2"],["6","1"],["1","0"],["9","1"]].map(([a,b],i)=>{const x=14+(i%2)*162,y=10+Math.floor(i/2)*58;return BOX(x,y,56,46,'var(--card)',3)+T(x+28,y+35,a,30)+ARW(x+64,y+23,x+92,y+23)+T(x+118,y+35,b,30)}).join('')+`${BOX(80,134,96,52,'var(--card)',3)}${T(128,172,"868",30)}${ARW(186,160,214,160)}${BOX(222,134,52,52,'#f2c14e',3)}${T(248,172,"?",30)}`)},
 
-{no:"基礎5",genre:"暗号",level:2,title:"数字の手紙",
+{no:"基礎6",genre:"暗号",level:2,title:"数字の手紙",
  q:"「11・21」は「あか」を表す暗号です。では「33・12・21」は何を表している?",
  hints:["2けたの数字1つが、ひらがな1文字です。","十の位は五十音の「行」、一の位はその行の何番目かを表しています。","3は「さ行」。33は「さ行」の3番目…"],
  ok:["すいか","スイカ","西瓜"],ans:"すいか",
@@ -138,7 +138,7 @@ window.PUZZLES = [
  steps:["2けたの数字が2つで「あか」。数字1つがひらがな1文字だね。","「11」が「あ」、「21」が「か」。十の位は行、一の位はその行の何番目かを表している。","33はさ行の3番目で「す」。12はあ行の2番目で「い」。21は「か」。","つなげると「すいか」。夏においしいくだものが答えだよ。"],
  svg:SVG(`<rect x="20" y="16" width="300" height="168" rx="16" fill="var(--card)" stroke="currentColor" stroke-width="4"/><path d="M20 30 L170 110 L320 30" fill="none" stroke="currentColor" stroke-width="3" opacity=".35"/>${T(110,78,"11・21",30)}${ARW(186,68,214,68)}${T(262,80,"あか",30)}${T(110,150,"33・12・21",26)}${ARW(196,140,224,140)}<circle cx="262" cy="140" r="24" fill="#f2c14e" stroke="currentColor" stroke-width="3"/>${T(262,151,"?",28)}`)},
 
-{no:"基礎6",genre:"ひらめき",level:2,title:"ふえるスライム",
+{no:"基礎7",genre:"ひらめき",level:2,title:"ふえるスライム",
  q:"1日で量が2倍にふえるスライムがいます。水そうがいっぱいになるのに10日かかりました。水そうの半分までふえたのは何日目?",
  hints:["5日目…ではありません。","1日で2倍になるということは、いっぱいになる前の日は…?","10日目にいっぱいなら、その1日前は半分です。"],
  ok:["9","9日","9日目","九日目","9日め"],ans:"9日目",
@@ -168,7 +168,7 @@ const BD=[[3,[11,18,20]],[4,[12,17]],[9,[11,12,19]],[10,[19,20]]];
 const bdSvg=SVG(BD.map(([m,ds],r)=>`${T(44,38+r*44,m+"月",20)}`+ds.map((d,c)=>{const x=86+c*76,y=16+r*44;return`<rect x="${x}" y="${y}" width="64" height="34" rx="9" fill="var(--card)" stroke="currentColor" stroke-width="3"/>${T(x+32,y+25,d+"日",18)}`}).join("")).join(""));
 
 window.PUZZLES.push(
-{no:"基礎7",genre:"マッチ棒",level:2,type:"match",expr:"6-5=9",k:1,sol:"8-5=3",
+{no:"基礎3",genre:"マッチ棒",level:1,type:"match",expr:"6-5=9",k:1,sol:"8-5=3",
  title:"1本だけ動かせ",
  q:"マッチ棒を1本だけ動かして、正しい式にしてください。\n(マッチ棒をタップで持ち上げ、置きたい場所をタップ)",
  hints:["どの数字も、1本足したり取ったりすると別の数字に変わります。","右の「9」から1本取ると、別の数字になります。","左の「6」に1本足すと「8」になります。"],
