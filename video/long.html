@@ -168,8 +168,8 @@ window.render=t=>{
   else if(ea>=0)CH(t,700,320,180,"happy",cl(ea*3));
   else if(u<Q_TITLE)CH(t,760,320,180,"happy",cl(u*4)*(1-cl((u-Q_TITLE+0.3)/0.3)));
   else if(u<e)CH(t,806,392,140,u<Q_CD?"normal":"think",cl((u-Q_TITLE+0.2)*4));
-  else if(u<A)CH(t,770,330,170,"think",1);
-  else if(u<X)CH(t,40,350,170,"happy",u<X-0.3?1:1-cl((u-X+0.3)/0.3));
+  else if(u<A)CH(t,806,392,140,"think",1-cl((u-e-0.2)/0.3));   // 問題文と同時にフェードアウト
+  else if(u<X)CH(t,40,350,170,"happy",(u<X-0.3?1:1-cl((u-X+0.3)/0.3))*cl((u-A)*4));
   else CH(t,770,352,180,xo>0.5&&sa>0.3&&sa<Math.max(1,it.steps[Math.max(0,si)]-1.5)?"talk":"normal",xo);
 };
 const sp=new URLSearchParams(location.search);

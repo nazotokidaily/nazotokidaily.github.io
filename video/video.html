@@ -122,9 +122,10 @@ window.render=t=>{
   const ctaT=S.showAnswer?AT+6.6:END+0.3;
   if(t<1.8)CH(170,620,200,"happy",cl((t-0.4)*4)*(1-cl((t-1.5)/0.3)));
   else if(t<END)CH(18,756,170,t<CD0?"normal":"think",cl((t-1.8)*4));
-  else if(S.showAnswer&&t<AT)CH(170,560,200,"think",1);
-  else if(S.showAnswer&&t<ctaT)CH(330,690,190,"happy",1);
-  else CH(170,600,200,"happy",cl((t-ctaT)*4));
+  else if(S.showAnswer&&t<AT)CH(18,756,170,"think",1-cl((t-END-0.3)/0.3));   // 問題文と同時にフェードアウト
+  else if(S.showAnswer&&t<ctaT)CH(330,690,190,"happy",cl((t-AT)*4));
+  else if(!S.showAnswer&&t<END+0.6)CH(18,756,170,"think",1-cl((t-END-0.3)/0.3));
+  else CH(170,600,200,"happy",cl((t-Math.max(ctaT,END+0.6))*4));
   $("flash").style.opacity=flash;
   FX.confetti($("cf"),W,H,conf,W/2,H*0.4);
 };

@@ -7,8 +7,8 @@ from scipy.signal import butter, lfilter, fftconvolve
 
 SR = 44100
 _rng = np.random.default_rng(7)
-LUFS_TARGET = -21.0   # 全体の音量のめやす(YouTubeの標準 -14 より、かなり小さめ)
-PEAK_LIMIT = 0.45     # 一番大きい瞬間でもこの値(約 -7dB)を超えない
+LUFS_TARGET = -22.6   # 全体の音量のめやす(YouTubeの標準 -14 より、かなり小さめ)
+PEAK_LIMIT = 0.375     # 一番大きい瞬間でもこの値(約 -7dB)を超えない
 
 
 def hz(n):
@@ -119,54 +119,68 @@ def breath(sec, lo=300, hi=2200, peak=0.5):
     return n * np.sin(np.pi * x) ** 2 * peak
 
 
-# ---------- 効果音 ----------
+# ---------- 効果音(BGMと同じ C メジャーの明るい音。音量は据え置き) ----------
+def bell(n, sec=1.0, dec=5.0, att=0.004):
+    """きらっとした、明るいベル(倍音を多めに。ポップなシンセ音)"""
+    x = tt(sec); f = hz(n)
+    s = (np.sin(2 * np.pi * f * x) + 0.45 * np.sin(2 * np.pi * 2 * f * x) * np.exp(-x * dec * 0.8)
+         + 0.25 * np.sin(2 * np.pi * 3 * f * x) * np.exp(-x * dec * 1.6)
+         + 0.12 * np.sin(2 * np.pi * 4.01 * f * x) * np.exp(-x * dec * 2.5))
+    return s * np.minimum(1.0, x / att) * np.exp(-x * dec) * np.clip((sec - x) / 0.04, 0, 1) / 1.5
+
+
 def tick(hi=False):
-    """カウントの音:小さな、まるい「コツ」"""
-    return soft(79 if hi else 74, 0.16, 28, 0.1, 0.006)
+    """カウントの音:軽い「ぽっ」(BGMの拍に合う、短いプラック)"""
+    return pluck(84 if hi else 79, 0.14, 4200, 26) * 0.9
 
 
 def whoosh(sec=0.5):
-    """場面が切りかわる、やわらかい風の音"""
-    return reverb(breath(sec, 350, 1800, 0.9), 0.3)
+    """場面が切りかわる、明るく上がる風の音(高めの息+軽い上昇音)"""
+    x = np.linspace(0, 1, int(sec * SR))
+    n = filt(filt(noise(sec), 5200), 700, "high") * np.sin(np.pi * x) ** 2 * 0.8
+    return reverb(n, 0.25)
 
 
 def sparkle():
-    """ヒントが出る音:やさしい3つのベル"""
+    """ヒントが出る音:上がっていく、きらきらした4つのベル(C-E-G-C)"""
     m = Mix(2.0)
-    for k, n in enumerate([84, 88, 91]):
-        m.add(soft(n, 1.6, 3.2, 0.18), k * 0.12, 0.22, pan=-0.3 + k * 0.3)
-    return reverb(cut(m, 2.0), 0.4)
+    for k, n in enumerate([84, 88, 91, 96]):
+        m.add(bell(n, 1.2, 4.5), k * 0.0625, 0.2, pan=-0.35 + k * 0.23)
+    return reverb(cut(m, 2.0), 0.3)
 
 
 def jingle():
-    """オープニング:やわらかく上がる3音と、やさしい和音"""
+    """オープニング:はずむ上昇アルペジオ(C-E-G-C-E)とやさしい和音"""
     m = Mix(3.0)
-    for k, n in enumerate([72, 76, 79]):
-        m.add(soft(n, 1.8, 2.8, 0.2), k * 0.22, 0.3, pan=-0.2 + k * 0.2)
-    m.add(pad([60, 64, 67, 71], 2.6, 900, 0.5, 1.4), 0.3, 0.35)
-    return reverb(cut(m, 3.0), 0.35)
+    for k, n in enumerate([72, 76, 79, 84, 88]):
+        m.add(bell(n, 1.6, 3.6), k * 0.125, 0.26, pan=-0.3 + k * 0.15)
+    m.add(pad([60, 64, 67, 71], 2.4, 1800, 0.25, 1.2), 0.4, 0.3)
+    return reverb(cut(m, 3.0), 0.3)
 
 
 def drumroll(sec=1.3):
-    """「答えは」のあいだ:ゆっくりふくらむ、やさしい響き(ドラムや連打は使わない)"""
+    """「答えは」のあいだ:軽く駆け上がる16分音符のシンセ(ドラムは使わない)"""
     m = Mix(sec)
-    m.add(pad([55, 62], sec, 800, sec * 0.8, 0.3), 0, 0.5)
-    m.add(breath(sec, 400, 1500, 0.25), 0, 1.0)
+    ns = [72, 76, 79, 84, 76, 79, 84, 88, 79, 84, 88, 91]
+    step = sec / (len(ns) + 2)
+    for k, n in enumerate(ns):
+        m.add(pluck(n, 0.25, 3000, 14), k * step, 0.05 + 0.2 * k / len(ns), pan=-0.3 if k % 2 else 0.3)
+    m.add(breath(sec, 1500, 6000, 0.3), 0, 0.5)
     return reverb(cut(m, sec), 0.25)
 
 
 def fanfare():
-    """正解:ふわっとほどける、やさしいベルの和音"""
+    """正解:ぱっと明るく広がる、C-E-G-C-Eのベルの和音"""
     m = Mix(3.0)
-    for k, n in enumerate([72, 76, 79, 84]):
-        m.add(soft(n, 2.4, 2.2, 0.15), k * 0.09, 0.2, pan=-0.3 + k * 0.2)
-    m.add(pad([60, 64, 67], 2.4, 800, 0.35, 1.2), 0.0, 0.25)
-    return reverb(cut(m, 3.0), 0.4)
+    for k, n in enumerate([72, 76, 79, 84, 88]):
+        m.add(bell(n, 2.2, 2.6), k * 0.07, 0.2, pan=-0.35 + k * 0.17)
+    m.add(pad([60, 64, 67, 72], 2.2, 1800, 0.12, 1.1), 0.0, 0.28)
+    return reverb(cut(m, 3.0), 0.35)
 
 
 def page():
-    """解説のページ送り:ごく小さなやわらかい音"""
-    return reverb(soft(79, 0.6, 7, 0.1, 0.01) * 0.6, 0.25)
+    """解説のページ送り:小さな明るいベル"""
+    return reverb(bell(88, 0.5, 9.0) * 0.6, 0.2)
 
 
 # ---------- 軽快な電子ミュージック用の音 ----------
@@ -229,7 +243,7 @@ def _level(out, target_db):
     return np.tanh(out / 1.6) * 1.6                     # ごくやわらかい頭打ち(とがった音を作らない)
 
 
-def bgm(sec, bpm=116):
+def bgm(sec, bpm=120):
     """シンキングタイムのBGM。軽快な電子ミュージック(はずむベース・小さなキック・転がるシンセ)。大きな音は使わない"""
     beat = 60 / bpm; six = beat / 4
     total = int(sec * SR)
@@ -266,7 +280,7 @@ def bgm(sec, bpm=116):
     return out
 
 
-def bgm_soft(sec, bpm=100):
+def bgm_soft(sec, bpm=120):
     """解説中のBGM。同じ軽快さで、ドラムなし・音数も少なめ(やさしく楽しい)"""
     beat = 60 / bpm
     m = Mix(sec + 2); drums = Mix(sec + 2)
