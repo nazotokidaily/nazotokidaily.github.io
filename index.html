@@ -514,7 +514,7 @@ const pwStart=()=>{if(!PW.start)return null;const[y,m,d]=PW.start.split("-").map
 const pwActive=()=>{const d=pwStart();return!!d&&today()>=d};
 const passOK=()=>!!ST.pass;
 const fmtDate=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
-// 鍵がかかるのは:有料化の後・パスなし・最近の問題でも入門問題でもない・まだ手をつけていない過去問
+// 鍵がかかるのは:有料化の後・パスなし・最近の問題でも基礎問題でもない・まだ手をつけていない過去問
 const isLocked=i=>{if(i>=BASE||!pwActive()||passOK())return false;const R=released();
   if(R-1-i<(PW.freeDays||7)||i<(PW.freeIntro||0))return false;const r=ST[i];return!(r&&(r.done||r.h||r.miss))};
 function priceNote(){
@@ -687,12 +687,12 @@ function bind(i){
 }
 let lvFilter=0;
 const sortNew=()=>ST.sortNew!==false; // 最初は新しい順
-// 入門問題(初期解放の問題)の数。毎日の問題はその次から「第1問」と数える
+// 基礎問題(初期解放の問題)の数。毎日の問題はその次から「第1問」と数える
 const INTRO=()=>Math.max(0,Math.min(BASE,FIRST-1));
-// 問題画面の上の「前へ・一覧・次へ」。入門問題は入門問題の中だけ、毎日の問題は毎日の問題の中だけで移動する
+// 問題画面の上の「前へ・一覧・次へ」。基礎問題は基礎問題の中だけ、毎日の問題は毎日の問題の中だけで移動する
 function pagerHTML(i,R){
   const NI=INTRO(),intro=i<NI,lo=intro?0:NI,hi=intro?Math.min(NI,R):R;
-  return`<nav class="pager top">${i-1>=lo?`<a class="sbtn" href="${linkTo(i-1)}">← ${esc(P[i-1].no)}</a>`:"<span></span>"}${intro?`<a class="sbtn" href="#intro">入門問題一覧</a>`:`<a class="sbtn" href="#archive">過去問一覧</a>`}${i+1<hi?`<a class="sbtn" href="${linkTo(i+1)}">${esc(P[i+1].no)} →</a>`:"<span></span>"}</nav>`;
+  return`<nav class="pager top">${i-1>=lo?`<a class="sbtn" href="${linkTo(i-1)}">← ${esc(P[i-1].no)}</a>`:"<span></span>"}${intro?`<a class="sbtn" href="#intro">基礎問題一覧</a>`:`<a class="sbtn" href="#archive">過去問一覧</a>`}${i+1<hi?`<a class="sbtn" href="${linkTo(i+1)}">${esc(P[i+1].no)} →</a>`:"<span></span>"}</nav>`;
 }
 const itemRow=({p,i})=>{const s=ST[i],lk=isLocked(i);
   return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${isTodayI(i)?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`};
@@ -708,7 +708,7 @@ function arcListHTML(){
   return`<p class="pnote">${priceNote()}</p>
   <div class="bar2"><div class="filt" role="group" aria-label="難易度でしぼりこむ">${[0,1,2,3,4,5].map(l=>`<button class="fb" data-l="${l}" aria-pressed="${lvFilter==l}">${l?"★"+l:"すべて"}</button>`).join("")}</div>
   <div class="sort" role="group" aria-label="並び順"><button class="sb" data-sort="new" aria-pressed="${sortNew()}">新しい順</button><button class="sb" data-sort="old" aria-pressed="${!sortNew()}">古い順</button></div></div>
-  <div class="list">${it.length?it.map(itemRow).join(""):`<p>${R>NI?"この難易度の問題はまだありません。":`${launchText}から、毎日1問ずつ出題します。それまでは<a href="#intro">入門問題</a>に挑戦してね。`}</p>`}</div>`;
+  <div class="list">${it.length?it.map(itemRow).join(""):`<p>${R>NI?"この難易度の問題はまだありません。":`${launchText}から、毎日1問ずつ出題します。それまでは<a href="#intro">基礎問題</a>に挑戦してね。`}</p>`}</div>`;
 }
 const renderArc=()=>{const b=$("#arcBox");if(b)b.innerHTML=arcListHTML()};
 document.addEventListener("click",e=>{
@@ -762,7 +762,7 @@ document.addEventListener("submit",async e=>{
 });
 function todayHTML(){
   const R=released();
-  if(R<1||preLaunch())return`<p>${launchText}に「今日の問題」の公開が始まります。お楽しみに!${R?`<br>それまでは<a href="#intro">入門問題</a>の${R}問に挑戦できます。`:""}</p>`;
+  if(R<1||preLaunch())return`<p>${launchText}に「今日の問題」の公開が始まります。お楽しみに!${R?`<br>それまでは<a href="#intro">基礎問題</a>の${R}問に挑戦できます。`:""}</p>`;
   const i=R-1,p=P[i],s=ST[i];
   const lab=cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦";
   const again=!!(s&&s.done);  // 解き終わっている→「もう一度解く」で解き直し
@@ -783,7 +783,7 @@ function aboutHTML(){
   <li>マッチ棒を動かしたり、線を引いたり、カードを選んだりする問題もあります。</li>
   <li>わからない時は、ポイントを使ってヒントを3つまで見られます。1ポイント使えば答えを見ることもできます。</li>
   <li>正解するか「答えを見る」を選ぶと、モカの解説で考え方を確認できます。結果を画像にしてSNSでシェアもできます。</li>
-  <li>新しい問題は毎日0時に公開されます。過去の問題は「過去問一覧」から、はじめての人向けの問題は「入門問題」から、いつでも挑戦できます。</li></ul>
+  <li>新しい問題は毎日0時に公開されます。過去の問題は「過去問一覧」から、はじめての人向けの問題は「基礎問題」から、いつでも挑戦できます。</li></ul>
   <h3>ポイントについて</h3>
   <p>はじめて遊ぶ時に3ポイントもらえます。問題に正解すると1ポイント(その問題で初めて正解した時だけ)。ヒントを1つ見るのに1ポイント使います。一度見たヒントと、一度解いた問題のヒントは無料です。ポイントが足りない時は、短い広告を見ると1ポイントもらえます(1日の回数に上限があります)。あきらめて答えを見る時は1ポイント使います(その問題で正解のポイントはもらえません。一度見た答えは、解き直す時は無料です)。</p>
   <h3>難易度について</h3>
@@ -817,8 +817,8 @@ function topPage(){
   </section>
   <nav class="menu" aria-label="メニュー">
     ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":"未挑戦"}`:`${launchText}公開`)}
-    ${INTRO()?item("#intro","intro","入門問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
     ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます")}
+    ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
   </nav>
   <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>`;
@@ -830,8 +830,8 @@ function todayPage(){
   <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>`;
 }
 function introPage(){
-  document.title="入門問題 | 毎日ナゾ解き";
-  app.innerHTML=`${back}<section class="sec doc" aria-labelledby="h-intro"><h1 class="ph1" id="h-intro">入門問題</h1>${introListHTML()}</section>`;
+  document.title="基礎問題 | 毎日ナゾ解き";
+  app.innerHTML=`${back}<section class="sec doc" aria-labelledby="h-intro"><h1 class="ph1" id="h-intro">基礎問題</h1>${introListHTML()}</section>`;
   const el=$(".list .item.here");
   if(el)requestAnimationFrame(()=>el.scrollIntoView({block:"center"}));
 }
