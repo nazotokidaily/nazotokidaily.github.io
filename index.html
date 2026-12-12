@@ -742,7 +742,7 @@ function bind(i){
 }
 let lvFilter=0;
 const sortNew=()=>ST.sortNew!==false; // 最初は新しい順
-// 基礎問題(初期解放の問題)の数。毎日の問題はその次から「第1問」と数える
+// 基礎問題(初期解放の問題)の数。毎日の問題はその次から「Q.1」と数える
 const INTRO=()=>Math.max(0,Math.min(BASE,FIRST-1));
 // 問題画面の上の「前へ・一覧・次へ」。基礎問題は基礎問題の中だけ、毎日の問題は毎日の問題の中だけで移動する
 function pagerHTML(i,R){
