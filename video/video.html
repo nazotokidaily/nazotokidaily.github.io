@@ -83,6 +83,17 @@ window.setPuzzle=i=>{
   $("av").textContent=p.ans;$("ae").textContent=p.exp;
   $("cb").textContent=S.showAnswer?"毎日1問\n新しいナゾ!":"答えは\nサイトで!";
   $("cs").textContent=S.site;
+  // ヒントとカウントダウンを、問題カードの真下に並べる(問題文と重ならないように、高さを測って置く)
+  // 長い問題は、カードの中身を少し縮めて、ヒント・カウントダウンが画面に収まるようにする
+  const qt=document.querySelector(".qt"),pic=$("pic");pic.style.zoom=qt.style.zoom=1;
+  const hh=$("hint").offsetHeight,ch=$("card").offsetHeight,LIM=936;
+  let cs=1,full=192;
+  if(96+ch+22+hh+8+full>LIM){cs=0.72;full=192*cs+0;const free=LIM-96-22-hh-8-166;const f=Math.max(0.55,Math.min(1,free/ch));pic.style.zoom=qt.style.zoom=f}
+  [...$("cd").children].forEach(e=>e.style.zoom=cs===1?1:0.72);
+  const ct=96+$("card").offsetHeight+22;$("hint").style.top=ct+"px";
+  const cdT=ct+hh+8;$("cd").style.top=cdT+"px";
+  const ms=Math.max(110,Math.min(170,LIM+8-cdT));
+  window.__lay={card:ct,cd:cdT,cdb:cdT+$("cd").offsetHeight,my:cdT,ms};
 };
 const sh=(id,o,dx=0,dy=0,sc=1,rot=0)=>{const e=$(id);e.style.opacity=o;e.style.transform=`translate(${dx}px,${dy}px) scale(${sc}) rotate(${rot}deg)`;e.style.visibility=o>0.001?"visible":"hidden"};
 window.render=t=>{
@@ -121,10 +132,10 @@ window.render=t=>{
     e.style.width=e.style.height=size+"px";e.style.left=x+"px";e.style.top=y+bob+"px";e.style.opacity=o;e.style.visibility=o>0.01?"visible":"hidden"};
   const ctaT=S.showAnswer?AT+6.6:END+0.3;
   if(t<1.8)CH(170,620,200,"happy",cl((t-0.4)*4)*(1-cl((t-1.5)/0.3)));
-  else if(t<END)CH(18,756,170,t<CD0?"normal":"think",cl((t-1.8)*4));
-  else if(S.showAnswer&&t<AT)CH(18,756,170,"think",1-cl((t-END-0.3)/0.3));   // 問題文と同時にフェードアウト
+  else if(t<END)CH(18,__lay.my,__lay.ms,t<CD0?"normal":"think",cl((t-1.8)*4));
+  else if(S.showAnswer&&t<AT)CH(18,__lay.my,__lay.ms,"think",1-cl((t-END-0.3)/0.3));   // 問題文と同時にフェードアウト
   else if(S.showAnswer&&t<ctaT)CH(330,690,190,"happy",cl((t-AT)*4));
-  else if(!S.showAnswer&&t<END+0.6)CH(18,756,170,"think",1-cl((t-END-0.3)/0.3));
+  else if(!S.showAnswer&&t<END+0.6)CH(18,__lay.my,__lay.ms,"think",1-cl((t-END-0.3)/0.3));
   else CH(170,600,200,"happy",cl((t-Math.max(ctaT,END+0.6))*4));
   $("flash").style.opacity=flash;
   FX.confetti($("cf"),W,H,conf,W/2,H*0.4);
