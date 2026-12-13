@@ -1,6 +1,6 @@
 name: 毎日の投稿(X・Instagram・Threads)
 
-# 毎日12時(日本時間)に、その日の問題の動画を作って、X・Instagram・Threads に投稿します。
+# 毎日12時(日本時間)に、その日の問題を投稿します。X・Threads は問題の画像、Instagram は動画です。
 # 鍵は、リポジトリの Settings → Secrets and variables → Actions に登録します(手順は video/自動投稿の準備.md)。
 # 鍵が入っていない SNS は、自動で飛ばします。
 # 手で動かすとき: Actions →「毎日の投稿」→ Run workflow。「dry_run」を入れると、投稿せずに動画と文章だけ確認できます。
@@ -20,7 +20,7 @@ on:
         options: ["", x, instagram, threads]
         default: ""
       dry_run:
-        description: "投稿せず、動画と文章だけ作る"
+        description: "投稿せず、画像・動画と文章だけ作る"
         type: boolean
         default: true
 
@@ -73,11 +73,13 @@ jobs:
           [ "$DRY" = "true" ] && ARGS="$ARGS --dry-run"
           python daily_post.py $ARGS
 
-      - name: 動画を残す(確認用・7日間)
+      - name: 画像と動画を残す(確認用・7日間)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: posted-video
-          path: video/out/*.mp4
+          name: posted-media
+          path: |
+            video/out/*.mp4
+            video/out/post_*.jpg
           if-no-files-found: ignore
           retention-days: 7
