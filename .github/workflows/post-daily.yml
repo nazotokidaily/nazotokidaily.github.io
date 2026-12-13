@@ -1,15 +1,22 @@
-name: 毎日の投稿(X・Instagram・Threads)
+name: 毎日の投稿(X・Instagram・Threads・TikTok)
 
-# 毎日12時(日本時間)に、その日の問題を投稿します。X・Threads は問題の画像、Instagram は動画です。
+# 毎日12時(日本時間)に、その日の問題を投稿します。X・Threads は問題の画像、Instagram・TikTok は動画です。
+# 毎日20時(日本時間)に、昼の X・Threads の投稿へ「答え」を返信します。
 # 鍵は、リポジトリの Settings → Secrets and variables → Actions に登録します(手順は video/自動投稿の準備.md)。
 # 鍵が入っていない SNS は、自動で飛ばします。
 # 手で動かすとき: Actions →「毎日の投稿」→ Run workflow。「dry_run」を入れると、投稿せずに動画と文章だけ確認できます。
 
 on:
   schedule:
-    - cron: "0 3 * * *"        # 03:00 UTC = 12:00 日本時間
+    - cron: "0 3 * * *"        # 03:00 UTC = 12:00 日本時間(問題の投稿)
+    - cron: "0 11 * * *"       # 11:00 UTC = 20:00 日本時間(答えの返信)
   workflow_dispatch:
     inputs:
+      mode:
+        description: "する事(post = 問題の投稿 / answer = 昼の投稿に答えを返信)"
+        type: choice
+        options: [post, answer]
+        default: post
       number:
         description: "問題の番号(1から数えた順番。Q.1 は 21)。空なら今日の問題"
         type: string
@@ -17,7 +24,7 @@ on:
       only:
         description: "投稿先(空なら全部)"
         type: choice
-        options: ["", x, instagram, threads]
+        options: ["", x, instagram, threads, tiktok]
         default: ""
       dry_run:
         description: "投稿せず、画像・動画と文章だけ作る"
@@ -29,7 +36,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write   # Threads 用の動画を、リリース「media」に置くため
+  contents: write   # Threads 用の画像をリリース「media」に置く・昼の投稿をブランチ post-log に記録するため
 
 jobs:
   post:
@@ -62,12 +69,17 @@ jobs:
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          MODE: ${{ github.event.schedule == '0 11 * * *' && 'answer' || inputs.mode || 'post' }}
           GITHUB_TOKEN: ${{ github.token }}
           NUMBER: ${{ inputs.number }}
           ONLY: ${{ inputs.only }}
           DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           ARGS=""
+          [ "$MODE" = "answer" ] && ARGS="$ARGS --answer"
           [ -n "$NUMBER" ] && ARGS="$ARGS --number $NUMBER"
           [ -n "$ONLY" ] && ARGS="$ARGS --only $ONLY"
           [ "$DRY" = "true" ] && ARGS="$ARGS --dry-run"
