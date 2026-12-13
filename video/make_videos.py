@@ -22,7 +22,7 @@ def make_audio(path, tl, show_answer):
     m = A.Mix(tl["total"])
     m.add(A.jingle(), 0.05, 0.7)
     m.add(A.whoosh(0.5), 1.35, 0.4)                       # 問題カード登場
-    m.add(A.bgm(tl["cdl"]), tl["cd0"], 0.8)              # シンキングタイムBGM
+    m.add(A.bgm(tl["cdl"], level=tl.get("level", 1)), tl["cd0"], 0.8)   # シンキングタイムBGM(★ごとに曲が変わる)
     for k in range(int(tl["cdl"])):                       # カウント音(BGMの上に軽く)
         m.add(A.tick(), tl["cd0"] + k, 0.12)
     m.add(A.sparkle(), tl["hint"], 0.7)                   # ヒント
@@ -50,6 +50,7 @@ def main():
         for i in targets:
             page.evaluate(f"setPuzzle({i})")
             tl = page.evaluate("timeline()")
+            tl["level"] = page.evaluate(f"PUZZLES[{i}].level") or 1
             wav = OUT / f"_audio_{i}.wav"
             make_audio(wav, tl, show_answer)
             jobs.append(("video.html", 540, 960, f"setPuzzle({i})", tl["total"], str(wav), str(OUT / f"nazo_{i + 1:02d}.mp4")))

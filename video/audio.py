@@ -1,6 +1,7 @@
 """BGMと効果音をその場で合成する(音源ファイル不要・著作権フリーのオリジナル)。
-落ち着いた雰囲気:ドラムなし、低音を強くしない、鋭い音を使わない。
-やわらかいパッド+オルゴールのような小さな音+ごく軽い残響。全体の音量も小さめ(save の LUFS_TARGET)。"""
+イメージ:歩きたくなる、前向きな気分になる音(BPM120)。
+ウクレレのようなカッティング、歩くようなベース、手拍子とシェイカー、口笛やグロッケンのメロディ。
+BGMは難易度(★1〜★5)ごとに5曲。★が上がるほど、少しずつ力強く・にぎやかになる。全体の音量は小さめ(save の LUFS_TARGET)。"""
 import wave
 import numpy as np
 from scipy.signal import butter, lfilter, fftconvolve
@@ -119,97 +120,83 @@ def breath(sec, lo=300, hi=2200, peak=0.5):
     return n * np.sin(np.pi * x) ** 2 * peak
 
 
-# ---------- 効果音(BGMと同じ C メジャーの明るい音。音量は据え置き) ----------
-def bell(n, sec=1.0, dec=5.0, att=0.004):
-    """きらっとした、明るいベル(倍音を多めに。ポップなシンセ音)"""
-    x = tt(sec); f = hz(n)
-    s = (np.sin(2 * np.pi * f * x) + 0.45 * np.sin(2 * np.pi * 2 * f * x) * np.exp(-x * dec * 0.8)
-         + 0.25 * np.sin(2 * np.pi * 3 * f * x) * np.exp(-x * dec * 1.6)
-         + 0.12 * np.sin(2 * np.pi * 4.01 * f * x) * np.exp(-x * dec * 2.5))
-    return s * np.minimum(1.0, x / att) * np.exp(-x * dec) * np.clip((sec - x) / 0.04, 0, 1) / 1.5
+
+# ---------- 楽器(どれも、その場で合成) ----------
+def _env(x, att, dec, sec, rel=0.03):
+    return np.minimum(1.0, x / att) * np.exp(-x * dec) * np.clip((sec - x) / rel, 0, 1)
 
 
-def tick(hi=False):
-    """カウントの音:軽い「ぽっ」(BGMの拍に合う、短いプラック)"""
-    return pluck(84 if hi else 79, 0.14, 4200, 26) * 0.9
+def uke(n, sec=0.55, bright=1.0, dec=6.0):
+    """ウクレレ・ギターのような、はじく弦の音(倍音を足して、高い倍音ほど早く消える)"""
+    x = tt(sec); f = hz(n); s = np.zeros_like(x)
+    for k in range(1, 9):
+        s += (1 / k) * np.sin(2 * np.pi * f * k * x + k * 0.3) * np.exp(-x * dec * (1 + 0.55 * (k - 1) * bright))
+    return s * np.minimum(1.0, x / 0.003) * np.clip((sec - x) / 0.04, 0, 1) * 0.6
 
 
-def whoosh(sec=0.5):
-    """場面が切りかわる、明るく上がる風の音(高めの息+軽い上昇音)"""
-    x = np.linspace(0, 1, int(sec * SR))
-    n = filt(filt(noise(sec), 5200), 700, "high") * np.sin(np.pi * x) ** 2 * 0.8
-    return reverb(n, 0.25)
-
-
-def sparkle():
-    """ヒントが出る音:上がっていく、きらきらした4つのベル(C-E-G-C)"""
-    m = Mix(2.0)
-    for k, n in enumerate([84, 88, 91, 96]):
-        m.add(bell(n, 1.2, 4.5), k * 0.0625, 0.2, pan=-0.35 + k * 0.23)
-    return reverb(cut(m, 2.0), 0.3)
-
-
-def jingle():
-    """オープニング:はずむ上昇アルペジオ(C-E-G-C-E)とやさしい和音"""
-    m = Mix(3.0)
-    for k, n in enumerate([72, 76, 79, 84, 88]):
-        m.add(bell(n, 1.6, 3.6), k * 0.125, 0.26, pan=-0.3 + k * 0.15)
-    m.add(pad([60, 64, 67, 71], 2.4, 1800, 0.25, 1.2), 0.4, 0.3)
-    return reverb(cut(m, 3.0), 0.3)
-
-
-def drumroll(sec=1.3):
-    """「答えは」のあいだ:軽く駆け上がる16分音符のシンセ(ドラムは使わない)"""
-    m = Mix(sec)
-    ns = [72, 76, 79, 84, 76, 79, 84, 88, 79, 84, 88, 91]
-    step = sec / (len(ns) + 2)
+def strum(notes, sec=0.5, down=True, vol=1.0, gap=0.011):
+    """和音をかき鳴らす(下ろす/上げる で、弦の鳴る順番を変える)"""
+    ns = notes if down else notes[::-1]
+    m = Mix(sec + 0.2)
     for k, n in enumerate(ns):
-        m.add(pluck(n, 0.25, 3000, 14), k * step, 0.05 + 0.2 * k / len(ns), pan=-0.3 if k % 2 else 0.3)
-    m.add(breath(sec, 1500, 6000, 0.3), 0, 0.5)
-    return reverb(cut(m, sec), 0.25)
+        m.add(uke(n, sec, 1.0 if down else 1.3), k * gap, vol * (1.0 if down else 0.7) / len(ns) * 2)
+    return cut(m, sec + 0.1)
 
 
-def fanfare():
-    """正解:ぱっと明るく広がる、C-E-G-C-Eのベルの和音"""
-    m = Mix(3.0)
-    for k, n in enumerate([72, 76, 79, 84, 88]):
-        m.add(bell(n, 2.2, 2.6), k * 0.07, 0.2, pan=-0.35 + k * 0.17)
-    m.add(pad([60, 64, 67, 72], 2.2, 1800, 0.12, 1.1), 0.0, 0.28)
-    return reverb(cut(m, 3.0), 0.35)
-
-
-def page():
-    """解説のページ送り:小さな明るいベル"""
-    return reverb(bell(88, 0.5, 9.0) * 0.6, 0.2)
-
-
-# ---------- 軽快な電子ミュージック用の音 ----------
-def pluck(n, sec=0.35, cutoff=3400, dec=12.0, det=0.004):
-    """シンセのプラック音(2本のノコギリ波+少しの矩形波を、やわらかく削って、すぐ減衰)"""
-    x = tt(sec); f = hz(n); w = np.zeros_like(x)
-    for d in (-det, det):
-        w += 2 * ((f * (1 + d) * x) % 1.0) - 1
-    w = w / 2 * 0.8 + 0.25 * np.sign(np.sin(2 * np.pi * f * x))
-    env = np.minimum(1.0, x / 0.004) * np.exp(-x * dec) * np.clip((sec - x) / 0.03, 0, 1)
-    return filt(w, cutoff) * env
-
-
-def stab(notes, sec=0.28):
-    """裏拍で「ぽん」と鳴る、短いコード"""
-    return sum(pluck(n, sec, 2600, 15.0) for n in notes) / len(notes) * 1.4
-
-
-def bass(n, sec=0.3):
-    """軽くはずむ、まるいベース(低い音は強くしすぎない)"""
+def glock(n, sec=0.9):
+    """グロッケン(鉄琴):きらっとした明るい音"""
     x = tt(sec); f = hz(n)
-    s = np.sin(2 * np.pi * f * x) + 0.3 * np.sin(2 * np.pi * 2 * f * x)
-    return s * np.minimum(1.0, x / 0.005) * np.exp(-x * 7.0) * np.clip((sec - x) / 0.03, 0, 1)
+    s = np.sin(2 * np.pi * f * x) + 0.35 * np.sin(2 * np.pi * 2.76 * f * x) * np.exp(-x * 9) + 0.2 * np.sin(2 * np.pi * 5.4 * f * x) * np.exp(-x * 18)
+    return s * _env(x, 0.002, 4.2, sec) * 0.7
+
+
+def whistle(n, sec=0.5):
+    """口笛のようなメロディ(やわらかい正弦波+ゆれ+息の音)"""
+    x = tt(sec); f = hz(n)
+    vib = 1 + 0.006 * np.sin(2 * np.pi * 5.5 * x) * np.minimum(1, x / 0.25)
+    ph = 2 * np.pi * np.cumsum(f * vib) / SR
+    s = np.sin(ph) + 0.06 * np.sin(2 * ph)
+    air = filt(filt(noise(sec), 6000), 1800, "high") * 0.05
+    env = np.minimum(1.0, x / 0.03) * np.clip((sec - x) / 0.06, 0, 1) * (0.85 + 0.15 * np.exp(-x * 6))
+    return (s + air) * env * 0.55
+
+
+def keys(n, sec=0.6):
+    """ピアノのような、明るいキーボード"""
+    x = tt(sec); f = hz(n)
+    s = sum((0.9 ** k / k) * np.sin(2 * np.pi * f * k * 1.0005 ** k * x) * np.exp(-x * (3 + k * 1.6)) for k in range(1, 7))
+    return s * np.minimum(1.0, x / 0.003) * np.clip((sec - x) / 0.05, 0, 1) * 0.6
+
+
+def brass(notes, sec=0.3):
+    """ブラスのような短い「パッ」(★5の力強さ用)"""
+    x = tt(sec); out = np.zeros_like(x)
+    for n in notes:
+        f = hz(n)
+        for d in (-0.003, 0.003):
+            out += 2 * ((f * (1 + d) * x) % 1.0) - 1
+    cutoff = 900 + 2600 * np.exp(-x * 9)
+    out = filt(out / len(notes) / 2, 3200) * (0.6 + 0.4 * np.exp(-x * 9))
+    return out * np.minimum(1.0, x / 0.012) * np.clip((sec - x) / 0.05, 0, 1) * 0.7
+
+
+def wbass(n, sec=0.45):
+    """歩くようなベース(ウッドベース風:まるい音で、すぐ減衰)"""
+    x = tt(sec); f = hz(n)
+    s = np.sin(2 * np.pi * f * x) + 0.45 * np.sin(2 * np.pi * 2 * f * x) * np.exp(-x * 9) + 0.15 * np.sin(2 * np.pi * 3 * f * x) * np.exp(-x * 14)
+    return s * _env(x, 0.006, 5.5, sec) * 0.9
 
 
 def kick_soft():
-    """やわらかく丸いキック(ドンと響かせず、「ポッ」と拍を刻むだけ)"""
+    """やわらかく丸いキック"""
     x = tt(0.2); f = 52 + 80 * np.exp(-x * 32)
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-x * 17) * np.minimum(1.0, x / 0.004) * 0.8
+
+
+def snare_soft():
+    x = tt(0.22)
+    tone = np.sin(2 * np.pi * 190 * x) * np.exp(-x * 30) * 0.4
+    return (filt(filt(noise(0.22), 7000), 900, "high") * np.exp(-x * 20) * 0.6 + tone) * np.minimum(1.0, x / 0.002) * 0.6
 
 
 def hat(open_=False):
@@ -218,21 +205,84 @@ def hat(open_=False):
     return filt(noise(l), 7000, "high") * np.exp(-x * (28 if open_ else 75)) * np.minimum(1.0, x / 0.002) * 0.45
 
 
-def clap_soft():
-    """小さなクラップ(2拍目・4拍目)"""
-    x = tt(0.18)
-    return filt(filt(noise(0.18), 5500), 1200, "high") * np.exp(-x * 26) * np.minimum(1.0, x / 0.005) * 0.55
+def shaker(acc=False):
+    x = tt(0.09)
+    return filt(filt(noise(0.09), 9000), 3500, "high") * np.sin(np.pi * np.clip(x / 0.09, 0, 1)) ** 1.5 * (0.5 if acc else 0.3)
 
 
-# ---------- BGM ----------
-# C - G - Am - F(明るい進行はそのまま)。パッドは「add9」で少しきらっとさせる
-_CH = [
-    (48, [60, 64, 67, 74], [72, 76, 79, 84]),   # C(add9)
-    (43, [59, 62, 67, 69], [71, 74, 79, 83]),   # G(add9)
-    (45, [57, 60, 64, 71], [69, 72, 76, 81]),   # Am(add9)
-    (41, [57, 60, 65, 67], [72, 77, 81, 84]),   # F(add9)
-]
-_PAT16 = [0, 2, 1, 3, 2, 3, 1, 2, 0, 2, 1, 3, 3, 2, 1, 2]     # 1小節(16分音符16個)のアルペジオ
+def clap():
+    """手拍子(少しずらして重ねて、人が叩いているように)"""
+    m = Mix(0.3)
+    for k, d in enumerate((0, 0.009, 0.017)):
+        x = tt(0.2)
+        m.add(filt(filt(noise(0.2), 6000), 1100, "high") * np.exp(-x * (32 if k < 2 else 18)) * np.minimum(1.0, x / 0.002), d, 0.45)
+    return cut(m, 0.25)
+
+
+def snap():
+    x = tt(0.08)
+    return filt(filt(noise(0.08), 9000), 2500, "high") * np.exp(-x * 60) * np.minimum(1.0, x / 0.001) * 0.6
+
+
+def wood(hi=False):
+    """ウッドブロックの「コッ」"""
+    x = tt(0.12); f = 1250 if hi else 900
+    return (np.sin(2 * np.pi * f * x) + 0.4 * np.sin(2 * np.pi * f * 2.3 * x)) * np.exp(-x * 45) * np.minimum(1.0, x / 0.001) * 0.6
+
+
+# ---------- 曲のデータ(5曲。メロディは「音名:長さ(8分音符いくつ分)」、R は休み) ----------
+_NOTE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+
+
+def _parse(mel):
+    out = []
+    for bar, chunk in enumerate(mel.split("|")):
+        pos = 0
+        for tok in chunk.split():
+            name, ln = tok.split(":"); ln = float(ln)
+            if name != "R":
+                acc = 1 if "#" in name else (-1 if name[1] == "b" else 0)
+                n = 12 * (int(name[-1]) + 1) + _NOTE[name[0]] + acc
+                out.append((bar * 8 + pos, n, ln))
+            pos += ln
+    return out
+
+
+def _tri(root, q="M"):
+    """和音(ルートの音名番号と、M / m / 7 / M7 / m7)"""
+    iv = {"M": (0, 4, 7), "m": (0, 3, 7), "7": (0, 4, 7, 10), "M7": (0, 4, 7, 11), "m7": (0, 3, 7, 10), "sus": (0, 5, 7)}[q]
+    return [root + i for i in iv]
+
+
+# 進行は C メジャー基準で書き、曲ごとに「key」だけ移調する(C=0, D=+2, G=-5 …)
+_C, _D, _E, _F, _G, _A = 48, 50, 52, 53, 55, 57
+SONGS = {
+    1: dict(name="おさんぽ", key=0, swing=0.0, lead="glock",
+            prog=[(_C, "M"), (_G, "M"), (_A, "m"), (_F, "M")] * 2,
+            mel="E5:2 G5:1 E5:1 C5:2 D5:2 | D5:2 B4:2 G4:3 R:1 | C5:1 E5:1 A5:2 G5:2 E5:2 | F5:2 E5:2 D5:4 | "
+                "E5:2 G5:1 A5:1 G5:2 E5:2 | D5:1 E5:1 D5:2 B4:2 D5:2 | C5:2 A4:2 C5:1 D5:1 E5:2 | F5:2 A5:2 G5:4",
+            drums="light"),
+    2: dict(name="ピクニック", key=-5, swing=0.33, lead="whistle",
+            prog=[(_C, "M"), (_F, "M"), (_C, "M"), (_G, "M"), (_C, "M"), (_F, "M"), (_G, "M"), (_C, "M")],
+            mel="G5:1 C6:1 E6:2 D6:1 C6:1 D6:2 | F6:2 E6:1 D6:1 C6:2 A5:2 | G5:1 C6:1 E6:2 G6:2 E6:2 | D6:4 R:2 G5:2 | "
+                "G5:1 C6:1 E6:2 D6:1 C6:1 D6:2 | F6:2 A6:2 G6:2 F6:2 | E6:2 D6:2 G6:2 B5:2 | C6:6 R:2",
+            drums="skip"),
+    3: dict(name="まちあるき", key=2, swing=0.25, lead="keys",
+            prog=[(_C, "M7"), (_A, "m7"), (_D, "m7"), (_G, "7")] * 2,
+            mel="E5:1 G5:2 E5:1 D5:1 C5:2 R:1 | C5:1 E5:2 A5:1 G5:2 E5:2 | F5:1 A5:2 F5:1 E5:1 D5:2 R:1 | D5:1 F5:1 G5:2 B5:2 G5:2 | "
+                "E5:1 G5:2 E5:1 D5:1 C5:2 E5:1 | A5:2 G5:1 E5:1 C5:2 A4:2 | D5:1 F5:2 A5:1 G5:2 F5:2 | E5:2 D5:2 C5:4",
+            drums="walk"),
+    4: dict(name="ちょっと本気", key=-3, swing=0.0, lead="whistle_glock",
+            prog=[(_F, "M"), (_G, "M"), (_E, "m"), (_A, "m"), (_F, "M"), (_G, "M"), (_C, "M"), (_C, "M")],
+            mel="A5:2 G5:1 F5:1 E5:2 C5:2 | D5:1 E5:1 F5:2 G5:2 D5:2 | E5:2 B4:2 E5:1 G5:1 B5:2 | A5:3 G5:1 E5:2 C5:2 | "
+                "A5:2 G5:1 F5:1 E5:2 F5:2 | G5:2 A5:1 B5:1 D6:2 B5:2 | C6:2 B5:1 A5:1 G5:2 E5:2 | A5:6 R:2",
+            drums="pop"),
+    5: dict(name="がんばれ!", key=-2, swing=0.0, lead="brass_glock",
+            prog=[(_A, "m"), (_F, "M"), (_C, "M"), (_G, "M"), (_A, "m"), (_F, "M"), (_G, "sus"), (_G, "M")],
+            mel="C6:2 B5:2 A5:2 E5:2 | F5:2 G5:2 A5:2 C6:2 | G5:3 E5:1 C5:2 E5:2 | D5:2 E5:2 G5:2 B5:2 | "
+                "C6:2 B5:2 A5:2 E5:2 | F5:2 A5:2 C6:2 D6:2 | E6:2 D6:2 C6:2 B5:2 | C6:4 D6:4",
+            drums="march"),
+}
 _BGM_RMS = -14.8        # BGMだけの音量(効果音との釣り合いのため、曲を変えても同じにそろえる)
 _SOFT_RMS = -17.8
 
@@ -240,61 +290,179 @@ _SOFT_RMS = -17.8
 def _level(out, target_db):
     rms = 20 * np.log10(np.sqrt((out.mean(0) ** 2).mean()) + 1e-9)
     out = out * 10 ** ((target_db - rms) / 20)
-    return np.tanh(out / 1.6) * 1.6                     # ごくやわらかい頭打ち(とがった音を作らない)
+    return np.tanh(out / 1.6) * 1.6
 
 
-def bgm(sec, bpm=120):
-    """シンキングタイムのBGM。軽快な電子ミュージック(はずむベース・小さなキック・転がるシンセ)。大きな音は使わない"""
-    beat = 60 / bpm; six = beat / 4
+def _walk_line(prog, b, key):
+    """1小節(4拍)の、歩くベース:ルート → 3度か5度 → 5度 → 次の和音への近づく音"""
+    root, q = prog[b % len(prog)]; nxt = prog[(b + 1) % len(prog)][0]
+    ch = _tri(root, q)
+    r = root - 12 + key; nx = nxt - 12 + key
+    third = ch[1] - 12 + key; fifth = ch[2] - 12 + key
+    app = nx - 1 if nx > r else nx + 1
+    return [r, third if b % 2 == 0 else fifth, fifth if b % 2 == 0 else r + 12, app]
+
+
+def bgm(sec, bpm=120, level=1):
+    """シンキングタイムのBGM(★1〜★5で曲が変わる)。歩きたくなる、前向きな曲"""
+    S = SONGS[max(1, min(5, int(level or 1)))]
+    beat = 60 / bpm; e8 = beat / 2; key = S["key"]; sw = S["swing"]
     total = int(sec * SR)
-    bed = Mix(sec + 2); lead = Mix(sec + 2); drums = Mix(sec + 2)
-    nb = int(sec / beat) + 1
-    for b in range(nb):
-        tb = b * beat
-        root, ch, arp = _CH[(b // 4) % 4]
-        if b % 4 == 0:
-            bed.add(pad(ch, beat * 4 + 0.6, 2800, 0.12, 0.6), tb, 0.35)
-        bed.add(bass(root, beat * 0.55), tb, 0.26)                           # はずむベース(拍と裏拍)
-        bed.add(bass(root + 12, beat * 0.4), tb + beat * 0.5, 0.16)
-        drums.add(kick_soft(), tb, 0.3)
-        drums.add(hat(), tb + beat * 0.5, 0.4, pan=0.25)
-        drums.add(hat(), tb + beat * 0.25, 0.12, pan=-0.25); drums.add(hat(), tb + beat * 0.75, 0.12, pan=-0.25)
-        if b % 2 == 1:
-            drums.add(reverb(clap_soft(), 0.3), tb, 0.35)
-        if b % 4 == 3:
-            drums.add(hat(True), tb + beat * 0.5, 0.35, pan=0.3)
-        for k in range(4):                                                   # 16分音符のシンセ
-            n = arp[_PAT16[(b % 4) * 4 + k]]
-            lead.add(pluck(n, 0.32, 3400, 13), tb + k * six, 0.32 if k % 2 == 0 else 0.2, pan=-0.4 if k % 2 else 0.4)
-        if b % 2 == 1:
-            lead.add(stab(ch[:3]), tb + beat * 0.5, 0.2)                       # 裏拍の短いコード
-    # キックに合わせて、パッドとベースを少し引っ込める(電子ミュージックらしい、ふくらみ)
-    pump = np.ones(bed.buf.shape[1]); x = np.arange(int(beat * SR)) / SR; shape = 1 - 0.35 * np.exp(-x * 10)
-    for b in range(nb):
-        i = int(b * beat * SR); e = min(len(pump), i + len(shape)); pump[i:e] = shape[: e - i]
-    bed.buf *= pump
-    mus = reverb(bed.buf[:, :total] + lead.buf[:, :total], 0.22)
+    rhy = Mix(sec + 2); lead = Mix(sec + 2); drums = Mix(sec + 2); low = Mix(sec + 2)
+    nbars = int(sec / (beat * 4)) + 1
+    t8 = lambda i: (i // 2) * beat + (e8 * (1 + sw) if i % 2 else 0)     # 8分音符 i 個目の時刻(はね具合 swing)
+    for bar in range(nbars):
+        t0 = bar * beat * 4
+        root, q = S["prog"][bar % len(S["prog"])]
+        ch = [n + 12 + key for n in _tri(root, q)]
+        # --- ウクレレのカッティング(ダウン・ダウンアップ・アップダウンアップ) ---
+        pat = [(0, 1, .9), (2, 1, .7), (3, 0, .5), (5, 0, .55), (6, 1, .7), (7, 0, .5)]
+        if S["drums"] == "march":
+            pat = [(i, 1 if i % 2 == 0 else 0, .8 if i % 2 == 0 else .55) for i in range(8)]
+        for i, dn, v in pat:
+            rhy.add(strum(ch + [ch[0] + 12], 0.45 if dn else 0.3, bool(dn), v), t0 + t8(i), 0.55, pan=0.15)
+        if S["lead"] in ("keys",):
+            rhy.add(sum(keys(n, 0.5) for n in ch) / 2, t0 + t8(3), 0.35, pan=-0.2)
+            rhy.add(sum(keys(n, 0.5) for n in ch) / 2, t0 + t8(7), 0.3, pan=-0.2)
+        if S["lead"] == "brass_glock" and bar % 2 == 0:
+            rhy.add(brass(ch, 0.35), t0, 0.5, pan=-0.15); rhy.add(brass(ch, 0.25), t0 + t8(3), 0.35, pan=-0.15)
+        # --- 歩くベース ---
+        if S["drums"] == "march":
+            for i in range(8):
+                low.add(wbass(root - 12 + key + (12 if i % 2 else 0), 0.25), t0 + t8(i), 0.55)
+        else:
+            for k, n in enumerate(_walk_line(S["prog"], bar, key)):
+                low.add(wbass(n, 0.45), t0 + k * beat, 0.75)
+        # --- リズム ---
+        for k in range(4):
+            tb = t0 + k * beat
+            if k in (1, 3):
+                drums.add(reverb(clap(), 0.25), tb, 0.55 if S["drums"] != "light" else 0.45)
+            if S["drums"] in ("pop", "march"):
+                drums.add(kick_soft(), tb, 0.5)
+            elif S["drums"] == "walk" and k in (0, 2):
+                drums.add(kick_soft(), tb, 0.35)
+            if S["drums"] == "march" and k in (1, 3):
+                drums.add(snare_soft(), tb, 0.5)
+            if S["drums"] == "walk" and k in (1, 3):
+                drums.add(snap(), tb + 0.01, 0.4, pan=-0.3)
+        for i in range(8):
+            drums.add(shaker(i % 2 == 1), t0 + t8(i), 0.5, pan=0.35)
+        if S["drums"] in ("pop", "march"):
+            for i in range(8):
+                if i % 2: drums.add(hat(), t0 + t8(i), 0.3, pan=-0.3)
+    # --- メロディ(8小節をくり返す) ---
+    mel = _parse(S["mel"])
+    loops = int(sec / (beat * 32)) + 1
+    for L in range(loops):
+        base = L * beat * 32
+        for pos, n, ln in mel:
+            st = base + t8(int(pos)) + (pos % 1) * e8
+            if st > sec: continue
+            n2 = n + key
+            dur = ln * e8 * 0.95
+            if S["lead"] == "glock":
+                lead.add(glock(n2, max(0.5, dur + 0.3)), st, 0.55)
+            elif S["lead"] == "whistle":
+                lead.add(whistle(n2, dur), st, 0.6)
+            elif S["lead"] == "keys":
+                lead.add(keys(n2, dur + 0.2), st, 0.65); lead.add(glock(n2 + 12, 0.4), st, 0.08)
+            elif S["lead"] == "whistle_glock":
+                lead.add(whistle(n2, dur), st, 0.55); lead.add(glock(n2, 0.6), st, 0.18)
+            else:
+                lead.add(whistle(n2, dur), st, 0.45); lead.add(glock(n2, 0.7), st, 0.3); lead.add(whistle(n2 - 12, dur), st, 0.2)
+    mus = reverb(rhy.buf[:, :total] + lead.buf[:, :total], 0.2) + low.buf[:, :total]
     out = _level(mus + drums.buf[:, :total], _BGM_RMS)
-    f = int(0.5 * SR)
+    f = int(0.4 * SR)
     out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
     return out
 
 
 def bgm_soft(sec, bpm=120):
-    """解説中のBGM。同じ軽快さで、ドラムなし・音数も少なめ(やさしく楽しい)"""
-    beat = 60 / bpm
-    m = Mix(sec + 2); drums = Mix(sec + 2)
-    nb = int(sec / beat) + 1
-    for b in range(nb):
-        tb = b * beat
-        root, ch, arp = _CH[(b // 4) % 4]
-        if b % 4 == 0:
-            m.add(pad(ch, beat * 4 + 0.8, 2400, 0.3, 0.8), tb, 0.4)
-        m.add(bass(root, beat * 0.5), tb, 0.2)
-        for k in range(2):                                                   # 8分音符のシンセ
-            m.add(pluck(arp[_PAT16[(b % 4) * 4 + k * 2]], 0.32, 3000, 12), tb + k * beat / 2, 0.14 if k == 0 else 0.09, pan=-0.3 if k else 0.3)
-        drums.add(hat(), tb + beat * 0.5, 0.2, pan=0.25)
-    out = _level(reverb(m.buf[:, : int(sec * SR)], 0.3) + drums.buf[:, : int(sec * SR)], _SOFT_RMS)
-    f = int(0.6 * SR)
+    """解説・答えのあいだのBGM:同じ明るさで、ウクレレとベースと手拍子だけの、やさしい版"""
+    beat = 60 / bpm; e8 = beat / 2; total = int(sec * SR)
+    m = Mix(sec + 2); d = Mix(sec + 2)
+    prog = SONGS[1]["prog"]
+    for bar in range(int(sec / (beat * 4)) + 1):
+        t0 = bar * beat * 4; root, q = prog[bar % len(prog)]; ch = [n + 12 for n in _tri(root, q)]
+        for i, dn, v in [(0, 1, .7), (3, 0, .4), (4, 1, .55), (6, 1, .5), (7, 0, .35)]:
+            m.add(strum(ch, 0.4, bool(dn), v), t0 + i * e8, 0.45)
+        for k, n in enumerate(_walk_line(prog, bar, 0)):
+            m.add(wbass(n, 0.4), t0 + k * beat, 0.5)
+        for k in (1, 3):
+            d.add(clap(), t0 + k * beat, 0.25)
+        for i in range(8):
+            d.add(shaker(i % 2 == 1), t0 + i * e8, 0.25, pan=0.3)
+    out = _level(reverb(m.buf[:, :total], 0.25) + d.buf[:, :total], _SOFT_RMS)
+    f = int(0.5 * SR)
     out[:, :f] *= np.linspace(0, 1, f); out[:, -f:] *= np.linspace(1, 0, f)
     return out
+
+
+# ---------- 効果音(BGMと同じ、明るく前向きな音) ----------
+def bell(n, sec=1.0, dec=5.0, att=0.004):
+    return glock(n, sec)
+
+
+def tick(hi=False):
+    """カウントの音:ウッドブロックの「コッ」"""
+    return wood(hi) * 0.9
+
+
+def whoosh(sec=0.5):
+    """場面が切りかわる、軽い風の音"""
+    x = np.linspace(0, 1, int(sec * SR))
+    n = filt(filt(noise(sec), 5200), 900, "high") * np.sin(np.pi * x) ** 2 * 0.6
+    return reverb(n, 0.2)
+
+
+def sparkle():
+    """ヒントが出る音:「ピロリン♪」と上がるグロッケン(ソ-ド-ミ-ソ)"""
+    m = Mix(1.6)
+    for k, n in enumerate([79, 84, 88, 91]):
+        m.add(glock(n, 1.0), k * 0.07, 0.3, pan=-0.3 + k * 0.2)
+    return reverb(cut(m, 1.6), 0.25)
+
+
+def jingle():
+    """オープニング:ウクレレの「ジャカジャン!」+口笛の上がるフレーズ"""
+    m = Mix(2.6)
+    C = [60, 64, 67, 72]
+    for t, dn, v in [(0, 1, .8), (0.25, 0, .6), (0.375, 1, .9)]:
+        m.add(strum(C, 0.6, bool(dn), v), t, 0.7)
+    for k, n in enumerate([72, 76, 79, 84]):
+        m.add(whistle(n, 0.22 if k < 3 else 0.6), 0.5 + k * 0.125, 0.5)
+    m.add(glock(96, 1.0), 0.875, 0.25)
+    m.add(clap(), 0.375, 0.4)
+    return reverb(cut(m, 2.6), 0.25)
+
+
+def drumroll(sec=1.3):
+    """「答えは…」のあいだ:シェイカーとウクレレの刻みが、だんだん速く・大きくなる"""
+    m = Mix(sec + 0.3)
+    t, k = 0.0, 0
+    while t < sec:
+        p = t / sec
+        m.add(shaker(True), t, 0.3 + 0.6 * p, pan=0.2 if k % 2 else -0.2)
+        if k % 2 == 0:
+            m.add(uke(67 + int(p * 12), 0.15, 1.2, 14), t, 0.15 + 0.3 * p)
+        t += 0.125 - 0.07 * p; k += 1
+    return reverb(cut(m, sec), 0.2)
+
+
+def fanfare():
+    """正解:「ジャジャーン!」と明るいウクレレ+グロッケン+手拍子"""
+    m = Mix(2.8)
+    C = [60, 64, 67, 72, 76]
+    m.add(strum(C, 0.25, True, 0.8), 0, 0.7); m.add(strum(C, 1.4, True, 1.0), 0.18, 0.8)
+    for k, n in enumerate([84, 88, 91, 96]):
+        m.add(glock(n, 1.4), 0.18 + k * 0.05, 0.25, pan=-0.3 + k * 0.2)
+    for k in range(3):
+        m.add(clap(), 0.18 + k * 0.012, 0.5)
+    m.add(whistle(84, 0.9), 0.2, 0.3)
+    return reverb(cut(m, 2.8), 0.3)
+
+
+def page():
+    """解説のページ送り:小さなグロッケン"""
+    return reverb(glock(88, 0.5) * 0.6, 0.2)

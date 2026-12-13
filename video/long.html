@@ -102,7 +102,7 @@ const letters=(id,s)=>{$(id).innerHTML=[...s].map(c=>`<span>${c===" "?"&nbsp;":c
 const pop=(id,t0,t)=>[...$(id).children].forEach((s,k)=>{const x=(t-t0-k*0.06)/0.35;s.style.transform=`translateY(${(1-back(x))*-70}px) scale(${0.3+0.7*back(x)})`;s.style.opacity=cl(x*3)});
 window.setRange=(a,b)=>{list=[];for(let i=a;i<=b&&i<P.length;i++)list.push(i);
   let t=OPEN;items=list.map((i,k)=>{const p=P[i],ex=Q_CD+T+PRE+ANS;const sd=(p.steps||[]).map(stepDur);
-    const it={i,k,no:p.no,title:p.title,genre:p.genre,start:t,expl:t+ex,steps:sd,dur:ex+sd.reduce((x,y)=>x+y,0)+0.6};t+=it.dur;return it});
+    const it={i,k,no:p.no,title:p.title,genre:p.genre,level:p.level,start:t,expl:t+ex,steps:sd,dur:ex+sd.reduce((x,y)=>x+y,0)+0.6};t+=it.dur;return it});
   const first=P[list[0]].no,last=P[list[list.length-1]].no;
   $("brand").textContent=S.brand;letters("ob",S.brand+" まとめ");letters("eh","おつかれさま!");
   $("os").textContent=`${first}〜${last}(全${list.length}問)`;$("om").textContent=`${S.character||""}といっしょに挑戦しよう!時間が足りない時は一時停止してね`;
@@ -110,7 +110,7 @@ window.setRange=(a,b)=>{list=[];for(let i=a;i<=b&&i<P.length;i++)list.push(i);
   shown=-1;return timeline();};
 window.timeline=()=>{const qEnd=items.length?items[items.length-1].start+items[items.length-1].dur:OPEN;
   return{total:qEnd+END,open:OPEN,end:END,cd:Q_CD,think:T,pre:PRE,ans:ANS,
-  items:items.map(it=>({no:it.no,title:it.title,genre:it.genre,start:it.start,expl:it.expl,steps:it.steps,dur:it.dur}))}};
+  items:items.map(it=>({no:it.no,title:it.title,genre:it.genre,level:it.level,start:it.start,expl:it.expl,steps:it.steps,dur:it.dur}))}};
 const fill=k=>{if(k===shown)return;shown=k;const p=P[list[k]];
   $("tag").textContent=`${k+1} / ${list.length} 問`;$("tg").textContent=p.genre||"";$("pic").innerHTML=p.svg;
   $("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");$("ht").textContent=p.hints[0]||"";

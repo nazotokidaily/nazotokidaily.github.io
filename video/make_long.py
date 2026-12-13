@@ -30,7 +30,7 @@ def make_audio(path, tl):
         m.add(A.whoosh(0.4), s - 0.2, 0.4); m.add(A.jingle(), s + 0.05, 0.5)   # 問題タイトル
         m.add(A.whoosh(0.5), s + 1.9, 0.3)                                      # 問題登場
         cd = s + tl["cd"]
-        m.add(A.bgm(tl["think"]), cd, 0.8)                                     # シンキングタイムBGM
+        m.add(A.bgm(tl["think"], level=it.get("level", 1)), cd, 0.8)          # シンキングタイムBGM(★ごとに曲が変わる)
         for k in range(int(tl["think"])):
             m.add(A.tick(), cd + k, 0.12)
         m.add(A.sparkle(), cd + tl["think"] / 2, 0.7)                           # ヒント
