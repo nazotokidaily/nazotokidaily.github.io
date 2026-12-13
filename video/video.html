@@ -82,7 +82,7 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 {
 const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
 const $=id=>document.getElementById(id);
-const W=540,H=960,CD0=3,CDL=15,HINT=CD0+CDL/2,END=CD0+CDL,PRE=2.3,AT=END+PRE,   /* 「答えは…」は END+0.3 に出て、その2秒後に答え */HOLD=4.2,CTAL=3.6; // HOLD=答えを見せる秒数、CTAL=最後の「サイトで!」の秒数
+const W=540,H=960,CD0=3,CDL=15,HINT=CD0+CDL-8,   /* ヒントはのこり8秒で出す */END=CD0+CDL,PRE=2.3,AT=END+PRE,   /* 「答えは…」は END+0.3 に出て、その2秒後に答え */HOLD=4.2,CTAL=3.6; // HOLD=答えを見せる秒数、CTAL=最後の「サイトで!」の秒数
 window.duration=()=>S.showAnswer?AT+HOLD+CTAL:END+4;
 window.timeline=()=>({cd0:CD0,cdl:CDL,hint:HINT,pre:END,ans:AT,cta:S.showAnswer?AT+HOLD:END,total:duration()});
 window.setPuzzle=i=>{
