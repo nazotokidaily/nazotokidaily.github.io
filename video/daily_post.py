@@ -229,7 +229,9 @@ def post_instagram(video, caption):
         base, uid = IG_LOGIN, os.environ.get("IG_USER_ID") or "me"
         tok = refresh_instagram_token(tok)
     else:                                          # Facebook ログイン方式(ページのトークン)
-        base, uid = GRAPH, os.environ["IG_USER_ID"]
+        base, uid = GRAPH, os.environ.get("IG_USER_ID", "").strip()   # 統合ログイン / Facebook ログイン方式
+        if not uid:
+            sys.exit("Instagram: IG_USER_ID(Instagram アカウントの数字のID)が Secrets に登録されていません")
 
     def check(r, what):
         if not r.ok:
