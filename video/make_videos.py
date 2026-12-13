@@ -7,6 +7,7 @@
   python make_videos.py 1 3        # 第1問と第3問だけ(1から数える)
 出力: out/ フォルダに nazo_01.mp4 などができます。CPUのコア数に合わせて並列で書き出します。
 """
+import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -21,16 +22,46 @@ ANSWER_VOL = 0.5   # 正解の音の大きさ(全体の音量は audio.py の LU
 VOICE = True       # モカの声(タイトル・ヒント・正解・サイト誘導)を入れるか
 VOICE_VOL = 1.0    # 声の大きさ
 DUCK = 0.35        # 声が出ているあいだ、音楽をこの割合まで小さくする
+HINT_END = 3       # ヒントの声は、カウントダウンのこり何秒までに言い終えるか
 CTA_VOICE = "解説と、毎日の新しい問題は、サイトで!"
 
 
-def _fit(text, room, start_speed=None):
-    """room 秒に収まるように、少しずつ速く読む(速くても1.45倍まで)"""
+# 長すぎて時間内に読み切れないヒントの、読み上げ用の短い言い方(ヒントの書き出し → 読み上げる文)
+# 問題データに hintVoice:"..." を書いても同じことができます
+HINT_VOICE = {
+    "見えない面は、上のサイコロ": "見えないのは、重なっている面と、いちばん下の面です。",
+    "まず「738": "まず、738から、7と3と8を消そう。",
+    "往復60kmを平均時速60kmで走ると": "平均時速60キロなら、往復で何時間かかる?",
+    "44、45、46、47": "44から49までは、全部買えます。",
+    "10〜17まで1ずつ": "17のあと、20、22、24と変わります。",
+    "1gと3gがあれば": "反対の皿にのせれば、引き算もできます。",
+    "さかさまにして読める数字": "さかさまに読める数字は、0、1、6、8、9だけ。",
+}
+
+
+def hint_voice(h):
+    for k, v in HINT_VOICE.items():
+        if h.startswith(k):
+            return v
+    return h
+
+
+def _fit(text, room, start_speed=None, max_speed=1.55):
+    """room 秒に収まるように、少しずつ速く読む(速くても max_speed 倍まで)"""
     sp = start_speed or V.SPEED
     sig = V.say(text, speed=sp)
-    while V.length(sig) > room and sp < 1.45:
-        sp += 0.07; sig = V.say(text, speed=sp)
+    while V.length(sig) > room and sp < max_speed:
+        sp = min(max_speed, sp + 0.07); sig = V.say(text, speed=sp)
     return sig
+
+
+def _fit_hint(text, room):
+    """ヒントを room 秒以内に言い終える。速くしても入らないときは、入るところまでの文(。で区切る)だけ読む"""
+    sents = [x for x in re.split(r"(?<=[。!?!?])", text) if x.strip()]
+    for n in range(len(sents), 0, -1):
+        sig = _fit("".join(sents[:n]), room)
+        if V.length(sig) <= room or n == 1:
+            return sig
 
 
 def add_voice(m, tl, show_answer):
@@ -38,8 +69,8 @@ def add_voice(m, tl, show_answer):
     q = tl["q"]
     v.add(V.say(q.get("yomiTitle") or q["title"]), 0.6, VOICE_VOL)                         # タイトルコール
     if q.get("hint"):
-        st = tl["hint"] + 0.35
-        v.add(_fit(q["hint"], tl["pre"] - st - 0.2), st, VOICE_VOL)            # ヒント
+        st = tl["hint"] + 0.15
+        v.add(_fit_hint(hint_voice(q["hint"]), tl["pre"] - HINT_END - st), st, VOICE_VOL)   # ヒント(のこり HINT_END 秒までに言い終える)
     if show_answer:
         v.add(V.say("答えは"), tl["pre"] + 0.4, VOICE_VOL)                                   # 「答えは…」
         v.add(V.say(q.get("yomi") or q["ans"]), tl["ans"] + 0.15, VOICE_VOL)                # 正解発表
