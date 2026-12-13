@@ -39,7 +39,7 @@ def add_voice(m, tl, show_answer):
     v.add(V.say(q.get("yomiTitle") or q["title"]), 0.6, VOICE_VOL)                         # タイトルコール
     if q.get("hint"):
         st = tl["hint"] + 0.35
-        v.add(_fit("ヒント。" + q["hint"], tl["pre"] - st - 0.2), st, VOICE_VOL)            # ヒント
+        v.add(_fit(q["hint"], tl["pre"] - st - 0.2), st, VOICE_VOL)            # ヒント
     if show_answer:
         v.add(V.say("答えは"), tl["pre"] + 0.4, VOICE_VOL)                                   # 「答えは…」
         v.add(V.say(q.get("yomi") or q["ans"]), tl["ans"] + 0.15, VOICE_VOL)                # 正解発表
