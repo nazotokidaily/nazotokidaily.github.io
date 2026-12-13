@@ -30,7 +30,7 @@ MEDIA_TAG = "media"   # Threads 用の画像を置く GitHub のリリース名
 LOG_BRANCH = "post-log"   # 昼の投稿の番号を記録するブランチ(夜の答えの返信で使う)
 TIKTOK = "https://open.tiktokapis.com/v2"
 
-VOICE_CREDIT = "音声:VOICEVOX:春日部つむぎ"   # 動画の声のクレジット(voice.py の CREDIT と合わせる)
+VOICE_CREDIT = "音声:VOICEVOX:ずんだもん"   # 動画の声のクレジット(voice.py の CREDIT と合わせる)
 BASE = ["#毎日ナゾ解き", "#謎解き", "#脳トレ", "#クイズ"]
 BY_GENRE = {"論理": ["#論理パズル"], "合体漢字": ["#漢字クイズ"], "熟語": ["#漢字クイズ", "#熟語"], "法則": ["#数列", "#法則"],
             "暗号": ["#暗号解読"], "図形": ["#図形パズル"], "ひらめき": ["#ひらめき", "#頭の体操"], "数": ["#算数", "#数学パズル"],

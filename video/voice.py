@@ -5,8 +5,8 @@ say(text) で、Mix にそのまま足せるステレオの音(44.1kHz)を返し
 (GitHub Actions では自動で入ります)
 
 声:SPEAKER(VOICEVOX のスタイルID)。変えたら CREDIT と、setup_voicevox.sh の VVM(声のデータのファイル番号)も合わせて変えます。
-  例:8 春日部つむぎ(0.vvm) / 3 ずんだもん(0.vvm) / 2 四国めたん(0.vvm) / 47 ナースロボ＿タイプＴ(11.vvm)
-※ VOICEVOX の声を使った動画は、説明文に CREDIT(例「VOICEVOX:春日部つむぎ」)を書く必要があります(投稿文には自動で入ります)。
+  例:3 ずんだもん(0.vvm) / 8 春日部つむぎ(0.vvm) / 3 ずんだもん(0.vvm) / 2 四国めたん(0.vvm) / 47 ナースロボ＿タイプＴ(11.vvm)
+※ VOICEVOX の声を使った動画は、説明文に CREDIT(例「VOICEVOX:ずんだもん」)を書く必要があります(投稿文には自動で入ります)。
 読み方がおかしい言葉は、問題データに yomi(答えの読み)・yomiTitle(タイトルの読み)を書くか、FIX に追加してください。
 """
 import io
@@ -14,14 +14,15 @@ import re
 import wave
 from pathlib import Path
 import numpy as np
-from scipy.signal import resample_poly
+from scipy.signal import resample_poly, butter, sosfilt
 
 SR = 44100
-SPEAKER = 8                        # 春日部つむぎ(ノーマル)
-CREDIT = "VOICEVOX:春日部つむぎ"
+SPEAKER = 3                        # ずんだもん(ノーマル)
+CREDIT = "VOICEVOX:ずんだもん"
 SPEED = 1.1                        # 話す速さ
 PITCH = 0.0                        # 声の高さ(-0.15〜0.15 くらい)
-INTONATION = 1.2                   # 抑揚(大きいほど元気に聞こえる)
+INTONATION = 1.1                   # 抑揚(大きいほど元気に聞こえる)
+ROBOT = 2                          # ロボット感(0=なし 1=弱 2=中 3=強)
 
 HOME = Path(__file__).resolve().parent / ".voicevox"
 FIX = {"°": "度", "×": "かける", "÷": "わる", "+": "たす", "=": "は", "→": "", "…": "、", "〜": "から",
@@ -76,10 +77,32 @@ def say(text, speed=None):
     if w.getnchannels() == 2:
         x = x.reshape(-1, 2).mean(1)
     x = resample_poly(x, SR, sr)
+    x = robotize(x, ROBOT)
     x = x / (np.abs(x).max() + 1e-9) * 0.9
     f = min(len(x), 200)
     x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
     return np.vstack([x, x])
+
+
+def robotize(x, level=2):
+    """電子っぽい声にする:金属的な響き(短いくり返しエコー)+うなり(リング変調)+ざらつき(ビット落とし)"""
+    if not level:
+        return x
+    a = [0, 0.35, 0.55, 0.75][min(3, int(level))]
+    t = np.arange(len(x)) / SR
+    # 1) 金属的な響き:5ms のくり返しエコー(コムフィルター)
+    d = int(0.005 * SR); fb = 0.35 + 0.25 * a
+    y = x.copy()
+    for k in range(1, 6):
+        y[d * k:] += (fb ** k) * x[:-d * k]
+    # 2) リング変調(ロボットのうなり)を少し混ぜる
+    ring = x * np.sin(2 * np.pi * 70 * t)
+    # 3) ざらつき:サンプルを荒くして(約11kHz・6bit相当)少し混ぜる
+    step = 4
+    crush = np.repeat(x[::step], step)[:len(x)]
+    crush = np.round(crush * 32) / 32
+    out = (1 - a) * x + a * 0.55 * y + a * 0.35 * ring + a * 0.3 * crush
+    return sosfilt(butter(2, [160, 9000], "band", fs=SR, output="sos"), out)
 
 
 def length(sig):
