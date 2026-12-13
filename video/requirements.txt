@@ -3,3 +3,4 @@ numpy
 scipy
 requests
 tweepy
+pyopenjtalk-plus

@@ -10,12 +10,48 @@
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import numpy as np
 import audio as A
+import voice as V
 from render import render_many
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 ANSWER_VOL = 0.5   # 正解の音の大きさ(全体の音量は audio.py の LUFS_TARGET で決まる)
+VOICE = True       # モカの声(タイトル・ヒント・正解・サイト誘導)を入れるか
+VOICE_VOL = 1.0    # 声の大きさ
+DUCK = 0.35        # 声が出ているあいだ、音楽をこの割合まで小さくする
+CTA_VOICE = "解説と、毎日の新しい問題は、サイトで!"
+
+
+def _fit(text, room, start_speed=None):
+    """room 秒に収まるように、少しずつ速く読む(速くても1.45倍まで)"""
+    sp = start_speed or V.SPEED
+    sig = V.say(text, speed=sp)
+    while V.length(sig) > room and sp < 1.45:
+        sp += 0.07; sig = V.say(text, speed=sp)
+    return sig
+
+
+def add_voice(m, tl, show_answer):
+    v = A.Mix(tl["total"])
+    q = tl["q"]
+    v.add(V.say(q.get("yomiTitle") or q["title"]), 0.6, VOICE_VOL)                         # タイトルコール
+    if q.get("hint"):
+        st = tl["hint"] + 0.35
+        v.add(_fit("ヒント。" + q["hint"], tl["pre"] - st - 0.2), st, VOICE_VOL)            # ヒント
+    if show_answer:
+        v.add(V.say("答えは"), tl["pre"] + 0.4, VOICE_VOL)                                   # 「答えは…」
+        v.add(V.say(q.get("yomi") or q["ans"]), tl["ans"] + 0.15, VOICE_VOL)                # 正解発表
+        v.add(_fit(CTA_VOICE, tl["total"] - tl["cta"] - 0.4), tl["cta"] + 0.25, VOICE_VOL)  # サイト誘導
+    # 声のあいだは音楽を小さく(声が聞き取りやすいように)
+    act = (np.abs(v.buf).max(0) > 0.02).astype(float)
+    w = int(0.25 * A.SR)
+    act = np.convolve(act, np.ones(w), "same") > 0                  # 声のすき間を埋める
+    k = int(0.12 * A.SR)
+    env = np.convolve(act.astype(float), np.ones(k) / k, "same")    # なめらかに上げ下げ
+    m.buf *= 1 - (1 - DUCK) * env
+    m.buf += v.buf
 
 
 def make_audio(path, tl, show_answer):
@@ -34,6 +70,8 @@ def make_audio(path, tl, show_answer):
         m.add(A.sparkle(), tl["cta"], 0.5)
     else:
         m.add(A.fanfare(), tl["cta"] + 0.3, ANSWER_VOL)
+    if VOICE:
+        add_voice(m, tl, show_answer)
     m.save(path)
 
 
@@ -50,7 +88,8 @@ def main():
         for i in targets:
             page.evaluate(f"setPuzzle({i})")
             tl = page.evaluate("timeline()")
-            tl["level"] = page.evaluate(f"PUZZLES[{i}].level") or 1
+            tl["q"] = page.evaluate(f"(p=>({{title:p.title,hint:(p.hints||[])[0]||'',ans:p.ans||'',yomi:p.yomi||'',yomiTitle:p.yomiTitle||'',level:p.level||1}}))(PUZZLES[{i}])")
+            tl["level"] = tl["q"]["level"]
             wav = OUT / f"_audio_{i}.wav"
             make_audio(wav, tl, show_answer)
             jobs.append(("video.html", 540, 960, f"setPuzzle({i})", tl["total"], str(wav), str(OUT / f"nazo_{i + 1:02d}.mp4")))
