@@ -23,7 +23,7 @@ VOICE = True       # モカの声(タイトル・ヒント・正解・サイト�
 VOICE_VOL = 1.0    # 声の大きさ
 DUCK = 0.35        # 声が出ているあいだ、音楽をこの割合まで小さくする
 HINT_END = 3       # ヒントの声は、カウントダウンのこり何秒までに言い終えるか
-CTA_VOICE = "解説と、毎日の新しい問題は、サイトで!"
+CTA_VOICE = "詳しい解説は、サイトで!"
 
 
 # 長すぎて時間内に読み切れないヒントの、読み上げ用の短い言い方(ヒントの書き出し → 読み上げる文)
@@ -62,7 +62,7 @@ def _fit_hint(text, room):
 def add_voice(m, tl, show_answer):
     v = A.Mix(tl["total"])
     q = tl["q"]
-    v.add(V.say(q.get("yomiTitle") or q["title"]), 0.6, VOICE_VOL)                         # タイトルコール
+    v.add(V.say(q.get("yomiTitle") or q["title"]), 0.1, VOICE_VOL)                         # タイトルコール
     if q.get("hint"):
         st = tl["hint"] + 0.15
         v.add(_fit_hint(hint_voice(q["hint"]), tl["pre"] - HINT_END - st), st, VOICE_VOL)   # ヒント(のこり HINT_END 秒までに言い終える)
@@ -83,7 +83,7 @@ def add_voice(m, tl, show_answer):
 def make_audio(path, tl, show_answer):
     m = A.Mix(tl["total"])
     m.add(A.jingle(), 0.05, 0.7)
-    m.add(A.whoosh(0.5), 1.35, 0.4)                       # 問題カード登場
+    m.add(A.whoosh(0.5), 1.85, 0.4)                       # 問題カード登場
     m.add(A.bgm(tl["cdl"], level=tl.get("level", 1)), tl["cd0"], 0.8)   # シンキングタイムBGM(★ごとに曲が変わる)
     for k in range(int(tl["cdl"])):                       # カウント音(BGMの上に軽く)
         m.add(A.tick(), tl["cd0"] + k, 0.12)

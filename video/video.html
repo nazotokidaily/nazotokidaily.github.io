@@ -92,7 +92,7 @@ window.setPuzzle=i=>{
   $("ht").textContent=p.hints[0]||"";$("gn").textContent=p.genre||"";$("ig").textContent="ジャンル:"+(p.genre||"");
   $("ib").innerHTML=[...S.brand].map(c=>`<span>${c}</span>`).join("");$("ip").textContent=p.no+"「"+p.title+"」";
   $("av").textContent=p.ans;$("ov").textContent=p.ans;$("ov").style.fontSize=(p.ans.length>6?Math.max(40,480/p.ans.length):80)+"px"; // 解説は動画では見せない(サイトへ)
-  $("cb").textContent=S.showAnswer?"解説と\n毎日の新しい問題は\nサイトで!":"答えは\nサイトで!";
+  $("cb").textContent=S.showAnswer?"詳しい解説は\nサイトで!":"答えは\nサイトで!";
   $("cs").textContent=(S.siteUrl||"").replace(/^https?:\/\//,"").replace(/\/$/,"")||S.site;
   // ヒントとカウントダウンを、問題カードの真下に並べる(問題文と重ならないように、高さを測って置く)
   // 長い問題は、カードの中身を少し縮めて、ヒント・カウントダウンが画面に収まるようにする
@@ -118,12 +118,12 @@ window.render=t=>{
   FX.bg($("bg"),W,H,t);
   // イントロ:一文字ずつ跳ねて登場
   [...$("ib").children].forEach((s,k)=>{const x=(t-0.1-k*0.08)/0.35;s.style.transform=`translateY(${(1-back(x))*-80}px) scale(${0.3+0.7*back(x)})`;s.style.opacity=cl(x*3)});
-  const io=t<1.5?1:1-cl((t-1.5)/0.3);
-  sh("intro",io,0,0,1+0.25*cl((t-1.5)/0.3));
+  const io=t<2.0?1:1-cl((t-2.0)/0.3);   // タイトル表示は2.0秒まで
+  sh("intro",io,0,0,1+0.25*cl((t-2.0)/0.3));
   sh("ip",1,0,0,back((t-0.55)/0.35),(1-ease((t-0.55)/0.35))*-12);$("ip").style.opacity=cl((t-0.55)*5);
   sh("ig",cl((t-0.8)*5),0,0,back((t-0.8)/0.35));   // ジャンルも、ほかと同じくフェードイン
   // 問題カード(弾んで登場)
-  const qa=(t-1.6)/0.45,qo=cl(qa*3);
+  const qa=(t-2.1)/0.45,qo=cl(qa*3);
   const CTt=S.showAnswer?AT+HOLD:END+0.3,out=1-cl((t-CTt)/0.3);
   sh("top",qo*out,0,-40*(1-ease(qa)));sh("card",qo*out,0,60*(1-ease(qa)),0.6+0.4*back(qa),(1-ease(qa))*-6);
   // カウントダウン
@@ -149,8 +149,8 @@ window.render=t=>{
   const CH=(x,y,size,mood,o=1)=>{const e=$("chr");e.innerHTML=FX.otter(mood,t);const bob=Math.sin(t*2.4)*5;
     e.style.width=e.style.height=size+"px";e.style.left=x+"px";e.style.top=y+bob+"px";e.style.opacity=o;e.style.visibility=o>0.01?"visible":"hidden"};
   const ctaT=S.showAnswer?AT+HOLD:END+0.3;
-  if(t<1.8)CH(170,620,200,"happy",cl((t-0.4)*4)*(1-cl((t-1.5)/0.3)));
-  else if(t<END)CH(__lay.mx,__lay.my,__lay.ms,t<CD0?"normal":"think",cl((t-1.8)*4));
+  if(t<2.3)CH(170,620,200,"happy",cl((t-0.4)*4)*(1-cl((t-2.0)/0.3)));
+  else if(t<END)CH(__lay.mx,__lay.my,__lay.ms,t<CD0?"normal":"think",cl((t-2.3)*4));
   else if(S.showAnswer&&t<AT)CH(__lay.mx,__lay.my,__lay.ms,"think",1);
   else if(S.showAnswer&&t<ctaT)CH(__lay.mx,__lay.my,__lay.ms,"happy",1-cl((t-ctaT+0.3)/0.3));
   else if(!S.showAnswer&&t<END+0.6)CH(__lay.mx,__lay.my,__lay.ms,"think",1-cl((t-END-0.3)/0.3));
