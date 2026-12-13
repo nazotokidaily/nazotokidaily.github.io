@@ -305,15 +305,10 @@ def read_log(day):
 
 
 def answer_text(q, limit, weigh):
-    head = f"⏰ 答え合わせ!【{q['no']}】{q['title']}\n\n正解は「{q['ans']}」でした!\n\n"
-    tail = f"\n\nヒントやくわしい解説はサイトで👇\n{SITE}"
-    room = limit - weigh(head) - weigh(tail.replace(SITE, "x" * 23)) - 2
-    body = q["exp"]
-    if weigh(body) > room:
-        while weigh(body) + 2 > room:
-            body = body[:-1]
-        body = body.rstrip("、。 ") + "…"
-    return head + body + tail
+    """答えだけを出す(解説はサイトで読んでもらう)"""
+    text = (f"⏰ 答え合わせ!【{q['no']}】{q['title']}\n\n正解は「{q['ans']}」でした!\n\n"
+            f"なぜそうなるのか、くわしい解説はサイトで👇\n{SITE}")
+    return text
 
 
 def reply_x(post_id, text):

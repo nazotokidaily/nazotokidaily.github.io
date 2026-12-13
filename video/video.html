@@ -36,8 +36,8 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 .dots{font-size:72px;font-weight:900;text-shadow:0 3px 0 #ffffffb0}
 .k{font-size:30px;font-weight:900;color:#0b3954;letter-spacing:.2em}
 .a{font-size:104px;font-weight:900;color:#ff5e3a;line-height:1.1;margin:10px 0 28px;text-shadow:0 3px 0 #ffffffb0}
-.e{background:#fff;color:var(--ink);border-radius:22px;padding:22px 24px;font-size:21px;line-height:1.6;font-weight:700;text-align:left;border:4px solid var(--acc);box-shadow:0 8px 0 #0004}
-.big{font-size:52px;font-weight:900;line-height:1.25;text-shadow:0 3px 0 #ffffffb0;white-space:pre-line}
+.e{background:#fff;color:var(--ink);border-radius:22px;padding:22px 24px;font-size:21px;line-height:1.6;font-weight:700;text-align:center;white-space:pre-line;font-size:24px;border:4px solid var(--acc);box-shadow:0 8px 0 #0004}
+.big{font-size:44px;font-weight:900;line-height:1.25;text-shadow:0 3px 0 #ffffffb0;white-space:pre-line}
 .s{font-size:22px;margin-top:22px;color:var(--ink);background:var(--acc);padding:8px 20px;border-radius:999px;font-weight:900}
 #flash{position:absolute;inset:0;background:#fff;pointer-events:none}
 .genre{position:absolute;top:14px;left:14px;background:#0b3954;color:#fff;font-weight:900;font-size:17px;padding:5px 14px;border-radius:999px;box-shadow:0 3px 0 #0003}
@@ -71,18 +71,18 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 {
 const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
 const $=id=>document.getElementById(id);
-const W=540,H=960,CD0=3,CDL=15,HINT=CD0+CDL/2,END=CD0+CDL,PRE=1.4,AT=END+PRE;
-window.duration=()=>S.showAnswer?END+PRE+9.6:END+4;
-window.timeline=()=>({cd0:CD0,cdl:CDL,hint:HINT,pre:END,ans:AT,cta:S.showAnswer?AT+6.6:END,total:duration()});
+const W=540,H=960,CD0=3,CDL=15,HINT=CD0+CDL/2,END=CD0+CDL,PRE=1.4,AT=END+PRE,HOLD=4.2,CTAL=3.6; // HOLD=答えを見せる秒数、CTAL=最後の「サイトで!」の秒数
+window.duration=()=>S.showAnswer?AT+HOLD+CTAL:END+4;
+window.timeline=()=>({cd0:CD0,cdl:CDL,hint:HINT,pre:END,ans:AT,cta:S.showAnswer?AT+HOLD:END,total:duration()});
 window.setPuzzle=i=>{
   const p=P[i];
   $("brand").textContent=S.brand;$("tag").textContent=p.no;
   $("pic").innerHTML=p.svg;$("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");
   $("ht").textContent=p.hints[0]||"";$("gn").textContent=p.genre||"";$("ig").textContent="ジャンル:"+(p.genre||"");
   $("ib").innerHTML=[...S.brand].map(c=>`<span>${c}</span>`).join("");$("ip").textContent=p.no+"「"+p.title+"」";
-  $("av").textContent=p.ans;$("ae").textContent=p.exp;
-  $("cb").textContent=S.showAnswer?"毎日1問\n新しいナゾ!":"答えは\nサイトで!";
-  $("cs").textContent=S.site;
+  $("av").textContent=p.ans;$("ae").textContent="なぜそうなる?\n解説はサイトで!"; // 解説は動画では見せない(サイトへ)
+  $("cb").textContent=S.showAnswer?"解説と\n毎日の新しい問題は\nサイトで!":"答えは\nサイトで!";
+  $("cs").textContent=(S.siteUrl||"").replace(/^https?:\/\//,"").replace(/\/$/,"")||S.site;
   // ヒントとカウントダウンを、問題カードの真下に並べる(問題文と重ならないように、高さを測って置く)
   // 長い問題は、カードの中身を少し縮めて、ヒント・カウントダウンが画面に収まるようにする
   const qt=document.querySelector(".qt"),pic=$("pic");pic.style.zoom=qt.style.zoom=1;
@@ -120,7 +120,7 @@ window.render=t=>{
     $("dots").textContent="答えは";
     sh("pre",t>=END+0.3&&t<AT?cl(pa*5):0,0,0,0.8+0.4*ease(pa/1.1));
     // 正解(シンプルに表示)
-    const aa=t-AT,CT=AT+6.6;
+    const aa=t-AT,CT=AT+HOLD;
     sh("ans",aa>=0?(t<CT?cl(aa/0.3):1-cl((t-CT)/0.3)):0,0,0,0.94+0.06*ease(aa/0.4));
     sh("ak",1);sh("av",1);sh("ae",1);
     const ca=t-CT;sh("cta",cl(ca*4),0,0,back(ca/0.45));
@@ -130,7 +130,7 @@ window.render=t=>{
   // キャラクター(場面ごとに位置と表情を変える)
   const CH=(x,y,size,mood,o=1)=>{const e=$("chr");e.innerHTML=FX.otter(mood,t);const bob=Math.sin(t*2.4)*5;
     e.style.width=e.style.height=size+"px";e.style.left=x+"px";e.style.top=y+bob+"px";e.style.opacity=o;e.style.visibility=o>0.01?"visible":"hidden"};
-  const ctaT=S.showAnswer?AT+6.6:END+0.3;
+  const ctaT=S.showAnswer?AT+HOLD:END+0.3;
   if(t<1.8)CH(170,620,200,"happy",cl((t-0.4)*4)*(1-cl((t-1.5)/0.3)));
   else if(t<END)CH(18,__lay.my,__lay.ms,t<CD0?"normal":"think",cl((t-1.8)*4));
   else if(S.showAnswer&&t<AT)CH(18,__lay.my,__lay.ms,"think",1-cl((t-END-0.3)/0.3));   // 問題文と同時にフェードアウト
