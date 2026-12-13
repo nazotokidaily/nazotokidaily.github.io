@@ -13,9 +13,10 @@ body{font-family:"Noto Sans CJK JP","Hiragino Sans","Yu Gothic","Meiryo",sans-se
 canvas{position:absolute;inset:0;width:540px;height:960px}
 #world{position:absolute;inset:0}
 .l{position:absolute;left:0;right:0}
-.top{top:30px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;color:#0b3954}
-.brand{font-size:26px;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 #ffffffb0}
-.tag{background:var(--acc);color:var(--ink);font-weight:900;font-size:19px;padding:6px 16px;border-radius:999px;box-shadow:0 4px 0 #a07a12}
+.top{top:30px;height:40px;display:flex;align-items:center;padding:0 22px;color:#0b3954}
+.top .tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand{font-size:19px;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 #ffffffb0}
+.tag{background:var(--acc);color:var(--ink);font-weight:900;font-size:18px;padding:6px 16px;border-radius:999px;box-shadow:0 4px 0 #a07a12}
 .card{top:96px;left:26px;right:26px;background:var(--card);border-radius:26px;overflow:hidden;box-shadow:0 10px 0 #0003,0 24px 50px #0007;border:4px solid var(--acc)}
 .pic{background:#fbf3f6;border-bottom:3px dashed #ecdfe5;padding:16px 40px;color:var(--ink)}
 .pic svg{width:100%;height:auto;display:block}
@@ -23,11 +24,11 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 .qn{font-size:15px;color:#b0407a;font-weight:900;margin-bottom:4px}
 .hint{top:640px;left:26px;right:26px;background:#fff8e6;border:4px solid var(--acc);border-radius:18px;padding:16px 20px 14px;font-size:19px;line-height:1.5;font-weight:700;box-shadow:0 6px 0 #a07a12}
 .hint b{position:absolute;top:-17px;left:16px;background:var(--acc);font-size:15px;padding:2px 12px;border-radius:999px;font-weight:900}
-.cd{top:770px;display:flex;flex-direction:column;align-items:center;color:#0b3954}
-.ring{position:relative;width:140px;height:140px}
-.ring svg{width:140px;height:140px}
-.num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:62px;font-weight:900;text-shadow:0 3px 0 #ffffffb0}
-.cd p{font-size:19px;font-weight:900;margin-top:2px;letter-spacing:.1em}
+.cd{top:12px;left:auto;right:14px;width:78px;display:flex;flex-direction:column;align-items:center;color:#0b3954}
+.ring{position:relative;width:76px;height:76px}
+.ring svg{width:76px;height:76px}
+.num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;text-shadow:0 3px 0 #ffffffb0}
+.cd p{display:none}
 .intro{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#0b3954;text-align:center}
 .intro h1{font-size:76px;font-weight:900;letter-spacing:.02em;display:flex}
 .intro h1 span{display:inline-block;text-shadow:0 4px 0 #ffffffcc}
@@ -42,6 +43,12 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 #flash{position:absolute;inset:0;background:#fff;pointer-events:none}
 .genre{position:absolute;top:14px;left:14px;background:#0b3954;color:#fff;font-weight:900;font-size:17px;padding:5px 14px;border-radius:999px;box-shadow:0 3px 0 #0003}
 #q{white-space:pre-line}
+.qn{display:none}
+/* 正解は、問題カードの上に重ねて出す */
+#veil{position:absolute;left:26px;right:26px;border-radius:26px;background:#ffffffb8}
+#ansov{position:absolute;left:70px;right:70px;background:#fff;border:5px solid var(--acc);border-radius:26px;padding:16px 20px 18px;text-align:center;color:#0b3954;box-shadow:0 10px 0 #0003,0 20px 40px #0005}
+#ok{font-size:26px;font-weight:900;letter-spacing:.15em}
+#ov{font-size:80px;font-weight:900;color:#ff5e3a;line-height:1.1;margin-top:4px;text-shadow:0 3px 0 #ffe7a8}
 #chr{position:absolute;left:0;top:0;width:200px;height:200px;transform-origin:50% 100%}
 #chr svg{width:100%;height:100%;display:block}
 .igenre{font-size:22px;font-weight:900;color:#fff;background:#0b3954;padding:4px 16px;border-radius:999px;margin-top:12px}
@@ -56,6 +63,7 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
     <div class="l hint" id="hint"><b>ヒント!</b><span id="ht"></span></div>
     <div class="l cd" id="cd"><div class="ring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="#ffffffcc" stroke="#0b395422" stroke-width="12"/><circle id="arc" cx="70" cy="70" r="58" fill="none" stroke="#ff9f1c" stroke-width="12" stroke-linecap="round" transform="rotate(-90 70 70)" stroke-dasharray="364.4"/></svg><div class="num" id="num"></div></div><p id="cdl">シンキングタイム</p></div>
     <div class="l intro" id="intro"><h1 id="ib"></h1><p id="ip"></p><div class="igenre" id="ig"></div></div>
+    <div id="veil"></div><div id="ansov"><div id="ok">答えは…</div><div id="ov"></div></div>
     <div class="l full" id="pre"><div class="dots" id="dots"></div></div>
     <div class="l full" id="ans"><div class="k" id="ak">答え</div><div class="a" id="av"></div><div class="e" id="ae"></div></div>
     <div class="l full" id="cta"><div class="big" id="cb"></div><div class="s" id="cs"></div></div>
@@ -76,24 +84,24 @@ window.duration=()=>S.showAnswer?AT+HOLD+CTAL:END+4;
 window.timeline=()=>({cd0:CD0,cdl:CDL,hint:HINT,pre:END,ans:AT,cta:S.showAnswer?AT+HOLD:END,total:duration()});
 window.setPuzzle=i=>{
   const p=P[i];
-  $("brand").textContent=S.brand;$("tag").textContent=p.no;
+  $("brand").textContent=S.brand;$("tag").textContent=p.no+"「"+p.title+"」";
   $("pic").innerHTML=p.svg;$("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");
   $("ht").textContent=p.hints[0]||"";$("gn").textContent=p.genre||"";$("ig").textContent="ジャンル:"+(p.genre||"");
   $("ib").innerHTML=[...S.brand].map(c=>`<span>${c}</span>`).join("");$("ip").textContent=p.no+"「"+p.title+"」";
-  $("av").textContent=p.ans;$("ae").textContent="なぜそうなる?\n解説はサイトで!"; // 解説は動画では見せない(サイトへ)
+  $("av").textContent=p.ans;$("ov").textContent=p.ans;$("ov").style.fontSize=(p.ans.length>6?Math.max(40,480/p.ans.length):80)+"px"; // 解説は動画では見せない(サイトへ)
   $("cb").textContent=S.showAnswer?"解説と\n毎日の新しい問題は\nサイトで!":"答えは\nサイトで!";
   $("cs").textContent=(S.siteUrl||"").replace(/^https?:\/\//,"").replace(/\/$/,"")||S.site;
   // ヒントとカウントダウンを、問題カードの真下に並べる(問題文と重ならないように、高さを測って置く)
   // 長い問題は、カードの中身を少し縮めて、ヒント・カウントダウンが画面に収まるようにする
   const qt=document.querySelector(".qt"),pic=$("pic");pic.style.zoom=qt.style.zoom=1;
-  const hh=$("hint").offsetHeight,ch=$("card").offsetHeight,LIM=936;
-  let cs=1,full=192;
-  if(96+ch+22+hh+8+full>LIM){cs=0.72;full=192*cs+0;const free=LIM-96-22-hh-8-166;const f=Math.max(0.55,Math.min(1,free/ch));pic.style.zoom=qt.style.zoom=f}
-  [...$("cd").children].forEach(e=>e.style.zoom=cs===1?1:0.72);
-  const ct=96+$("card").offsetHeight+22;$("hint").style.top=ct+"px";
-  const cdT=ct+hh+8;$("cd").style.top=cdT+"px";
-  const ms=Math.max(110,Math.min(170,LIM+8-cdT));
-  window.__lay={card:ct,cd:cdT,cdb:cdT+$("cd").offsetHeight,my:cdT,ms};
+  const hh=$("hint").offsetHeight,ch=$("card").offsetHeight,LIM=936,MOKA=120;
+  if(96+ch+22+hh+8+MOKA>LIM){const f=Math.max(0.55,Math.min(1,(LIM-96-22-hh-8-MOKA)/ch));pic.style.zoom=qt.style.zoom=f}
+  const cardH=$("card").offsetHeight,ct=96+cardH+22;$("hint").style.top=ct+"px";
+  const cdT=ct+hh+8,ms=Math.max(110,Math.min(170,LIM+8-cdT));
+  // 正解を重ねる位置(問題カードの上、まん中)
+  $("veil").style.top="96px";$("veil").style.height=cardH+"px";
+  $("ansov").style.top=Math.max(110,96+cardH/2-$("ansov").offsetHeight/2)+"px";
+  window.__lay={card:ct,my:cdT,ms};
 };
 const sh=(id,o,dx=0,dy=0,sc=1,rot=0)=>{const e=$(id);e.style.opacity=o;e.style.transform=`translate(${dx}px,${dy}px) scale(${sc}) rotate(${rot}deg)`;e.style.visibility=o>0.001?"visible":"hidden"};
 window.render=t=>{
@@ -104,28 +112,29 @@ window.render=t=>{
   const io=t<1.5?1:1-cl((t-1.5)/0.3);
   sh("intro",io,0,0,1+0.25*cl((t-1.5)/0.3));
   sh("ip",1,0,0,back((t-0.55)/0.35),(1-ease((t-0.55)/0.35))*-12);$("ip").style.opacity=cl((t-0.55)*5);
+  sh("ig",cl((t-0.8)*5),0,0,back((t-0.8)/0.35));   // ジャンルも、ほかと同じくフェードイン
   // 問題カード(弾んで登場)
   const qa=(t-1.6)/0.45,qo=cl(qa*3);
-  sh("top",qo,0,-40*(1-ease(qa)));sh("card",t<END+0.3?qo:1-cl((t-END-0.3)/0.3),0,60*(1-ease(qa)),0.6+0.4*back(qa),(1-ease(qa))*-6);
+  const CTt=S.showAnswer?AT+HOLD:END+0.3,out=1-cl((t-CTt)/0.3);
+  sh("top",qo*out,0,-40*(1-ease(qa)));sh("card",qo*out,0,60*(1-ease(qa)),0.6+0.4*back(qa),(1-ease(qa))*-6);
   // カウントダウン
   const co=back((t-CD0+0.4)/0.4);sh("cd",t<END+0.3?cl((t-CD0+0.4)*4):1-cl((t-END-0.3)/0.3),0,0,co);
-  const n=Math.ceil(rem-1e-6),fr=(rem%1)||1,pop=1+0.3*Math.pow(cl((fr-0.75)/0.25),2);
+  const n=Math.min(CDL,Math.ceil(rem-1e-6)),fr=(rem%1)||1,pop=1+0.3*Math.pow(cl((fr-0.75)/0.25),2);
   $("num").textContent=n;$("num").style.transform=`scale(${inCD?pop:1})`;
   $("arc").setAttribute("stroke-dashoffset",364.4*(1-rem/CDL));  // ヒント
   const ha=(t-HINT)/0.45;sh("hint",$("ht").textContent?(t<END+0.3?cl(ha*3):1-cl((t-END-0.3)/0.3)):0,0,40*(1-ease(ha)),0.7+0.3*back(ha),(1-ease(ha))*4);
   let flash=0,conf=-1;
   if(S.showAnswer){
-    // 答えは
-    const pa=t-END-0.3;
-    $("dots").textContent="答えは";
-    sh("pre",t>=END+0.3&&t<AT?cl(pa*5):0,0,0,0.8+0.4*ease(pa/1.1));
-    // 正解(シンプルに表示)
-    const aa=t-AT,CT=AT+HOLD;
-    sh("ans",aa>=0?(t<CT?cl(aa/0.3):1-cl((t-CT)/0.3)):0,0,0,0.94+0.06*ease(aa/0.4));
-    sh("ak",1);sh("av",1);sh("ae",1);
+    // 答えは、場面を変えずに、問題カードの上に重ねて出す
+    sh("pre",0);sh("ans",0);
+    const pa=t-END-0.3,aa=t-AT,CT=AT+HOLD,vo=t<CT?1:1-cl((t-CT)/0.3);
+    sh("veil",pa>=0?cl(pa*4)*vo:0);
+    sh("ansov",pa>=0?cl(pa*5)*vo:0,0,0,0.85+0.15*back(pa/0.4));
+    $("ok").textContent=aa>=0?"答え":"答えは…";
+    sh("ov",aa>=0?cl(aa/0.15):0,0,0,aa>=0?0.4+0.6*back(aa/0.35):0.4);$("ov").style.display=aa>=0?"block":"none";
     const ca=t-CT;sh("cta",cl(ca*4),0,0,back(ca/0.45));
   }else{
-    sh("pre",0);sh("ans",0);const ca=t-END-0.3;sh("cta",cl(ca*4),0,0,back(ca/0.45));flash=ca>=0&&ca<0.3?(1-ca/0.3)*0.6:0;conf=ca;
+    sh("pre",0);sh("ans",0);sh("veil",0);sh("ansov",0);const ca=t-END-0.3;sh("cta",cl(ca*4),0,0,back(ca/0.45));flash=ca>=0&&ca<0.3?(1-ca/0.3)*0.6:0;conf=ca;
   }
   // キャラクター(場面ごとに位置と表情を変える)
   const CH=(x,y,size,mood,o=1)=>{const e=$("chr");e.innerHTML=FX.otter(mood,t);const bob=Math.sin(t*2.4)*5;
@@ -133,8 +142,8 @@ window.render=t=>{
   const ctaT=S.showAnswer?AT+HOLD:END+0.3;
   if(t<1.8)CH(170,620,200,"happy",cl((t-0.4)*4)*(1-cl((t-1.5)/0.3)));
   else if(t<END)CH(18,__lay.my,__lay.ms,t<CD0?"normal":"think",cl((t-1.8)*4));
-  else if(S.showAnswer&&t<AT)CH(18,__lay.my,__lay.ms,"think",1-cl((t-END-0.3)/0.3));   // 問題文と同時にフェードアウト
-  else if(S.showAnswer&&t<ctaT)CH(330,690,190,"happy",cl((t-AT)*4));
+  else if(S.showAnswer&&t<AT)CH(18,__lay.my,__lay.ms,"think",1);
+  else if(S.showAnswer&&t<ctaT)CH(18,__lay.my,__lay.ms,"happy",1-cl((t-ctaT+0.3)/0.3));
   else if(!S.showAnswer&&t<END+0.6)CH(18,__lay.my,__lay.ms,"think",1-cl((t-END-0.3)/0.3));
   else CH(170,600,200,"happy",cl((t-Math.max(ctaT,END+0.6))*4));
   $("flash").style.opacity=flash;
