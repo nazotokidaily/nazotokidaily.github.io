@@ -1,14 +1,16 @@
-"""毎日12時に、その日の問題の動画を X と Instagram に投稿する(GitHub Actions から実行)。
+"""毎日12時に、その日の問題の動画を X・Instagram・Threads に投稿する(GitHub Actions から実行)。
 使い方:
   python daily_post.py                 今日(日本時間)の問題を、動画にして投稿
   python daily_post.py --number 21     番号(1から数えた順番。Q.1 は 21)を指定
   python daily_post.py --dry-run       投稿せず、動画と文章だけ作って表示
-  python daily_post.py --only x        X だけ(instagram なら Instagram だけ)
+  python daily_post.py --only x        X だけ(instagram なら Instagram だけ、threads なら Threads だけ)
 必要な鍵は環境変数(GitHub の Secrets)で渡す。入っていない SNS は、飛ばす。
   X:         X_API_KEY X_API_SECRET X_ACCESS_TOKEN X_ACCESS_SECRET
   Instagram: IG_USER_ID IG_ACCESS_TOKEN
+  Threads:   THREADS_ACCESS_TOKEN(動画は GitHub のリリース「media」に置いて、そのURLを渡す。GITHUB_TOKEN を使う)
+             GH_PAT があれば、更新されたトークンを Secrets に自動で書き戻す(なくても動く)
 """
-import argparse, datetime as dt, os, re, subprocess, sys, time
+import argparse, datetime as dt, json, os, re, subprocess, sys, time
 from pathlib import Path
 import requests
 
@@ -19,6 +21,8 @@ JST = dt.timezone(dt.timedelta(hours=9))
 SITE = "https://nazotokidaily.github.io/"
 GRAPH = "https://graph.facebook.com/v21.0"
 RUPLOAD = "https://rupload.facebook.com/ig-api-upload/v21.0"
+THREADS = "https://graph.threads.net/v1.0"
+MEDIA_TAG = "media"   # 投稿用の動画を置く GitHub のリリース名
 
 BASE = ["#毎日ナゾ解き", "#謎解き", "#脳トレ", "#クイズ"]
 BY_GENRE = {"論理": ["#論理パズル"], "合体漢字": ["#漢字クイズ"], "熟語": ["#漢字クイズ", "#熟語"], "法則": ["#数列", "#法則"],
@@ -77,6 +81,80 @@ def ig_caption(q):
             f"毎日12時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{tags}")
 
 
+def threads_text(q):
+    """Threads は500文字まで"""
+    stars = "★" * q["level"] + "☆" * (5 - q["level"])
+    head = f"【{q['no']}】{q['title']}  {stars}\n\n"
+    tail = f"\n\n⏱ 15秒、考えてみてね!答えは動画の最後に出るよ👇\nヒント・解説つきで遊べるサイト\n{SITE}"
+    body = question(q)
+    room = 500 - len(head) - len(tail)
+    if len(body) > room:
+        body = body[:room - 1].rstrip("、。 ") + "…"
+    return head + body + tail
+
+
+def host_video(video):
+    """動画を GitHub のリリース「media」に置き、Threads が取りに行ける直接のURLを返す(古いものは7本だけ残す)"""
+    repo = os.environ["GITHUB_REPOSITORY"]
+    env = {**os.environ, "GH_TOKEN": os.environ["GITHUB_TOKEN"]}
+    gh = lambda *a, **k: subprocess.run(["gh", *a, "-R", repo], env=env, text=True, capture_output=True, **k)
+    if gh("release", "view", MEDIA_TAG).returncode != 0:
+        gh("release", "create", MEDIA_TAG, "--prerelease", "--title", "投稿用の動画(自動)",
+           "--notes", "毎日の自動投稿(Threads)で使う動画の置き場所です。消さないでください。", check=True)
+    gh("release", "upload", MEDIA_TAG, str(video), "--clobber", check=True)
+    names = sorted(json.loads(gh("release", "view", MEDIA_TAG, "--json", "assets").stdout)["assets"], key=lambda a: a["createdAt"])
+    for old in names[:-7]:
+        gh("release", "delete-asset", MEDIA_TAG, old["name"], "-y")
+    url = f"https://github.com/{repo}/releases/download/{MEDIA_TAG}/{Path(video).name}"
+    r = requests.get(url, allow_redirects=False, timeout=60)   # 実体の場所(署名つきURL)を先に求めておく
+    return r.headers.get("Location", url)
+
+
+def refresh_threads_token(tok):
+    """長期トークンの期限(60日)を延ばす。新しい値になったら、GH_PAT があれば Secrets に書き戻す"""
+    try:
+        r = requests.get("https://graph.threads.net/refresh_access_token",
+                         params={"grant_type": "th_refresh_token", "access_token": tok}, timeout=60)
+        new = r.json().get("access_token")
+    except Exception:
+        return tok
+    if not new or new == tok:
+        return tok
+    if os.environ.get("GH_PAT"):
+        env = {**os.environ, "GH_TOKEN": os.environ["GH_PAT"]}
+        ok = subprocess.run(["gh", "secret", "set", "THREADS_ACCESS_TOKEN", "-R", os.environ["GITHUB_REPOSITORY"], "--body", new],
+                            env=env, capture_output=True).returncode == 0
+        print("[threads] トークンを更新して、Secrets に書き戻しました" if ok else "[threads] トークンの書き戻しに失敗しました(GH_PAT の権限を確認)")
+    else:
+        print("[threads] トークンが新しくなりました。GH_PAT を登録すると、自動で書き戻せます")
+    return new
+
+
+def post_threads(video, text):
+    tok = refresh_threads_token(os.environ["THREADS_ACCESS_TOKEN"])
+    url = host_video(video)
+    # 1) 入れ物を作る(動画はURLから Threads が取りこむ)
+    r = requests.post(f"{THREADS}/me/threads", data={"media_type": "VIDEO", "video_url": url, "text": text, "access_token": tok}, timeout=60)
+    if r.status_code >= 400:
+        sys.exit(f"Threads の入れ物づくりに失敗しました: {r.text}")
+    cid = r.json()["id"]
+    # 2) 処理が終わるまで待つ
+    for _ in range(60):
+        s = requests.get(f"{THREADS}/{cid}", params={"fields": "status,error_message", "access_token": tok}, timeout=60).json()
+        if s.get("status") == "FINISHED":
+            break
+        if s.get("status") in ("ERROR", "EXPIRED"):
+            sys.exit(f"Threads の動画処理に失敗しました: {s}")
+        time.sleep(10)
+    else:
+        sys.exit("Threads の動画処理が終わりません(10分)")
+    # 3) 公開する
+    r = requests.post(f"{THREADS}/me/threads_publish", data={"creation_id": cid, "access_token": tok}, timeout=60)
+    if r.status_code >= 400:
+        sys.exit(f"Threads の公開に失敗しました: {r.text}")
+    print("Threads に投稿しました: media id", r.json()["id"])
+
+
 def post_x(video, text):
     import tweepy
     k = {n: os.environ[n] for n in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")}
@@ -117,7 +195,7 @@ def post_instagram(video, caption):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--number", type=int); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--only", choices=["x", "instagram"])
+    ap.add_argument("--number", type=int); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--only", choices=["x", "instagram", "threads"])
     a = ap.parse_args()
     n = a.number or today_number()
     data = load_puzzles()
@@ -130,14 +208,16 @@ def main():
     if not video.exists():
         subprocess.run([sys.executable, str(HERE / "make_videos.py"), str(n)], check=True, cwd=HERE)
     print(f"■ {q['no']} {q['title']} / 動画 {video.name} ({video.stat().st_size // 1024} KB)")
-    xt, ic = x_text(q), ig_caption(q)
+    xt, ic, tt = x_text(q), ig_caption(q), threads_text(q)
     print("\n--- X の文章(幅", weight(xt.replace(SITE, "x" * 23)), "/ 280) ---\n" + xt)
     print("\n--- Instagram の説明文(", len(ic), "文字) ---\n" + ic)
+    print("\n--- Threads の文章(", len(tt), "/ 500文字) ---\n" + tt)
     if a.dry_run:
         print("\n(dry-run: 投稿はしていません)"); return
     failed = []
     for name, keys, fn, arg in (("x", ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET"), post_x, xt),
-                                ("instagram", ("IG_USER_ID", "IG_ACCESS_TOKEN"), post_instagram, ic)):
+                                ("instagram", ("IG_USER_ID", "IG_ACCESS_TOKEN"), post_instagram, ic),
+                                ("threads", ("THREADS_ACCESS_TOKEN", "GITHUB_TOKEN"), post_threads, tt)):
         if a.only and a.only != name:
             continue
         if not all(os.environ.get(k) for k in keys):

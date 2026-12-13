@@ -1,6 +1,6 @@
-name: 毎日の投稿(X・Instagram)
+name: 毎日の投稿(X・Instagram・Threads)
 
-# 毎日12時(日本時間)に、その日の問題の動画を作って、X と Instagram に投稿します。
+# 毎日12時(日本時間)に、その日の問題の動画を作って、X・Instagram・Threads に投稿します。
 # 鍵は、リポジトリの Settings → Secrets and variables → Actions に登録します(手順は video/自動投稿の準備.md)。
 # 鍵が入っていない SNS は、自動で飛ばします。
 # 手で動かすとき: Actions →「毎日の投稿」→ Run workflow。「dry_run」を入れると、投稿せずに動画と文章だけ確認できます。
@@ -15,9 +15,9 @@ on:
         type: string
         default: ""
       only:
-        description: "投稿先(空なら両方)"
+        description: "投稿先(空なら全部)"
         type: choice
-        options: ["", x, instagram]
+        options: ["", x, instagram, threads]
         default: ""
       dry_run:
         description: "投稿せず、動画と文章だけ作る"
@@ -27,6 +27,9 @@ on:
 concurrency:
   group: post-daily
   cancel-in-progress: false
+
+permissions:
+  contents: write   # Threads 用の動画を、リリース「media」に置くため
 
 jobs:
   post:
@@ -57,6 +60,9 @@ jobs:
           X_ACCESS_SECRET: ${{ secrets.X_ACCESS_SECRET }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ github.token }}
           NUMBER: ${{ inputs.number }}
           ONLY: ${{ inputs.only }}
           DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
