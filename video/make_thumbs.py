@@ -12,7 +12,7 @@ OUT = HERE / "out"
 def main():
     OUT.mkdir(exist_ok=True)
     with sync_playwright() as p:
-        b = p.chromium.launch(channel="chrome")
+        b = p.chromium.launch(channel="chrome") if sys.platform == "win32" else p.chromium.launch()
         page = b.new_page(viewport={"width": 540, "height": 960}, device_scale_factor=2)
         page.goto((HERE / "video.html").as_uri())
         page.wait_for_timeout(800)
