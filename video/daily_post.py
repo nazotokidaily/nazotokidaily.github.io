@@ -8,7 +8,7 @@
   python daily_post.py --only x        X だけ(instagram / threads / tiktok も指定できる)
   python daily_post.py --answer        昼の投稿に、答えを返信する(X・Threads)
 必要な鍵は環境変数(GitHub の Secrets)で渡す。入っていない SNS は、飛ばす。
-  X:         X_API_KEY X_API_SECRET X_ACCESS_TOKEN X_ACCESS_SECRET
+  X:         X_CLIENT_ID X_CLIENT_SECRET X_REFRESH_TOKEN(OAuth 2.0。使うたびに新しくなるので、GH_PAT が必要)
   Instagram: IG_USER_ID IG_ACCESS_TOKEN
   Threads:   THREADS_ACCESS_TOKEN(画像は GitHub のリリース「media」に置いて、そのURLを渡す。GITHUB_TOKEN を使う)
              GH_PAT があれば、更新されたトークンを Secrets に自動で書き戻す(なくても動く)
@@ -164,16 +164,44 @@ def post_threads(image, text):
     return mid
 
 
+X_API = "https://api.x.com/2"
+
+
+def x_access_token():
+    """X(OAuth 2.0)。リフレッシュトークンから、投稿用のアクセストークン(2時間有効)をもらう。
+    X のリフレッシュトークンは「1回しか使えない」ので、新しい方を、すぐ Secrets に書き戻す(GH_PAT が必要)"""
+    cid, csec, rt = os.environ["X_CLIENT_ID"], os.environ["X_CLIENT_SECRET"], os.environ["X_REFRESH_TOKEN"].strip()
+    r = requests.post(f"{X_API}/oauth2/token", auth=(cid, csec), timeout=60,
+                      data={"grant_type": "refresh_token", "refresh_token": rt, "client_id": cid})
+    if not r.ok:
+        sys.exit(f"X のトークン更新に失敗しました: {r.status_code} {r.text[:300]}")
+    j = r.json()
+    if j.get("refresh_token") and j["refresh_token"] != rt:
+        if set_secret("X_REFRESH_TOKEN", j["refresh_token"]):
+            print("[x] リフレッシュトークンを更新して、Secrets に書き戻しました")
+        else:
+            print("[x] !!! リフレッシュトークンが新しくなりましたが、書き戻せませんでした。次回から X の投稿が止まります。"
+                  "GH_PAT を登録し、x_authorize.py でトークンを取り直してください")
+    return j["access_token"]
+
+
 def post_x(image, text):
-    import tweepy
-    k = {n: os.environ[n] for n in ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET")}
-    api = tweepy.API(tweepy.OAuth1UserHandler(k["X_API_KEY"], k["X_API_SECRET"], k["X_ACCESS_TOKEN"], k["X_ACCESS_SECRET"]))
-    media = api.media_upload(str(image))
-    client = tweepy.Client(consumer_key=k["X_API_KEY"], consumer_secret=k["X_API_SECRET"],
-                           access_token=k["X_ACCESS_TOKEN"], access_token_secret=k["X_ACCESS_SECRET"])
-    res = client.create_tweet(text=text, media_ids=[media.media_id])
-    print("X に投稿しました: https://x.com/i/status/" + res.data["id"])
-    return res.data["id"]
+    tok = x_access_token()
+    h = {"Authorization": f"Bearer {tok}"}
+    ext = Path(image).suffix.lower().lstrip(".")
+    mime = "image/png" if ext == "png" else "image/jpeg"
+    r = requests.post(f"{X_API}/media/upload", headers=h, timeout=120,
+                      data={"media_category": "tweet_image", "media_type": mime},
+                      files={"media": (Path(image).name, Path(image).read_bytes(), mime)})
+    if not r.ok:
+        sys.exit(f"X への画像の送信に失敗しました: {r.status_code} {r.text[:300]}")
+    j = r.json(); mid = str((j.get("data") or j)["id"])
+    r = requests.post(f"{X_API}/tweets", headers=h, timeout=60, json={"text": text, "media": {"media_ids": [mid]}})
+    if not r.ok:
+        sys.exit(f"X への投稿に失敗しました: {r.status_code} {r.text[:300]}")
+    tid = r.json()["data"]["id"]
+    print("X に投稿しました: https://x.com/i/status/" + tid)
+    return tid
 
 
 def post_instagram(video, caption):
@@ -313,11 +341,12 @@ def answer_text(q, limit, weigh):
 
 
 def reply_x(post_id, text):
-    import tweepy
-    c = tweepy.Client(consumer_key=os.environ["X_API_KEY"], consumer_secret=os.environ["X_API_SECRET"],
-                      access_token=os.environ["X_ACCESS_TOKEN"], access_token_secret=os.environ["X_ACCESS_SECRET"])
-    res = c.create_tweet(text=text, in_reply_to_tweet_id=post_id)
-    print("X に答えを返信しました: https://x.com/i/status/" + res.data["id"])
+    tok = x_access_token()
+    r = requests.post(f"{X_API}/tweets", headers={"Authorization": f"Bearer {tok}"}, timeout=60,
+                      json={"text": text, "reply": {"in_reply_to_tweet_id": str(post_id)}})
+    if not r.ok:
+        sys.exit(f"X への返信に失敗しました: {r.status_code} {r.text[:300]}")
+    print("X に答えを返信しました: https://x.com/i/status/" + r.json()["data"]["id"])
 
 
 def reply_threads(post_id, text):
@@ -392,7 +421,7 @@ def main():
     if a.dry_run:
         print("\n(dry-run: 投稿はしていません)"); return
     failed, posted = [], {}
-    for name, keys, fn, media, text in (("x", ("X_API_KEY", "X_API_SECRET", "X_ACCESS_TOKEN", "X_ACCESS_SECRET"), post_x, image, xt),
+    for name, keys, fn, media, text in (("x", ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN"), post_x, image, xt),
                                         ("instagram", ("IG_USER_ID", "IG_ACCESS_TOKEN"), post_instagram, video, ic),
                                         ("threads", ("THREADS_ACCESS_TOKEN", "GITHUB_TOKEN"), post_threads, image, tt),
                                         ("tiktok", ("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_REFRESH_TOKEN"), post_tiktok, video, kt)):
