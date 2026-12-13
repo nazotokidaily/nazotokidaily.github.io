@@ -9,7 +9,8 @@
   python daily_post.py --answer        昼の投稿に、答えを返信する(X・Threads)
 必要な鍵は環境変数(GitHub の Secrets)で渡す。入っていない SNS は、飛ばす。
   X:         X_CLIENT_ID X_CLIENT_SECRET X_REFRESH_TOKEN(OAuth 2.0。使うたびに新しくなるので、GH_PAT が必要)
-  Instagram: IG_USER_ID IG_ACCESS_TOKEN
+  Instagram: IG_ACCESS_TOKEN(「Instagram ログイン」方式。IGAA… で始まる。IG_USER_ID は要りません)
+             (Facebook ページ方式のときだけ、IG_USER_ID も必要)
   Threads:   THREADS_ACCESS_TOKEN(画像は GitHub のリリース「media」に置いて、そのURLを渡す。GITHUB_TOKEN を使う)
              GH_PAT があれば、更新されたトークンを Secrets に自動で書き戻す(なくても動く)
   TikTok:    TIKTOK_CLIENT_KEY TIKTOK_CLIENT_SECRET TIKTOK_REFRESH_TOKEN(審査前のアプリなので「自分だけ」に公開で投稿)
@@ -204,32 +205,57 @@ def post_x(image, text):
     return tid
 
 
+IG_LOGIN = "https://graph.instagram.com/v21.0"   # 「Instagram ログイン」方式(Facebook ページ不要。トークンは IGAA… で始まる)
+
+
+def refresh_instagram_token(tok):
+    """Instagram ログイン方式の長期トークン(60日)の期限を延ばす。新しい値になったら Secrets に書き戻す"""
+    try:
+        r = requests.get("https://graph.instagram.com/refresh_access_token",
+                         params={"grant_type": "ig_refresh_token", "access_token": tok}, timeout=60)
+        new = r.json().get("access_token")
+    except Exception:
+        return tok
+    if new and new != tok:
+        print("[instagram] トークンを更新して、Secrets に書き戻しました" if set_secret("IG_ACCESS_TOKEN", new)
+              else "[instagram] トークンが新しくなりました。GH_PAT を登録すると、自動で書き戻せます")
+        return new
+    return tok
+
+
 def post_instagram(video, caption):
-    uid, tok = os.environ["IG_USER_ID"], os.environ["IG_ACCESS_TOKEN"]
+    tok = os.environ["IG_ACCESS_TOKEN"].strip()
+    if tok.startswith("IG"):                       # Instagram ログイン方式(おすすめ。Facebook ページ不要)
+        base, uid = IG_LOGIN, os.environ.get("IG_USER_ID") or "me"
+        tok = refresh_instagram_token(tok)
+    else:                                          # Facebook ログイン方式(ページのトークン)
+        base, uid = GRAPH, os.environ["IG_USER_ID"]
+
+    def check(r, what):
+        if not r.ok:
+            sys.exit(f"Instagram: {what}に失敗しました: {r.status_code} {r.text[:400]}")
+        return r.json()
     # 1) 入れ物を作る(動画はこちらから直接送る方式。公開URLは不要)
-    r = requests.post(f"{GRAPH}/{uid}/media", data={"media_type": "REELS", "upload_type": "resumable", "caption": caption,
-                                                    "share_to_feed": "true", "access_token": tok}, timeout=60)
-    r.raise_for_status(); cid = r.json()["id"]
+    cid = check(requests.post(f"{base}/{uid}/media", data={"media_type": "REELS", "upload_type": "resumable", "caption": caption,
+                                                           "share_to_feed": "true", "access_token": tok}, timeout=60), "投稿の準備")["id"]
     # 2) 動画を送る
     data = Path(video).read_bytes()
-    r = requests.post(f"{RUPLOAD}/{cid}", headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))},
-                      data=data, timeout=600)
-    r.raise_for_status()
+    check(requests.post(f"{RUPLOAD}/{cid}", headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))},
+                        data=data, timeout=600), "動画の送信")
     # 3) 処理が終わるまで待つ
     for _ in range(60):
-        s = requests.get(f"{GRAPH}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60).json()
-        if s.get("status_code") == "FINISHED":
+        st = requests.get(f"{base}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60).json()
+        if st.get("status_code") == "FINISHED":
             break
-        if s.get("status_code") in ("ERROR", "EXPIRED"):
-            sys.exit(f"Instagram の動画処理に失敗しました: {s}")
+        if st.get("status_code") in ("ERROR", "EXPIRED"):
+            sys.exit(f"Instagram の動画処理に失敗しました: {st}")
         time.sleep(10)
     else:
         sys.exit("Instagram の動画処理が終わりません(10分)")
     # 4) 公開する
-    r = requests.post(f"{GRAPH}/{uid}/media_publish", data={"creation_id": cid, "access_token": tok}, timeout=60)
-    r.raise_for_status()
-    print("Instagram に投稿しました: media id", r.json()["id"])
-    return r.json()["id"]
+    mid = check(requests.post(f"{base}/{uid}/media_publish", data={"creation_id": cid, "access_token": tok}, timeout=60), "公開")["id"]
+    print("Instagram に投稿しました: media id", mid)
+    return mid
 
 
 # ---------- TikTok(動画。審査前のアプリなので「自分だけ」公開) ----------
@@ -421,7 +447,7 @@ def main():
         print("\n(dry-run: 投稿はしていません)"); return
     failed, posted = [], {}
     for name, keys, fn, media, text in (("x", ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN"), post_x, image, xt),
-                                        ("instagram", ("IG_USER_ID", "IG_ACCESS_TOKEN"), post_instagram, video, ic),
+                                        ("instagram", ("IG_ACCESS_TOKEN",), post_instagram, video, ic),
                                         ("threads", ("THREADS_ACCESS_TOKEN", "GITHUB_TOKEN"), post_threads, image, tt),
                                         ("tiktok", ("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_REFRESH_TOKEN"), post_tiktok, video, kt)):
         if name not in targets:
