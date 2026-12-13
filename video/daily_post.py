@@ -69,7 +69,7 @@ def weight(s):
 def x_text(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     head = f"【{q['no']}】{q['title']} {stars}\n"
-    tail = f"\n\n答えがわかったらリプで教えてね👇\n答え・ヒントはサイトで\n{SITE}\n{' '.join(BASE[:2])}"
+    tail = f"\n\n答えがわかったらリプで教えてね👇\nヒントや解説は、プロフィールのリンクのサイトで!\n{' '.join(BASE[:2])}"
     room = 280 - weight(head) - weight(tail.replace(SITE, "x" * 23)) - 4
     body = question(q)
     if weight(body) > room:
@@ -333,11 +333,10 @@ def read_log(day):
     return json.loads(f.read_text(encoding="utf-8")).get(day) if f.exists() else None
 
 
-def answer_text(q, limit, weigh):
-    """答えだけを出す(解説はサイトで読んでもらう)"""
-    text = (f"⏰ 答え合わせ!【{q['no']}】{q['title']}\n\n正解は「{q['ans']}」でした!\n\n"
-            f"なぜそうなるのか、くわしい解説はサイトで👇\n{SITE}")
-    return text
+def answer_text(q, limit, weigh, url=True):
+    """答えだけを出す(解説はサイトで読んでもらう)。url=False(X)は、リンクを入れずに、プロフィールのリンクへ案内する"""
+    guide = f"なぜそうなるのか、くわしい解説はサイトで👇\n{SITE}" if url else "なぜそうなるのか、くわしい解説は、プロフィールのリンクのサイトで!"
+    return f"⏰ 答え合わせ!【{q['no']}】{q['title']}\n\n正解は「{q['ans']}」でした!\n\n{guide}"
 
 
 def reply_x(post_id, text):
@@ -368,7 +367,7 @@ def run_answer(a, data):
     if not rec:
         print(f"今日({day})の昼の投稿の記録がないので、答えの返信はしません"); return
     q = data[rec["n"] - 1]
-    xt = answer_text(q, 280, weight); tt = answer_text(q, 500, len)
+    xt = answer_text(q, 280, weight, url=False); tt = answer_text(q, 500, len)
     print("\n--- X の答えの返信 ---\n" + xt); print("\n--- Threads の答えの返信 ---\n" + tt)
     if a.dry_run:
         print("\n(dry-run: 返信はしていません)"); return
