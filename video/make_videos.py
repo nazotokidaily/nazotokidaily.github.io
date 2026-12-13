@@ -70,7 +70,7 @@ def make_audio(path, tl, show_answer):
         m.add(A.sparkle(), tl["cta"], 0.5)
     else:
         m.add(A.fanfare(), tl["cta"] + 0.3, ANSWER_VOL)
-    if VOICE:
+    if VOICE and V.available():
         add_voice(m, tl, show_answer)
     m.save(path)
 

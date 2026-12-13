@@ -1,22 +1,54 @@
-"""モカの声(Open JTalk で読み上げ。インターネット不要・クレジット表記不要)。
+"""モカの声(VOICEVOX で読み上げ)。
 
 say(text) で、Mix にそのまま足せるステレオの音(44.1kHz)を返します。
-声の高さ・速さは PITCH / SPEED で調整できます。
-読み方がおかしい言葉は、問題データに yomi(読み上げ用のひらがな)を書くか、FIX に追加してください。
+初回だけ  bash setup_voicevox.sh  で VOICEVOX(エンジン・辞書・声のデータ)を .voicevox/ に入れてください。
+(GitHub Actions では自動で入ります)
+
+声:SPEAKER(VOICEVOX のスタイルID)。変えたら CREDIT と、setup_voicevox.sh の VVM(声のデータのファイル番号)も合わせて変えます。
+  例:8 春日部つむぎ(0.vvm) / 3 ずんだもん(0.vvm) / 2 四国めたん(0.vvm) / 47 ナースロボ＿タイプＴ(11.vvm)
+※ VOICEVOX の声を使った動画は、説明文に CREDIT(例「VOICEVOX:春日部つむぎ」)を書く必要があります(投稿文には自動で入ります)。
+読み方がおかしい言葉は、問題データに yomi(答えの読み)・yomiTitle(タイトルの読み)を書くか、FIX に追加してください。
 """
+import io
 import re
+import wave
+from pathlib import Path
 import numpy as np
-from scipy.signal import resample_poly, butter, sosfilt
-import pyopenjtalk
+from scipy.signal import resample_poly
 
 SR = 44100
-PITCH = 2.5      # 声の高さ(半音。大きいほど高い声)
-SPEED = 1.08     # 話す速さ
-ROBOT = 0.18     # ロボットっぽさ(0で普通の声)
+SPEAKER = 8                        # 春日部つむぎ(ノーマル)
+CREDIT = "VOICEVOX:春日部つむぎ"
+SPEED = 1.1                        # 話す速さ
+PITCH = 0.0                        # 声の高さ(-0.15〜0.15 くらい)
+INTONATION = 1.2                   # 抑揚(大きいほど元気に聞こえる)
 
-# 読み間違えやすい記号・言葉の読み方
+HOME = Path(__file__).resolve().parent / ".voicevox"
 FIX = {"°": "度", "×": "かける", "÷": "わる", "+": "たす", "=": "は", "→": "", "…": "、", "〜": "から",
-       "?": "?", "!": "!", "「": "", "」": "", "『": "", "』": "", "(": "、", ")": "、"}
+       "「": "", "」": "", "『": "", "』": "", "(": "、", ")": "、"}
+_syn = None
+
+
+def available():
+    try:
+        _engine()
+        return True
+    except Exception as e:  # noqa: BLE001
+        print(f"(VOICEVOX が見つからないので、声なしで作ります: {e})", flush=True)
+        return False
+
+
+def _engine():
+    global _syn
+    if _syn is None:
+        from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+        ort = Onnxruntime.load_once(filename=str(next((HOME / "onnxruntime").glob("lib/libvoicevox_onnxruntime.so.*.*"))))
+        syn = Synthesizer(ort, OpenJtalk(str(next(HOME.glob("open_jtalk_dic_utf_8-*")))))
+        for f in sorted((HOME / "vvms").glob("*.vvm")):
+            with VoiceModelFile.open(str(f)) as m:
+                syn.load_voice_model(m)
+        _syn = syn
+    return _syn
 
 
 def clean(text):
@@ -27,28 +59,27 @@ def clean(text):
     return s.strip(" 、")
 
 
-def say(text, speed=None, pitch=None):
+def say(text, speed=None):
     s = clean(text)
     if not s:
         return np.zeros((2, 1))
-    x, sr = pyopenjtalk.tts(s, speed=speed or SPEED, half_tone=PITCH if pitch is None else pitch)
-    x = resample_poly(x / 32768.0, SR, sr)
-    # 前後の無音を詰める
-    nz = np.where(np.abs(x) > 0.01)[0]
-    if len(nz):
-        x = x[max(0, nz[0] - 400): nz[-1] + 2000]
-    t = np.arange(len(x)) / SR
-    # ロボットっぽさ:ごく短いエコー(金属っぽい響き)と、わずかな揺れ
-    d = int(0.006 * SR)
-    y = x.copy()
-    y[d:] += ROBOT * x[:-d]
-    y *= 1 + ROBOT * 0.25 * np.sin(2 * np.pi * 30 * t)
-    # 声を聞き取りやすく(低すぎる音を切り、少し明るく)
-    y = sosfilt(butter(2, 140, "high", fs=SR, output="sos"), y)
-    y = y / (np.abs(y).max() + 1e-9) * 0.9
-    f = min(len(y), 300)
-    y[:f] *= np.linspace(0, 1, f); y[-f:] *= np.linspace(1, 0, f)
-    return np.vstack([y, y])
+    syn = _engine()
+    q = syn.create_audio_query(s, SPEAKER)
+    q.speed_scale = speed or SPEED
+    q.pitch_scale = PITCH
+    q.intonation_scale = INTONATION
+    q.pre_phoneme_length = 0.05
+    q.post_phoneme_length = 0.08
+    w = wave.open(io.BytesIO(syn.synthesis(q, SPEAKER)))
+    sr = w.getframerate()
+    x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").astype(float) / 32768
+    if w.getnchannels() == 2:
+        x = x.reshape(-1, 2).mean(1)
+    x = resample_poly(x, SR, sr)
+    x = x / (np.abs(x).max() + 1e-9) * 0.9
+    f = min(len(x), 200)
+    x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
+    return np.vstack([x, x])
 
 
 def length(sig):

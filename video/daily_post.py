@@ -30,6 +30,7 @@ MEDIA_TAG = "media"   # Threads 用の画像を置く GitHub のリリース名
 LOG_BRANCH = "post-log"   # 昼の投稿の番号を記録するブランチ(夜の答えの返信で使う)
 TIKTOK = "https://open.tiktokapis.com/v2"
 
+VOICE_CREDIT = "音声:VOICEVOX:春日部つむぎ"   # 動画の声のクレジット(voice.py の CREDIT と合わせる)
 BASE = ["#毎日ナゾ解き", "#謎解き", "#脳トレ", "#クイズ"]
 BY_GENRE = {"論理": ["#論理パズル"], "合体漢字": ["#漢字クイズ"], "熟語": ["#漢字クイズ", "#熟語"], "法則": ["#数列", "#法則"],
             "暗号": ["#暗号解読"], "図形": ["#図形パズル"], "ひらめき": ["#ひらめき", "#頭の体操"], "数": ["#算数", "#数学パズル"],
@@ -84,7 +85,7 @@ def ig_caption(q):
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
     return (f"【{q['no']}】{q['title']}  {stars}\n\n{question(q)}\n\n"
             f"⏱ 15秒、考えてみてね!\n答えは動画の最後に出るよ。コメントで予想を教えてね👇\n\n"
-            f"毎日12時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{tags}")
+            f"毎日12時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{tags}\n\n{VOICE_CREDIT}")
 
 
 def threads_text(q):
@@ -230,7 +231,7 @@ def tiktok_token():
 def tiktok_caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
-    return f"【{q['no']}】{q['title']} {stars}\n15秒で解けるかな?答えは動画の最後に!コメントで予想を教えてね👇\n{tags}"
+    return f"【{q['no']}】{q['title']} {stars}\n15秒で解けるかな?答えは動画の最後に!コメントで予想を教えてね👇\n{tags}\n{VOICE_CREDIT}"
 
 
 def post_tiktok(video, caption):
