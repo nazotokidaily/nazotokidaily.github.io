@@ -12,7 +12,8 @@ def ffmpeg_video(out, extra_in=()):
     return subprocess.Popen([
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "image2pipe", "-framerate", str(FPS), "-i", "-", *extra_in,
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+        "-vf", "scale=in_range=pc:out_range=tv,format=yuv420p", "-color_range", "tv",   # JPEGフレーム(yuvj)のままだとInstagramが受け付けない
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-profile:v", "high", "-r", str(FPS),
         *(["-c:a", "aac", "-b:a", "192k", "-shortest"] if extra_in else []),
         "-movflags", "+faststart", str(out),
     ], stdin=subprocess.PIPE)
