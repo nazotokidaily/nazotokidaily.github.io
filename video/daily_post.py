@@ -70,7 +70,7 @@ def weight(s):
 def x_text(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     head = f"【{q['no']}】{q['title']} {stars}\n"
-    tail = f"\n\n答えがわかったらリプで教えてね👇\nヒントや解説は、プロフィールのリンクのサイトで!\n{' '.join(BASE[:2])}"
+    tail = f"\n\n答えがわかったらリプで教えてね👇\n正解・ヒント・解説は、プロフィールのリンクのサイトで!\n{' '.join(BASE[:2])}"
     room = 280 - weight(head) - weight(tail.replace(SITE, "x" * 23)) - 4
     body = question(q)
     if weight(body) > room:
@@ -93,7 +93,7 @@ def threads_text(q):
     """Threads は500文字まで"""
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     head = f"【{q['no']}】{q['title']}  {stars}\n\n"
-    tail = f"\n\n答えがわかったらリプで教えてね👇\n答え・ヒント・解説はサイトで\n{SITE}"
+    tail = f"\n\n答えがわかったらリプで教えてね👇\n正解・ヒント・解説は、サイトでチェック!\n{SITE}"
     body = question(q)
     room = 500 - len(head) - len(tail)
     if len(body) > room:
@@ -505,8 +505,6 @@ def main():
             posted[name] = fn(media, text)
         except BaseException as e:
             print(f"[{name}] 失敗: {e!r}"); failed.append(name)
-    if posted and not a.number:   # 今日の問題の投稿だけ、夜の答えの返信のために記録する
-        save_log(dt.datetime.now(JST).date().isoformat(), {"n": n, **{k: str(v) for k, v in posted.items() if v}})
     if failed:
         sys.exit("投稿に失敗: " + ", ".join(failed))
 
