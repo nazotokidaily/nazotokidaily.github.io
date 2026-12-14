@@ -1,4 +1,4 @@
-name: 毎日の投稿(X・Instagram・Threads・TikTok)
+name: 毎日の投稿(X・Instagram・Threads・TikTok・YouTube)
 
 # 毎日朝8時(日本時間)に、その日の問題を投稿します。X・Threads は問題の画像、Instagram・TikTok は動画です。
 # 毎日20時(日本時間)に、昼の X・Threads の投稿へ「答え」を返信します。
@@ -24,7 +24,7 @@ on:
       only:
         description: "投稿先(空なら全部)"
         type: choice
-        options: ["", x, instagram, threads, tiktok]
+        options: ["", x, instagram, threads, tiktok, youtube]
         default: ""
       dry_run:
         description: "投稿せず、画像・動画と文章だけ作る"
@@ -68,6 +68,9 @@ jobs:
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
           IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           GH_PAT: ${{ secrets.GH_PAT }}
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}

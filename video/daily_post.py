@@ -261,6 +261,49 @@ def post_instagram(video, caption):
 
 
 # ---------- TikTok(動画。審査前のアプリなので「自分だけ」公開) ----------
+def youtube_title(q):
+    return f"【謎解き】{q['title']}|毎日ナゾ解き {q['no']} #Shorts"[:100]
+
+
+def youtube_description(q):
+    tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
+    return (f"{question(q)}\n\n⏱ 15秒、考えてみてね!答えは動画の最後に出ます。\n\n▼サイトで挑戦(毎日1問・無料)\n{SITE}\n\n"
+            f"▼X\nhttps://x.com/nazotoki_daily\n\n毎日朝8時に新しい問題を投稿しています。\n\n{VOICE_CREDIT}\n\n{tags}")
+
+
+def post_youtube(video, q):
+    """動画を「非公開・数分後に公開予約」で上げ、処理が終わってからサムネイルを付ける(上げた直後に付けると上書きされるため)"""
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
+    from googleapiclient.discovery import build
+    from googleapiclient.http import MediaFileUpload
+    cred = Credentials(None, refresh_token=os.environ["YT_REFRESH_TOKEN"], token_uri="https://oauth2.googleapis.com/token",
+                       client_id=os.environ["YT_CLIENT_ID"], client_secret=os.environ["YT_CLIENT_SECRET"],
+                       scopes=["https://www.googleapis.com/auth/youtube.upload"])
+    cred.refresh(Request())
+    n = int(video.stem.split("_")[-1])
+    subprocess.run([sys.executable, str(HERE / "make_thumbs.py"), str(n)], check=True, cwd=HERE)
+    thumb = OUT / f"thumb_{n:02d}.jpg"
+    yt = build("youtube", "v3", credentials=cred)
+    publish = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=12)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    res = yt.videos().insert(part="snippet,status", notifySubscribers=True, body={
+        "snippet": {"title": youtube_title(q), "description": youtube_description(q),
+                    "tags": [t.lstrip("#") for t in BASE + BY_GENRE.get(q["genre"], [])],
+                    "categoryId": "24", "defaultLanguage": "ja", "defaultAudioLanguage": "ja"},
+        "status": {"privacyStatus": "private", "publishAt": publish, "selfDeclaredMadeForKids": False},
+    }, media_body=MediaFileUpload(str(video), mimetype="video/mp4", resumable=True)).execute()
+    vid = res["id"]
+    print(f"[youtube] 上げました {vid}(12分後に公開)。処理を待ってサムネイルを付けます")
+    for wait in (180, 180):   # 処理中に付けると消えることがあるので、間をあけて2回付ける
+        time.sleep(wait)
+        try:
+            yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(thumb), mimetype="image/jpeg")).execute()
+            print("[youtube] サムネイルを設定しました")
+        except Exception as e:
+            print(f"[youtube] サムネイル設定に失敗(続けます): {e!r}")
+    return vid
+
+
 def set_secret(name, value):
     """GH_PAT があれば、GitHub の Secrets を書きかえる"""
     if not os.environ.get("GH_PAT"):
@@ -417,7 +460,7 @@ def run_answer(a, data):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--number", type=int); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--only", choices=["x", "instagram", "threads", "tiktok"]); ap.add_argument("--answer", action="store_true")
+    ap.add_argument("--number", type=int); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--only", choices=["x", "instagram", "threads", "tiktok", "youtube"]); ap.add_argument("--answer", action="store_true")
     a = ap.parse_args()
     data = load_puzzles()
     if a.answer:
@@ -428,13 +471,13 @@ def main():
     q = data[n - 1]
     if not q["no"].startswith("Q."):
         sys.exit(f"{n}番目は毎日の問題ではありません({q['no']})")
-    targets = [t for t in ("x", "instagram", "threads", "tiktok") if not a.only or a.only == t]
+    targets = [t for t in ("x", "instagram", "threads", "tiktok", "youtube") if not a.only or a.only == t]
     image = video = None
     if a.dry_run or "x" in targets or "threads" in targets:
         from make_post_image import make
         image = make([n])[0]
         print(f"■ {q['no']} {q['title']} / 画像 {image.name} ({image.stat().st_size // 1024} KB)")
-    if a.dry_run or "instagram" in targets or "tiktok" in targets:
+    if a.dry_run or "instagram" in targets or "tiktok" in targets or "youtube" in targets:
         video = OUT / f"nazo_{n:02d}.mp4"
         if not video.exists():
             subprocess.run([sys.executable, str(HERE / "make_videos.py"), str(n)], check=True, cwd=HERE)
@@ -444,6 +487,7 @@ def main():
     print("\n--- Instagram の説明文・動画(", len(ic), "文字) ---\n" + ic)
     print("\n--- Threads の文章・画像(", len(tt), "/ 500文字) ---\n" + tt)
     kt = tiktok_caption(q)
+    print("\n--- YouTube のタイトル・説明文・動画 ---\n" + youtube_title(q) + "\n\n" + youtube_description(q))
     print("\n--- TikTok の説明文・動画(自分だけに公開) ---\n" + kt)
     if a.dry_run:
         print("\n(dry-run: 投稿はしていません)"); return
@@ -451,7 +495,8 @@ def main():
     for name, keys, fn, media, text in (("x", ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN"), post_x, image, xt),
                                         ("instagram", ("IG_ACCESS_TOKEN",), post_instagram, video, ic),
                                         ("threads", ("THREADS_ACCESS_TOKEN", "GITHUB_TOKEN"), post_threads, image, tt),
-                                        ("tiktok", ("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_REFRESH_TOKEN"), post_tiktok, video, kt)):
+                                        ("tiktok", ("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_REFRESH_TOKEN"), post_tiktok, video, kt),
+                                        ("youtube", ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"), post_youtube, video, q)):
         if name not in targets:
             continue
         if not all(os.environ.get(k) for k in keys):
