@@ -272,7 +272,7 @@ def youtube_description(q):
 
 
 def post_youtube(video, q):
-    """動画を「非公開・数分後に公開予約」で上げ、処理が終わってからサムネイルを付ける(上げた直後に付けると上書きされるため)"""
+    """動画を「公開」で上げ、そのあと処理が終わるのを待ってサムネイルを付ける(上げた直後に付けると上書きされるため。それまでは自動の場面が表示される)"""
     from google.oauth2.credentials import Credentials
     from google.auth.transport.requests import Request
     from googleapiclient.discovery import build
@@ -285,15 +285,14 @@ def post_youtube(video, q):
     subprocess.run([sys.executable, str(HERE / "make_thumbs.py"), str(n)], check=True, cwd=HERE)
     thumb = OUT / f"thumb_{n:02d}.jpg"
     yt = build("youtube", "v3", credentials=cred)
-    publish = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=12)).strftime("%Y-%m-%dT%H:%M:%S.000Z")
     res = yt.videos().insert(part="snippet,status", notifySubscribers=True, body={
         "snippet": {"title": youtube_title(q), "description": youtube_description(q),
                     "tags": [t.lstrip("#") for t in BASE + BY_GENRE.get(q["genre"], [])],
                     "categoryId": "24", "defaultLanguage": "ja", "defaultAudioLanguage": "ja"},
-        "status": {"privacyStatus": "private", "publishAt": publish, "selfDeclaredMadeForKids": False},
+        "status": {"privacyStatus": "public", "selfDeclaredMadeForKids": False},
     }, media_body=MediaFileUpload(str(video), mimetype="video/mp4", resumable=True)).execute()
     vid = res["id"]
-    print(f"[youtube] 上げました {vid}(12分後に公開)。処理を待ってサムネイルを付けます")
+    print(f"[youtube] 上げて公開しました {vid}。処理を待ってサムネイルを付けます")
     for wait in (180, 180):   # 処理中に付けると消えることがあるので、間をあけて2回付ける
         time.sleep(wait)
         try:
