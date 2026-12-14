@@ -85,7 +85,7 @@ def ig_caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
     return (f"【{q['no']}】{q['title']}  {stars}\n\n{question(q)}\n\n"
-            f"⏱ 15秒、考えてみてね!\n答えは動画の最後に出るよ。コメントで予想を教えてね👇\n\n"
+            f"⏱ 15秒、考えてみてね!\n答えは動画の最後に出るよ。\n\n"
             f"毎日朝8時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{tags}\n\n{VOICE_CREDIT}")
 
 
