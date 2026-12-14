@@ -207,6 +207,9 @@ input[type=text]:focus{border-color:var(--ink);outline:none}
 details.expl{margin-top:22px;background:var(--card);border-radius:20px;border:3px solid var(--line)}
 details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 18px;min-height:48px}
 .steps{padding:4px 16px 18px;display:grid;gap:14px}
+.expfig{padding:6px 16px 4px;display:grid;gap:10px}
+.expfig .fig{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px}
+.expfig .fig svg{display:block;width:100%;height:auto;max-height:300px}
 .step{display:flex;gap:10px;align-items:flex-start}
 .step .cat{width:56px;height:56px;flex:none}
 .step .bub{position:relative;background:light-dark(#eef9fe,#1d4258);border-radius:16px;padding:10px 14px;font-weight:700}
@@ -362,6 +365,7 @@ footer a{margin:0 8px}
 <footer><a href="#top">トップ</a><a href="#about">サイトについて</a><a href="#privacy">プライバシーポリシー</a><a href="#law" id="lawLink" hidden>特定商取引法に基づく表記</a><div>© 毎日ナゾ解き</div></footer>
 
 <script src="puzzles.js"></script>
+<script src="figs.js"></script>
 <script src="chara.js"></script>
 <script src="ads.js"></script>
 <script>
@@ -683,6 +687,7 @@ function play(i,isToday){
   </article>
   <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>
   ${s.done?`<details class="expl" open><summary>モカの解説</summary>
+    ${(p.expFig||[]).length?`<div class="expfig">${p.expFig.map(f=>`<div class="fig">${f}</div>`).join("")}</div>`:""}
     <div class="steps">${(p.steps||[]).map((t,k)=>`<div class="step"><div class="cat">${CHARA(k==p.steps.length-1?"happy":"talk",1.1)}</div><div class="bub"><small>解説 ${k+1} / ${p.steps.length}</small>${esc(t)}</div></div>`).join("")}</div>
   </details>`:""}
   ${isToday?`<p class="next">次の問題まで あと${nextTime()}</p>`:""}`;
