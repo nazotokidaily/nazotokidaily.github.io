@@ -70,7 +70,7 @@ def weight(s):
 def x_text(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     head = f"【{q['no']}】{q['title']} {stars}\n"
-    tail = f"\n\n答えがわかったらリプで教えてね👇\n正解・ヒント・解説は、プロフィールのリンクのサイトで!\n{' '.join(BASE[:2])}"
+    tail = f"\n\n正解・ヒント・解説は、プロフィールのリンクのサイトで!\n{' '.join(BASE[:2])}"
     room = 280 - weight(head) - weight(tail.replace(SITE, "x" * 23)) - 4
     body = question(q)
     if weight(body) > room:
@@ -93,7 +93,7 @@ def threads_text(q):
     """Threads は500文字まで"""
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     head = f"【{q['no']}】{q['title']}  {stars}\n\n"
-    tail = f"\n\n答えがわかったらリプで教えてね👇\n正解・ヒント・解説は、サイトでチェック!\n{SITE}"
+    tail = f"\n\n正解・ヒント・解説は、サイトでチェック!\n{SITE}"
     body = question(q)
     room = 500 - len(head) - len(tail)
     if len(body) > room:
