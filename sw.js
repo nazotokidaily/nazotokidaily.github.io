@@ -1,6 +1,6 @@
 // 毎日ナゾ解き:オフラインでも遊べるようにするサービスワーカー
 // 問題やページを更新したら、VERSION の数字を1つ上げてください(古い保存データが入れかわります)
-const VERSION = "nazo-v119";
+const VERSION = "nazo-v120";
 const CORE = [
   "./", "./index.html", "./puzzles.js", "./chara.js", "./ads.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./icons/favicon-32.png"
