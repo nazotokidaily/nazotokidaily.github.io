@@ -330,7 +330,7 @@ def tiktok_token():
 def tiktok_caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
-    return f"【{q['no']}】{q['title']} {stars}\n15秒で解けるかな?答えは動画の最後に!コメントで予想を教えてね👇\n{tags}\n{VOICE_CREDIT}"
+    return f"【{q['no']}】{q['title']} {stars}\n15秒で解けるかな?答えは動画の最後に!\n{tags}\n{VOICE_CREDIT}"
 
 
 def post_tiktok(video, caption):
