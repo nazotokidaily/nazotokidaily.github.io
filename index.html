@@ -210,6 +210,9 @@ details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 
 .expfig{padding:6px 16px 4px;display:grid;gap:10px}
 .expfig .fig{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px}
 .expfig .fig svg{display:block;width:100%;height:auto;max-height:300px}
+.animctl{display:flex;gap:10px;align-items:center;margin-top:6px}
+.animbtn{flex:none;border:3px solid var(--line);background:var(--acc,#f2c14e);color:inherit;font-weight:900;font-size:15px;padding:8px 14px;border-radius:999px;cursor:pointer}
+.animrng{flex:1;min-width:0}
 .step{display:flex;gap:10px;align-items:flex-start}
 .step .cat{width:56px;height:56px;flex:none}
 .step .bub{position:relative;background:light-dark(#eef9fe,#1d4258);border-radius:16px;padding:10px 14px;font-weight:700}
@@ -687,6 +690,7 @@ function play(i,isToday){
   </article>
   <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>
   ${s.done?`<details class="expl" open><summary>モカの解説</summary>
+    ${(window.FIGANIM||{})[p.title]?`<div class="expfig"><div class="fig animfig" data-k="${p.title}"><div class="animsvg">${FIGANIM[p.title].svg(0)}</div><div class="animctl"><button type="button" class="animbtn">▶ 水を動かして見る</button><input type="range" class="animrng" min="0" max="1000" value="0" aria-label="動かす位置"></div></div></div>`:""}
     ${(p.expFig||[]).length?`<div class="expfig">${p.expFig.map(f=>`<div class="fig">${f}</div>`).join("")}</div>`:""}
     <div class="steps">${(p.steps||[]).map((t,k)=>`<div class="step"><div class="cat">${CHARA(k==p.steps.length-1?"happy":"talk",1.1)}</div><div class="bub"><small>解説 ${k+1} / ${p.steps.length}</small>${esc(t)}</div></div>`).join("")}</div>
   </details>`:""}
@@ -1090,6 +1094,17 @@ async function previewCheck(){
 addEventListener("hashchange",route);route();showInstBar();previewBar();previewCheck();
 loadPacks().then(()=>{const h=location.hash.slice(1);if(h.startsWith("x-"))route();else renderPrem()});
 }
+</script>
+<script>
+// 動く図(FIGANIM):ボタンで再生、バーで好きな位置へ
+(()=>{const raf={};
+const set=(box,v)=>{const a=FIGANIM[box.dataset.k];box.querySelector(".animsvg").innerHTML=a.svg(v);box.querySelector(".animrng").value=Math.round(v*1000)};
+document.addEventListener("click",e=>{const b=e.target.closest(".animbtn");if(!b)return;const box=b.closest(".animfig"),k=box.dataset.k,a=FIGANIM[k];
+  cancelAnimationFrame(raf[k]);let v=+box.querySelector(".animrng").value/1000;if(v>=0.99)v=0;const t0=performance.now()-v*a.dur*1000;
+  b.textContent="⏸ とめる";if(b.dataset.on==="1"){b.dataset.on="0";b.textContent="▶ つづきから";return}b.dataset.on="1";
+  const step=n=>{if(b.dataset.on!=="1")return;const x=Math.min(1,(n-t0)/(a.dur*1000));set(box,x);if(x<1)raf[k]=requestAnimationFrame(step);else{b.dataset.on="0";b.textContent="▶ もう一度見る"}};raf[k]=requestAnimationFrame(step)});
+document.addEventListener("input",e=>{if(!e.target.classList.contains("animrng"))return;const box=e.target.closest(".animfig"),b=box.querySelector(".animbtn");b.dataset.on="0";b.textContent="▶ つづきから";set(box,e.target.value/1000)});
+})();
 </script>
 </body>
 </html>

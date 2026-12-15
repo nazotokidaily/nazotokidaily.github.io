@@ -868,6 +868,39 @@ F["男の子はいる?"] = [(() => {
   return V(188, b);
 })()];
 
+// ===== 動く図(t = 0〜1 の進み具合から SVG を返す) =====
+window.FIGANIM = window.FIGANIM || {};
+FIGANIM["3Lと5Lの水"] = (() => {
+  const OPS = [[0, 0, 5, 0, "① 5Lの容器を水道でいっぱいにする", "fill"], [5, 0, 2, 3, "② 5Lから3Lへ、3Lがいっぱいになるまで注ぐ", "pour"], [2, 3, 2, 0, "③ 3Lの水を全部捨てる", "drop"],
+    [2, 0, 0, 2, "④ 5Lに残った2Lを3Lへ注ぐ", "pour"], [0, 2, 5, 2, "⑤ 5Lの容器を水道でいっぱいにする", "fill"], [5, 2, 4, 3, "⑥ 5Lから3Lへ、3Lがいっぱいになるまで注ぐ", "pour"]];
+  const N = OPS.length, SEG = 1 / (N + 1), U = 26, BOT = 196, W = "#8fd0ff";
+  const cl = x => Math.max(0, Math.min(1, x)), ez = x => x * x * (3 - 2 * x);
+  const svg = tt => {
+    tt = cl(tt); const done = tt >= N * SEG - 1e-9, idx = done ? N - 1 : Math.floor(tt / SEG);
+    const op = OPS[idx], p = done ? 1 : (tt - idx * SEG) / SEG, q = done ? 1 : cl((p - 0.12) / 0.76), e = ez(q);
+    const a = op[0] + (op[2] - op[0]) * e, b = op[1] + (op[3] - op[1]) * e, act = !done && q > 0 && q < 1;
+    const X5 = 50, W5 = 90, X3 = 210, W3 = 64;
+    let s = "";
+    // 水
+    s += r(X5 + 1.5, BOT - a * U, W5 - 3, a * U, { f: W, s: "none", rx: 0 }) + r(X3 + 1.5, BOT - b * U, W3 - 3, b * U, { f: W, s: "none", rx: 0 });
+    // 容器(目もりなし)
+    s += pa(`M${X5} ${BOT - 5 * U} V${BOT} H${X5 + W5} V${BOT - 5 * U}`, { w: 3.5, s: done ? GRN : "currentColor" }) + pa(`M${X3} ${BOT - 3 * U} V${BOT} H${X3 + W3} V${BOT - 3 * U}`, { w: 3.5 });
+    // 水道
+    s += pa(`M14 26 H${X5 + W5 / 2} V44`, { s: GRY, w: 7 }) + t(14, 14, "水道", 11, { a: "start", f: GRY });
+    if (act && op[5] === "fill") { const top = BOT - a * U; s += l(X5 + W5 / 2, 46, X5 + W5 / 2, top, { s: W, w: 5 }); for (let i = 0; i < 3; i++) s += c(X5 + W5 / 2, 46 + ((q * 5 + i / 3) % 1) * (top - 46), 3, { f: W, s: "none" }); }
+    if (act && op[5] === "pour") { const top = BOT - b * U; s += pa(`M${X5 + W5} ${BOT - 5 * U - 6} Q ${X3 - 4} ${BOT - 5 * U - 40} ${X3 + W3 / 2} ${Math.min(top, BOT - 3 * U)}`, { s: W, w: 5 }); }
+    if (act && op[5] === "drop") { s += pa(`M${X3 + W3} ${BOT - 3 * U + 4} Q ${X3 + W3 + 30} ${BOT - 3 * U} ${X3 + W3 + 32} ${BOT - 40}`, { s: W, w: 5 }) + t(X3 + W3 + 18, BOT - 20, "ざばー", 12, { f: BLU }); }
+    // 名前と水の量
+    s += t(X5 + W5 / 2, 218, "5Lの容器", 12, { f: GRY }) + t(X3 + W3 / 2, 218, "3Lの容器", 12, { f: GRY });
+    s += t(X5 + W5 / 2, 244, Math.round(a) + "L", 24, { f: done ? GRN : "currentColor" }) + t(X3 + W3 / 2, 244, Math.round(b) + "L", 24);
+    // いま何をしているか
+    s += t(170, 262, done ? "5Lの容器にちょうど4L! 6回で完成" : op[4], 13, { f: done ? GRN : BLU });
+    s += t(334, 14, `操作 ${done ? N : idx + 1} / ${N}`, 12, { a: "end", f: GRY });
+    return `<svg viewBox="0 0 340 272">${s}</svg>`;
+  };
+  return { svg, dur: 22 };
+})();
+
 /*END*/
 // タイトルで問題にひもづける
 const P = window.PUZZLES || [];
