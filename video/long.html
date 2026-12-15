@@ -56,6 +56,8 @@ canvas{position:absolute;inset:0;width:960px;height:540px}
 .dotsrow i.on{background:var(--fg)}
 .recap{top:404px;left:34px;width:400px;display:flex;align-items:center;gap:12px;color:var(--fg);font-weight:900;font-size:20px}
 .recap span{background:#fff;border:3px solid var(--acc);border-radius:14px;padding:6px 16px;color:#ff5e3a;font-size:26px}
+.fg{position:absolute;inset:0;padding:14px;display:none;align-items:center;justify-content:center}
+.fg svg{width:100%;height:100%;display:block}
 #chr{position:absolute;transform-origin:50% 100%}
 #chr svg{width:100%;height:100%;display:block}
 #flash{position:absolute;inset:0;background:#fff}
@@ -68,6 +70,7 @@ canvas{position:absolute;inset:0;width:960px;height:540px}
     <div class="l top" id="top"><span class="brand" id="brand"></span><span class="tags"><span class="tag g" id="tg"></span><span class="tag" id="tag"></span></span></div>
     <div class="l bar" id="bar"><i id="bari"></i></div>
     <div class="l pic" id="pic"></div>
+    <div class="l pic" id="pic2" style="padding:0"></div>
     <div class="l qbox" id="qbox"><div class="qn" id="qn"></div><div class="qt" id="q"></div></div>
     <div class="l hint" id="hint"><b>ヒント!</b><span id="ht"></span></div>
     <div class="l cd" id="cd"><div class="ring"><svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="58" fill="#ffffffcc" stroke="#0b395422" stroke-width="12"/><circle id="arc" cx="70" cy="70" r="58" fill="none" stroke="#ff9f1c" stroke-width="12" stroke-linecap="round" transform="rotate(-90 70 70)" stroke-dasharray="364.4"/></svg><div class="num" id="num"></div></div><p>シンキングタイム<small>一時停止してじっくり考えてもOK</small></p></div>
@@ -87,6 +90,7 @@ canvas{position:absolute;inset:0;width:960px;height:540px}
 <script src="../chara.js"></script>
 <script src="fx.js"></script>
 <script src="../puzzles.js"></script>
+<script src="../figs.js"></script>
 <script>
 {
 const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
@@ -97,7 +101,7 @@ const OPEN=6,END=7;
 const Q_TITLE=2.2,Q_CD=3.8,PRE=1.4,ANS=5;
 // 解説1ステップの長さ:文字数に合わせて(読みやすい速さ)
 const stepDur=s=>Math.max(6.5,Math.min(12,3+s.length*0.13));
-let list=[],items=[],shown=-1;
+let list=[],items=[],shown=-1,figKids=[];
 const letters=(id,s)=>{$(id).innerHTML=[...s].map(c=>`<span>${c===" "?"&nbsp;":c}</span>`).join("")};
 const pop=(id,t0,t)=>[...$(id).children].forEach((s,k)=>{const x=(t-t0-k*0.06)/0.35;s.style.transform=`translateY(${(1-back(x))*-70}px) scale(${0.3+0.7*back(x)})`;s.style.opacity=cl(x*3)});
 window.setRange=(a,b)=>{list=[];for(let i=a;i<=b&&i<P.length;i++)list.push(i);
@@ -113,6 +117,8 @@ window.timeline=()=>{const qEnd=items.length?items[items.length-1].start+items[i
   items:items.map(it=>({no:it.no,title:it.title,genre:it.genre,level:it.level,start:it.start,expl:it.expl,steps:it.steps,dur:it.dur}))}};
 const fill=k=>{if(k===shown)return;shown=k;const p=P[list[k]];
   $("tag").textContent=`${k+1} / ${list.length} 問`;$("tg").textContent=p.genre||"";$("pic").innerHTML=p.svg;
+  $("pic2").innerHTML=(p.expFig||[]).map(f=>`<div class="fg">${f}</div>`).join("");
+  figKids=[...$("pic2").children].map(d=>[...d.firstElementChild.children].filter(e=>!/^(defs|clippath|style|title)$/i.test(e.tagName)));
   $("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");$("ht").textContent=p.hints[0]||"";
   $("qcn").textContent=p.no;$("qcg").textContent=p.genre||"";$("qct").textContent=p.title;$("av").textContent=p.ans;$("ae").textContent=p.exp;$("rc").textContent=p.ans;
   $("sdots").innerHTML=(p.steps||[]).map(()=>"<i></i>").join("")};
@@ -158,7 +164,15 @@ window.render=t=>{
   const xo=inX?(u<fadeOut?cl(xu/0.35):1-cl((u-fadeOut)/0.3)):0;
   sh("say",xo,0,si>=0?12*(1-ease(sa/0.3)):0,si>=0?0.96+0.04*ease(sa/0.3):1);sh("sdots",xo);sh("recap",xo);
   // 絵は問題中と解説中に表示
-  const picO=inBody&&u<e+0.3?qo:xo;sh("pic",picO,inBody&&u<e?-60*(1-ease(qa)):0,0,inBody&&u<e?0.7+0.3*back(qa):1);
+  const hasFig=figKids.length>0;
+  const picO=inBody&&u<e+0.3?qo:(hasFig?0:xo);sh("pic",picO,inBody&&u<e?-60*(1-ease(qa)):0,0,inBody&&u<e?0.7+0.3*back(qa):1);
+  // 解説の図:ステップの進みに合わせて、部品が1つずつ描かれていく
+  if(hasFig){const nf=figKids.length,tot2=it.steps.reduce((a,b)=>a+b,0),seg=tot2/nf,j=Math.min(nf-1,Math.max(0,Math.floor(xu/seg)));
+    const loc=xu-j*seg,D=Math.min(14,seg*0.85),kids=figKids[j],n=kids.length;
+    [...$("pic2").children].forEach((d,jj)=>d.style.display=jj===j?"flex":"none");
+    kids.forEach((el,c)=>{const x=cl((loc-0.3-(c/n)*D)/0.3);el.style.opacity=x;el.style.transformBox="fill-box";el.style.transformOrigin="center";el.style.transform=`scale(${0.85+0.15*back(x)})`});
+    sh("pic2",inX?xo:0,0,0,inX?0.96+0.04*ease(xu/0.4):1);}
+  else sh("pic2",0);
   // エンディング
   const ea=t-qEnd;pop("eh",qEnd+0.1,t);sh("end",ea>=0?1:0);sh("es",cl((ea-0.7)*5),0,0,back((ea-0.7)/0.35));
   $("flash").style.opacity=ea>=0&&ea<0.3?(1-ea/0.3)*0.5:0;
