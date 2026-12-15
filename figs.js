@@ -698,10 +698,10 @@ F["バットとボール"] = [(() => {
   return V(184, b);
 })()];
 F["ハノイの塔"] = [(() => {
-  let b = t(170, 18, "n枚に必要な回数: 1, 3, 7, 15, 31, 63, 127", 12, { f: GRY });
-  [1, 3, 7, 15, 31, 63, 127].forEach((v, k) => { const x = 20 + k * 44, h = Math.max(6, Math.sqrt(v) * 10); b += r(x, 140 - h, 34, h, { f: k === 6 ? "#fff3c4" : "#d6ecff", s: k === 6 ? ORG : BLU, w: 2.5, rx: 4 }) + t(x + 17, 158, k + 1 + "枚", 11, { f: GRY }) + t(x + 17, 134 - h, v, 12, { f: k === 6 ? RED : "currentColor" }); });
-  b += t(170, 190, "1つ増えるごとに 2倍 + 1  → 7枚は 127回", 15, { f: GRN });
-  return V(204, b);
+  let b = t(170, 18, "n枚に必要な回数: 1, 3, 7, 15", 12, { f: GRY });
+  [1, 3, 7, 15].forEach((v, k) => { const x = 40 + k * 70, h = 12 + v * 6; b += r(x, 150 - h, 50, h, { f: k === 3 ? "#fff3c4" : "#d6ecff", s: k === 3 ? ORG : BLU, w: 2.5, rx: 4 }) + t(x + 25, 144 - h, v, 14, { f: k === 3 ? RED : "currentColor" }) + t(x + 25, 168, k + 1 + "枚", 12, { f: GRY }); });
+  b += t(170, 200, "1つ増えるごとに 2倍 + 1  → 4枚は 15回", 15, { f: GRN });
+  return V(214, b);
 })()];
 F["本の虫"] = [(() => {
   let b = t(170, 18, "本棚に ふつうに並べると…(背表紙が外向き)", 12, { f: GRY });
@@ -898,7 +898,29 @@ FIGANIM["3Lと5Lの水"] = (() => {
     s += t(334, 14, `操作 ${done ? N : idx + 1} / ${N}`, 12, { a: "end", f: GRY });
     return `<svg viewBox="0 0 340 272">${s}</svg>`;
   };
-  return { svg, dur: 22 };
+  return { svg, dur: 22, frac: N / (N + 1) };
+})();
+
+FIGANIM["ハノイの塔"] = (() => {
+  const NN = 4, moves = [], hs = (n, a, b, c) => { if (!n) return; hs(n - 1, a, c, b); moves.push([n - 1, a, b]); hs(n - 1, c, b, a); }; hs(NN, 0, 2, 1);
+  const M = moves.length, SEG = 1 / (M + 1), PX = [60, 170, 280], BASE = 206, H = 20, YT = 56;
+  const w = i => 34 + i * 20, col = ["#ffb3a7", "#f2c14e", "#9fd8a0", "#8fc4ff"];
+  const cl = x => Math.max(0, Math.min(1, x)), ez = x => x * x * (3 - 2 * x);
+  const disc = (x, y, i) => r(x - w(i) / 2, y, w(i), H - 3, { f: col[i], s: "currentColor", w: 2.5, rx: 7 });
+  const svg = tt => {
+    tt = cl(tt); const done = tt >= M * SEG - 1e-9, m = done ? M : Math.floor(tt / SEG), p = done ? 0 : (tt - m * SEG) / SEG;
+    const pegs = [[3, 2, 1, 0], [], []]; for (let k = 0; k < m; k++) { const [d, f, g] = moves[k]; pegs[f].pop(); pegs[g].push(d); }
+    let mv = "";
+    if (!done) { const [d, f, g] = moves[m]; pegs[f].pop(); const ya = BASE - (pegs[f].length + 1) * H, yb = BASE - (pegs[g].length + 1) * H, x0 = PX[f], x1 = PX[g];
+      let x = x0, y = ya; if (p < 0.25) y = ya + (YT - ya) * ez(p / 0.25); else if (p < 0.75) { y = YT; x = x0 + (x1 - x0) * ez((p - 0.25) / 0.5); } else { x = x1; y = YT + (yb - YT) * ez((p - 0.75) / 0.25); }
+      mv = disc(x, y, d); }
+    let s = r(14, BASE, 312, 9, { f: "currentColor", s: "none", rx: 4 }) + PX.map(x => r(x - 4, 70, 8, BASE - 70, { f: "currentColor", s: "none", rx: 3 })).join("");
+    pegs.forEach((st, k) => st.forEach((d, j) => { s += disc(PX[k], BASE - (j + 1) * H, d); })); s += mv;
+    s += t(170, 232, done ? "4枚を移し終えた! 15回で完成" : `${m + 1}回目:${moves[m][0] + 1}番目に小さい円盤を動かす`, 13, { f: done ? GRN : BLU });
+    s += t(334, 14, `${done ? M : m + 1} / ${M} 回`, 12, { a: "end", f: GRY }) + t(14, 14, "1回に1枚。小さい円盤の上に大きい円盤は×", 10, { a: "start", f: GRY });
+    return `<svg viewBox="0 0 340 244">${s}</svg>`;
+  };
+  return { svg, dur: 26, frac: M / (M + 1) };
 })();
 
 /*END*/
