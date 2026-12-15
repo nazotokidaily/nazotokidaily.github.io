@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TikTok 認証(運営者用)</title>
+<style>body{font:16px/1.7 system-ui,"Yu Gothic",sans-serif;background:#e9f7fc;color:#0b3954;padding:24px;max-width:640px;margin:0 auto}
+code{display:block;word-break:break-all;background:#fff;border:2px solid #cfe6f0;border-radius:12px;padding:12px;margin:8px 0}</style></head>
+<body><h1>TikTok 認証(運営者用)</h1><div id="o">読み込み中…</div>
+<script>
+const p=new URLSearchParams(location.search),o=document.getElementById("o");
+o.innerHTML=p.get("code")?`<p>認可コード(この文字列を、Claude に伝えるか、スクリプトに貼り付けてください。他の人には見せないでください):</p><code></code>`:`<p>認可コードがありません。${p.get("error_description")||p.get("error")||""}</p>`;
+if(p.get("code"))o.querySelector("code").textContent=p.get("code");
+</script></body></html>
