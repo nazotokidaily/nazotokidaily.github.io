@@ -337,12 +337,13 @@ def post_tiktok(video, caption):
     H = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"}
     info = requests.post(f"{TIKTOK}/post/publish/creator_info/query/", headers=H, timeout=60).json()
     opts = info.get("data", {}).get("privacy_level_options", [])
-    if "SELF_ONLY" not in opts:
-        sys.exit(f"TikTok で「自分だけ」に公開できません: {info}")
+    privacy = os.environ.get("TIKTOK_PRIVACY") or "SELF_ONLY"   # 審査に通ったら、Variables に PUBLIC_TO_EVERYONE を入れる
+    if privacy not in opts:
+        sys.exit(f"TikTok で {privacy} に公開できません(選べるのは {opts}): {info}")
     size = Path(video).stat().st_size
     if size > 64 * 1024 * 1024:
         sys.exit("TikTok に送る動画が大きすぎます(64MB まで)")
-    body = {"post_info": {"title": caption[:2200], "privacy_level": "SELF_ONLY", "disable_comment": False,
+    body = {"post_info": {"title": caption[:2200], "privacy_level": privacy, "disable_comment": False,
                           "disable_duet": False, "disable_stitch": False, "video_cover_timestamp_ms": 1000},
             "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": size, "total_chunk_count": 1}}
     r = requests.post(f"{TIKTOK}/post/publish/video/init/", headers=H, json=body, timeout=60).json()
@@ -363,7 +364,7 @@ def post_tiktok(video, caption):
         time.sleep(10)
     else:
         print("[tiktok] まだ処理中です(TikTok 側で、このあと投稿されます)")
-    print("TikTok に投稿しました(自分だけに公開): publish id", pid)
+    print(f"TikTok に投稿しました(公開範囲 {privacy}): publish id", pid)
     return pid
 
 
