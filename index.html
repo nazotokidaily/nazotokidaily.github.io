@@ -567,6 +567,76 @@ function setupPlay(i,onSolved,onWrong){
     u.insertAdjacentHTML("beforebegin",`<button class="sbtn" id="back1">1つ戻る</button>`);$("#back1").onclick=back;
     draw();return;
   }
+  if(p.type=="water"){
+    // 水さし問題:ボタンで水を入れ替える。目標の量ができたら、回数を見て判定
+    const [CA,CB]=p.cap,G=p.goal,best=p.best,U=26,BOT=172,WC="#8fd0ff",xa=36,wa=104,xb=206,wb=72;
+    let a=0,b=0,ops=0,hist=[],busy=false,raf=0;
+    const OPS=[["fillA",`${CA}Lを満たす`,()=>[CA,b],()=>a<CA],["fillB",`${CB}Lを満たす`,()=>[a,CB],()=>b<CB],
+      ["dropA",`${CA}Lを全部捨てる`,()=>[0,b],()=>a>0],["dropB",`${CB}Lを全部捨てる`,()=>[a,0],()=>b>0],
+      ["AB",`${CA}L → ${CB}Lへ注ぐ`,()=>{const m=Math.min(a,CB-b);return[a-m,b+m]},()=>a>0&&b<CB],
+      ["BA",`${CB}L → ${CA}Lへ注ぐ`,()=>{const m=Math.min(b,CA-a);return[a+m,b-m]},()=>b>0&&a<CA]];
+    const cup=(x,w,cap,lv,name)=>`<rect x="${x+2}" y="${BOT-lv*U}" width="${w-4}" height="${Math.max(0,lv*U)}" fill="${WC}"/><path d="M${x} ${BOT-cap*U}V${BOT}H${x+w}V${BOT-cap*U}" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><text x="${x+w/2}" y="${BOT+22}" font-size="12" font-weight="800" text-anchor="middle" fill="#9aa5b1">${name}</text><text x="${x+w/2}" y="${BOT+48}" font-size="24" font-weight="800" text-anchor="middle" fill="currentColor">${Math.round(lv)}L</text>`;
+    const svgOf=(x,y,fx)=>{let s=`<path d="M8 14H${xb+wb/2}" stroke="#9aa5b1" stroke-width="8" stroke-linecap="round"/><path d="M${xa+wa/2} 14V30M${xb+wb/2} 14V30" stroke="#9aa5b1" stroke-width="8" stroke-linecap="round"/><text x="8" y="8" font-size="11" font-weight="800" fill="#9aa5b1">水道</text>`+cup(xa,wa,CA,x,`${CA}Lの容器`)+cup(xb,wb,CB,y,`${CB}Lの容器`);
+      const st=(d)=>`<path d="${d}" fill="none" stroke="${WC}" stroke-width="5" stroke-linecap="round"/>`;
+      if(fx==="fillA")s+=st(`M${xa+wa/2} 32V${BOT-x*U}`);if(fx==="fillB")s+=st(`M${xb+wb/2} 32V${BOT-y*U}`);
+      if(fx==="AB")s+=st(`M${xa+wa} ${BOT-CA*U-4}Q${xb-10} ${BOT-CA*U-40} ${xb+wb/2} ${BOT-Math.max(y,0)*U}`);
+      if(fx==="BA")s+=st(`M${xb} ${BOT-CB*U-4}Q${xa+wa+10} ${BOT-CB*U-30} ${xa+wa/2+20} ${BOT-x*U}`);
+      if(fx==="dropA")s+=st(`M${xa} ${BOT-CA*U+2}Q${xa-24} ${BOT-CA*U} ${xa-22} ${BOT-30}`);if(fx==="dropB")s+=st(`M${xb+wb} ${BOT-CB*U+2}Q${xb+wb+24} ${BOT-CB*U} ${xb+wb+22} ${BOT-30}`);
+      return`<svg viewBox="0 0 340 232" style="width:100%;height:auto;max-height:270px;display:block;--card:#fff">${s}</svg>`};
+    const paint=(x,y,fx)=>{const e=$("#wsvg");if(e)e.innerHTML=svgOf(x,y,fx)};
+    const status=t=>{const e=$("#wst");if(e)e.textContent=t};
+    const refresh=()=>{status(`操作:${ops}回(目標は${G}L)`);OPS.forEach(([k,,,ok])=>{const e=box.querySelector(`[data-o="${k}"]`);if(e)e.disabled=busy||!ok()});const b1=$("#back1");if(b1)b1.disabled=busy||!hist.length};
+    const full=()=>{box.innerHTML=`<div class="mwrap"><div id="wsvg"></div></div><p class="status" id="wst"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">${OPS.map(([k,l])=>`<button class="sbtn" data-o="${k}">${l}</button>`).join("")}</div>`;paint(a,b,"");refresh()};
+    const run=k=>{const o=OPS.find(x=>x[0]===k);if(busy||!o[3]())return;const[a0,b0]=[a,b],[na,nb]=o[2]();hist.push([a,b,ops]);busy=true;refresh();const t0=performance.now(),ms=900;
+      const step=now=>{const r=Math.min(1,(now-t0)/ms),e=r*r*(3-2*r),fxOn=r>0.05&&r<0.95;paint(a0+(na-a0)*e,b0+(nb-b0)*e,fxOn?k:"");
+        if(r<1){raf=requestAnimationFrame(step);return}
+        a=na;b=nb;ops++;busy=false;paint(a,b,"");refresh();
+        if(a===G||b===G){if(ops<=best){status(`${G}Lができた!${ops}回!`);setTimeout(onSolved,900)}else{status(`${G}Lができたけど${ops}回。もっと少なくできるよ。「1つ戻る」か「やり直す」で挑戦しよう`);onWrong(`${ops}回かかったよ。もっと少ない回数でできるはず!`)}}};
+      raf=requestAnimationFrame(step)};
+    box.onclick=e=>{const x=e.target.closest("[data-o]");if(x&&!x.disabled)run(x.dataset.o)};
+    const back=()=>{if(busy||!hist.length)return;[a,b,ops]=hist.pop();const m=$("#msg");if(m)m.textContent="";paint(a,b,"");refresh()};
+    const again=()=>{cancelAnimationFrame(raf);busy=false;a=b=ops=0;hist=[];const m=$("#msg");if(m)m.textContent="";paint(a,b,"");refresh()};
+    $("#chk").style.display="none";const u=$("#undo");u.textContent="やり直す";u.onclick=again;
+    u.insertAdjacentHTML("beforebegin",`<button class="sbtn" id="back1">1つ戻る</button>`);$("#back1").onclick=back;
+    full();return;
+  }
+  if(p.type=="hanoi"){
+    // ハノイの塔:棒をタップして、いちばん上の円盤を別の棒へ動かす
+    const n=p.n,best=p.best,PX=[60,170,280],BASE=196,H=24,COL=["#ffb3a7","#f2c14e","#9fd8a0","#8fc4ff","#d7b8ff","#ffd29a"];
+    const wd=i=>34+i*(n>1?56/(n-1):0);
+    let pg=[Array.from({length:n},(_,i)=>n-1-i),[],[]],sel=null,ops=0,hist=[],busy=false,raf=0,msg="";
+    const disc=(x,y,i)=>`<rect x="${x-wd(i)/2}" y="${y}" width="${wd(i)}" height="${H-4}" rx="8" fill="${COL[i]}" stroke="currentColor" stroke-width="2.5"/>`;
+    const svgOf=(mv,hl)=>{let s=`<rect x="12" y="${BASE}" width="316" height="9" rx="4" fill="currentColor"/>`;
+      PX.forEach((x,k)=>{s+=`<rect x="${x-4}" y="64" width="8" height="${BASE-64}" rx="3" fill="currentColor"/>`;if(hl===k)s+=`<rect x="${x-52}" y="40" width="104" height="${BASE-30}" rx="14" fill="none" stroke="#f39c12" stroke-width="3" stroke-dasharray="6 5"/>`});
+      pg.forEach((st,k)=>st.forEach((d,j)=>{const top=sel===k&&j===st.length-1&&!mv;s+=disc(PX[k],top?34:BASE-(j+1)*H,d)}));
+      if(mv)s+=disc(mv.x,mv.y,mv.d);
+      PX.forEach((x,k)=>{s+=`<rect data-peg="${k}" x="${x-52}" y="20" width="104" height="${BASE-8}" fill="transparent" style="cursor:pointer"/>`});
+      return`<svg viewBox="0 0 340 214" style="width:100%;height:auto;max-height:270px;display:block;touch-action:manipulation">${s}</svg>`};
+    const paint=(mv)=>{const e=$("#hsvg");if(e)e.innerHTML=svgOf(mv,sel)};
+    const status=t=>{const e=$("#hst");if(e)e.textContent=t};
+    const refresh=()=>{status(msg||`動かした回数:${ops}回(${sel===null?"動かしたい円盤の棒をタップ":"動かす先の棒をタップ"})`);const b1=$("#back1");if(b1)b1.disabled=busy||!hist.length};
+    const full=()=>{box.innerHTML=`<div class="mwrap"><div id="hsvg"></div></div><p class="status" id="hst"></p>`;paint();refresh()};
+    const move=(f,g)=>{const d=pg[f][pg[f].length-1];hist.push([JSON.stringify(pg),ops]);pg[f].pop();busy=true;sel=null;msg="";refresh();
+      const ya=BASE-(pg[f].length+1)*H,yb=BASE-(pg[g].length+1)*H,x0=PX[f],x1=PX[g],t0=performance.now(),ms=650,ez=x=>x*x*(3-2*x);
+      const step=now=>{const r=Math.min(1,(now-t0)/ms);let x=x0,y=ya;
+        if(r<0.25)y=ya+(34-ya)*ez(r/0.25);else if(r<0.75){y=34;x=x0+(x1-x0)*ez((r-0.25)/0.5)}else{x=x1;y=34+(yb-34)*ez((r-0.75)/0.25)}
+        paint({x,y,d});if(r<1){raf=requestAnimationFrame(step);return}
+        pg[g].push(d);ops++;busy=false;paint();refresh();
+        if(pg[1].length===n||pg[2].length===n){if(ops<=best){status(`全部移せた!${ops}回!`);setTimeout(onSolved,900)}else{msg=`全部移せたけど${ops}回。もっと少なくできるよ。「1つ戻る」か「やり直す」で挑戦しよう`;refresh();onWrong(`${ops}回かかったよ。もっと少ない回数でできるはず!`)}}};
+      raf=requestAnimationFrame(step)};
+    box.onclick=e=>{const h=e.target.closest("[data-peg]");if(!h||busy)return;const k=+h.dataset.peg;
+      if(sel===null){if(pg[k].length){sel=k;msg=""}else return}
+      else if(sel===k){sel=null;msg=""}
+      else{const d=pg[sel][pg[sel].length-1],t=pg[k][pg[k].length-1];
+        if(t!==undefined&&t<d){msg="小さい円盤の上に大きい円盤はのせられないよ";sel=null;paint();refresh();return}
+        const f=sel;move(f,k);return}
+      paint();refresh()};
+    const back=()=>{if(busy||!hist.length)return;const[s0,o0]=hist.pop();pg=JSON.parse(s0);ops=o0;sel=null;msg="";const m=$("#msg");if(m)m.textContent="";paint();refresh()};
+    const again=()=>{cancelAnimationFrame(raf);busy=false;pg=[Array.from({length:n},(_,i)=>n-1-i),[],[]];sel=null;ops=0;hist=[];msg="";const m=$("#msg");if(m)m.textContent="";paint();refresh()};
+    $("#chk").style.display="none";const u=$("#undo");u.textContent="やり直す";u.onclick=again;
+    u.insertAdjacentHTML("beforebegin",`<button class="sbtn" id="back1">1つ戻る</button>`);$("#back1").onclick=back;
+    full();return;
+  }
   $("#chk").onclick=()=>{const r=check();if(r===true)onSolved();else onWrong(r)};
   $("#undo").onclick=reset;
 }
