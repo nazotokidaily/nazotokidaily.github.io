@@ -1063,7 +1063,7 @@ function topPage(){
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問`,0,0,0,[P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length,INTRO()]):""}
     ${S.shopOpen?item("#shop","shop","ごほうび",`コインでモカをきせかえ ・ ${ST.coins}コイン`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
-    ${item("#transfer","transfer","データの引き継ぎ","機種変更の前に。ポイントや正解数を新しい端末へ")}
+    ${item("#transfer","transfer","データの引き継ぎ","スマホやパソコンの間で、ポイントや正解数をやり取りできます")}
   </nav>
   ${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).length?`<section class="sns" aria-label="公式アカウント"><p>動画やSNSでも毎日出題中!</p><div class="snsrow">${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).map(([k,n,u,c])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}(新しいタブで開きます)"><i>${SNSICON[k]}</i>${n}</a>`).join("")}</div></section>`:""}
   <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>`;
