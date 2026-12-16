@@ -262,6 +262,7 @@ details.expl summary{cursor:pointer;font-weight:900;font-size:18px;padding:14px 
 .mbtn{display:flex;align-items:center;gap:14px;min-height:88px;padding:12px 16px;border-radius:22px;background:var(--card);border:3px solid var(--line);text-decoration:none;color:inherit;box-shadow:0 6px 0 #0b395418;transition:transform .12s}
 .mbtn:hover{transform:translateY(-2px);border-color:var(--acc)}
 .mbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #0b395418}
+.mbtn .mtx{flex:1;min-width:0}.mbtn .cnt{flex:none;font-weight:900;font-size:16px;opacity:.75;white-space:nowrap}.mbtn .cnt b{font-size:30px;opacity:1;color:var(--acc-d,inherit)}
 .mbtn.hot{border-color:var(--acc);background:light-dark(#fffaf0,#2d2a1c)}
 /* 今日の問題が未挑戦のときは目立たせる / 解いた後はチェックマーク */
 .mbtn.fresh{border-color:var(--hot);background:light-dark(#fff3ec,#3a2820);box-shadow:0 6px 0 #ff5e3a45;animation:nudge 2.2s ease-in-out infinite}
@@ -1042,7 +1043,7 @@ function topPage(){
   document.title="毎日ナゾ解き | 毎日1問の謎解きパズル";
   const R=released(),s=R?ST[R-1]:null,p=R?P[R-1]:null;
   const solved=P.slice(0,R).filter((q,i)=>attempted(ST[i])).length;
-  const item=(href,key,title,sub,hot,mark,pic)=>{const inner=`<span class="mic">${ICON[key]}</span><span class="mtx"><b>${title}${mark==="new"?`<span class="nb">挑戦しよう</span>`:""}</b><small>${sub}</small></span>${mark==="done"?CHECK:`<span class="arr" aria-hidden="true">›</span>`}`;
+  const item=(href,key,title,sub,hot,mark,pic,cnt)=>{const inner=`<span class="mic">${ICON[key]}</span><span class="mtx"><b>${title}${mark==="new"?`<span class="nb">挑戦しよう</span>`:""}</b><small>${sub}</small></span>${cnt?`<span class="cnt"><b>${cnt[0]}</b>/${cnt[1]}</span>`:""}${mark==="done"?CHECK:`<span class="arr" aria-hidden="true">›</span>`}`;
     return`<a class="mbtn${hot?" hot":""}${mark==="new"?" fresh":""}${pic?" big":""}" href="${href}">${pic?`<div class="tpic">${pic}</div><div class="trow">${inner}</div>`:inner}</a>`};
   // 公開前は問題を見せない(「?」のカードだけ)
   const QPIC='<svg viewBox="0 0 340 110" aria-hidden="true"><rect x="125" y="8" width="90" height="94" rx="18" fill="#f2c14e" stroke="currentColor" stroke-width="4"/><text x="170" y="80" text-anchor="middle" font-size="70" font-weight="900" fill="currentColor">?</text></svg>';
@@ -1057,8 +1058,8 @@ function topPage(){
   </section>
   <nav class="menu" aria-label="メニュー">
     ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark,open?p.svg:QPIC)}
-    ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます")}
-    ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
+    ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます",0,0,0,R>INTRO()?[P.slice(INTRO(),R).filter((q,i)=>attempted(ST[keyOf(INTRO()+i)])).length,R-INTRO()]:null)}
+    ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問`,0,0,0,[P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length,INTRO()]):""}
     ${S.shopOpen?item("#shop","shop","ごほうび",`コインでモカをきせかえ ・ ${ST.coins}コイン`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
   </nav>
