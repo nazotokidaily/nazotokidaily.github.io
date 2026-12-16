@@ -2198,7 +2198,7 @@ Q("ひらめき",4,"5つの歯車",
  "",
  SVG([...Array(5)].map((_,k)=>{const a=k*2*Math.PI/5-Math.PI/2,x=170+62*Math.cos(a),y=100+62*Math.sin(a);return`<circle cx="${x}" cy="${y}" r="34" fill="var(--card)" stroke="currentColor" stroke-width="5" stroke-dasharray="7 4"/>`+T(x,y+7,k+1,20)}).join("")),
  SEL(["時計回りに回る","反時計回りに回る","回らない"],["回らない"])),
-Q("ひらめき",5,"くさりの輪",
+Q("ひらめき",3,"くさりの輪",
  "3つの輪がつながったくさりが4本あります。これを全部つないで、12個の輪の大きなひとつの輪にしたい。輪を1つ開けて閉じるのに手間がかかるので、なるべく開ける輪を少なくしたい。最少でいくつ開ければいい?",
  ["4本の両はしを1つずつ開けると4つ。もっと少なくできます。","1本のくさりの輪を、全部開けてしまったら?","開けた3つの輪で、残り3本をつなぐと…"],
  ["3","3個","三個","3つ"],"3個",
@@ -2325,10 +2325,11 @@ Q("合体漢字",5,"バラバラ熟語(5字)",
   // 指定した問題を Q.3〜Q.7 に並べる(Q.3 から順に)
   ["肖像画の男","にせ札と靴屋","誕生月が同じ2人","急に変わる数の列","6本のマッチで三角形4つ"].forEach((t, j) => {
     const k = P.findIndex(q => q.title === t); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 2 + j, 0, f); } });
-  // Q.1〜Q.10 は確定(順番を変えない)。Q.8=3Lと5Lの水 / Q.9=3匹めの子ども / Q.10=男の子はいる?
+  // Q.1〜Q.10 は確定(順番を変えない)。Q.8=3Lと5Lの水 / Q.9=3匹めの子ども / Q.10=男の子はいる? / Q.11=くさりの輪
   { const k = P.findIndex(q => q.title === "3Lと5Lの水"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 7, 0, f); } }
   { const k = P.findIndex(q => q.title === "3匹めの子ども"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 8, 0, f); } }
   { const k = P.findIndex(q => q.title === "男の子はいる?"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 9, 0, f); } }
+  { const k = P.findIndex(q => q.title === "くさりの輪"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 10, 0, f); } }   // Q.11
   P.forEach((q, i) => { if (!q.no || (i >= NI && /^Q\./.test(q.no))) q.no = `Q.${i - NI + 1}`; }); }
 }
 
