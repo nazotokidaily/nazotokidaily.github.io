@@ -1011,6 +1011,8 @@ function aboutHTML(){
   <li>新しい問題は毎日0時に公開されます。過去の問題は「過去問一覧」から、はじめての人向けの問題は「基礎問題」から、いつでも挑戦できます。</li></ul>
   <h3>ポイントについて</h3>
   <p>はじめて遊ぶ時に3ポイントもらえます。問題に正解すると1ポイント(その問題で初めて正解した時だけ)。ヒントを1つ見るのに1ポイント使います。一度見たヒントと、一度解いた問題のヒントは無料です。ポイントが足りない時は、短い広告を見ると1ポイントもらえます(1日の回数に上限があります)。あきらめて答えを見る時は1ポイント使います(その問題で正解のポイントはもらえません。一度見た答えは、解き直す時は無料です)。</p>
+  <h3>機種変更をするとき</h3>
+  <p>記録は、いま使っている端末のブラウザの中に保存されています。機種変更の前に、<a href="#transfer">データの引き継ぎ</a>でコードを作っておくと、新しい端末で同じ記録を使えます。</p>
   <h3>難易度について</h3>
   <p>問題には★1〜★5の難易度がついています。★1はひらめけばすぐ解ける問題、★5は世界的に知られる難問です。過去問一覧では難易度でしぼりこめます。</p>
   <h3>モカについて</h3>
@@ -1097,9 +1099,56 @@ function pointsPage(){
   <ul><li>正解すると、難易度の数だけコインがもらえます(★3なら3コイン)。モカのきせかえと交換できます。<a href="#shop">ごほうびを見る</a></li></ul>
   `:""}<h3>ポイントの使い方</h3>
   <ul><li>ヒントを1つ見る:1ポイント</li><li>あきらめて答えを見る:1ポイント</li><li>一度見たヒント、一度解いた問題のヒントと答えは0ポイント</li></ul>
+  <p class="sample" style="text-align:center">機種変更するときは<a href="#transfer">データの引き継ぎ</a>へ。</p>
   <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
   $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
   refreshHints=()=>{const b=$("#ptBig");if(b)b.textContent=ST.pts;const a=$("#ptAd");if(a)a.innerHTML=ad()};
+}
+// ===== データの引き継ぎ(機種変更用):ポイント・正解数などを「引き継ぎコード」にして、新しい端末で読み込む =====
+const toB64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+async function makeCode(){
+  const o={...ST};delete o.preview;const json=JSON.stringify({v:1,d:o});
+  if(window.CompressionStream){const u=new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());return"NZ2:"+toB64(u)}
+  return"NZ1:"+btoa(unescape(encodeURIComponent(json)));
+}
+async function readCode(c){
+  c=String(c).replace(/\s+/g,"");let json;
+  if(c.startsWith("NZ2:")){const u=Uint8Array.from(atob(c.slice(4)),x=>x.charCodeAt(0));json=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}
+  else if(c.startsWith("NZ1:"))json=decodeURIComponent(escape(atob(c.slice(4))));
+  else throw new Error("code");
+  const o=JSON.parse(json);if(!o||o.v!==1||!o.d||typeof o.d!=="object"||typeof o.d.pts!=="number")throw new Error("code");
+  return o.d;
+}
+const summary=d=>{let n=0;for(const k in d){const r=d[k];if(r&&typeof r==="object"&&(r.cleared||(r.done&&!r.gave)))n++}return{pts:d.pts,solved:n}};
+function transferPage(){
+  document.title="データの引き継ぎ | 毎日ナゾ解き";
+  const sm=summary(ST);
+  app.innerHTML=`<section class="sec doc"><h1 class="ph1">データの引き継ぎ</h1>
+  <p>このサイトの記録(ポイント・正解した問題・ヒントを見た記録など)は、この端末のブラウザの中に保存されています。機種変更やブラウザのデータ削除をすると消えてしまうので、<b>引き継ぎコード</b>で新しい端末に移せます。</p>
+  <h3>① いまの端末で、コードを作る</h3>
+  <p>いまの記録:${sm.pts}ポイント ・ ${sm.solved}問 正解</p>
+  <p><button class="btn" id="tfMake">引き継ぎコードを作る</button></p>
+  <div id="tfOut" hidden><textarea id="tfCode" readonly rows="5" style="width:100%;font-size:12px;border:3px solid var(--line);border-radius:12px;padding:8px;box-sizing:border-box"></textarea>
+  <p><button class="sbtn" id="tfCopy">コピーする</button> <button class="sbtn" id="tfSave">ファイルに保存</button></p>
+  <p class="sample">コピーしたら、メモアプリやメールなどに貼って、新しい端末に送ってください。コードを知っている人は同じ記録を読み込めるので、人には見せないでね。</p></div>
+  <h3>② 新しい端末で、コードを読み込む</h3>
+  <textarea id="tfIn" rows="4" placeholder="ここにコードをはりつける" style="width:100%;font-size:12px;border:3px solid var(--line);border-radius:12px;padding:8px;box-sizing:border-box"></textarea>
+  <p><button class="sbtn" id="tfRead">読み込む</button> <label class="sbtn" style="display:inline-block;cursor:pointer">ファイルから選ぶ<input type="file" id="tfFile" accept=".txt,text/plain" hidden></label></p>
+  <p id="tfMsg" class="status" role="status"></p><div id="tfAsk" hidden></div>
+  <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
+  $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
+  const msg=t=>{$("#tfMsg").textContent=t};
+  $("#tfMake").onclick=async()=>{try{const c=await makeCode();$("#tfCode").value=c;$("#tfOut").hidden=false;msg("")}catch(e){msg("コードを作れませんでした。")}};
+  $("#tfCopy").onclick=async()=>{const t=$("#tfCode");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}msg("コピーしました!")};
+  $("#tfSave").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("#tfCode").value],{type:"text/plain"}));a.download="nazotoki-data.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+  $("#tfFile").onchange=async e=>{const f=e.target.files[0];if(f)$("#tfIn").value=await f.text();e.target.value=""};
+  $("#tfRead").onclick=async()=>{
+    $("#tfAsk").hidden=true;
+    try{const d=await readCode($("#tfIn").value),s2=summary(d);
+      msg(`読み込めました:${s2.pts}ポイント ・ ${s2.solved}問 正解`);
+      $("#tfAsk").hidden=false;$("#tfAsk").innerHTML=`<p>この端末の記録(${sm.pts}ポイント・${sm.solved}問 正解)は、この内容に置きかわります。</p><p><button class="btn" id="tfGo">この内容で引き継ぐ</button></p>`;
+      $("#tfGo").onclick=()=>{try{const keep={};if(ST.instNo)keep.instNo=true;if(ST.preview)keep.preview=true;localStorage.setItem(KEY,JSON.stringify({...d,...keep}));msg("引き継ぎました!画面を読み込み直します…");setTimeout(()=>{location.hash="#top";location.reload()},700)}catch(e){msg("保存できませんでした。")}};
+    }catch(e){msg("コードを読み込めませんでした。全部コピーできているか、確認してください。")}};
 }
 function aboutPage(){
   document.title="サイトについて | 毎日ナゾ解き";
@@ -1192,6 +1241,7 @@ function route(){
   if(h=="intro")return introPage();
   if(h=="about")return aboutPage();
   if(h=="points")return pointsPage();
+  if(h=="transfer")return transferPage();
   if(h=="shop"&&S.shopOpen)return shopPage();
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
