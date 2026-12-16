@@ -2269,8 +2269,10 @@ Q("論理",4,"21を言ったら勝ち",
   // 指定した問題を Q.3〜Q.7 に並べる(Q.3 から順に)
   ["肖像画の男","にせ札と靴屋","誕生月が同じ2人","急に変わる数の列","6本のマッチで三角形4つ"].forEach((t, j) => {
     const k = P.findIndex(q => q.title === t); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 2 + j, 0, f); } });
-  // Q.1〜Q.8 は確定(順番を変えない)。Q.8 は「3Lと5Lの水」
+  // Q.1〜Q.10 は確定(順番を変えない)。Q.8=3Lと5Lの水 / Q.9=3匹めの子ども / Q.10=男の子はいる?
   { const k = P.findIndex(q => q.title === "3Lと5Lの水"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 7, 0, f); } }
+  { const k = P.findIndex(q => q.title === "3匹めの子ども"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 8, 0, f); } }
+  { const k = P.findIndex(q => q.title === "男の子はいる?"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 9, 0, f); } }
   P.forEach((q, i) => { if (!q.no || (i >= NI && /^Q\./.test(q.no))) q.no = `Q.${i - NI + 1}`; }); }
 }
 
