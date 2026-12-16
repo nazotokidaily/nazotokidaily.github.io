@@ -1,0 +1,84 @@
+name: まとめ動画の予約投稿(YouTube・10問ごと)
+
+# Q.10・Q.20・Q.30…と10問分が出そろった日に、まとめ動画を作って、その日の18時(日本時間)に公開されるよう YouTube に予約します。
+# 毎日10時すぎに確認し、そろわない日や、もう予約してある10問は何もしません。
+# 前もって予約するとき: Actions → この名前 → Run workflow で「last」に 10 や 20 を入れ、「dry_run」を外します。
+
+on:
+  schedule:
+    - cron: "13 1 * * *"       # 1:13 UTC = 10:13 日本時間
+  workflow_dispatch:
+    inputs:
+      last:
+        description: "まとめの最後の Q 番号(10なら Q.1〜Q.10)。空なら今日"
+        type: string
+        default: ""
+      dry_run:
+        description: "投稿せず、動画・サムネイル・説明文だけ作る"
+        type: boolean
+        default: true
+
+concurrency:
+  group: post-long
+  cancel-in-progress: false
+
+permissions:
+  contents: write   # 予約した番号をブランチ post-log に記録するため
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+      LAST: ${{ inputs.last }}
+      DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: video/requirements.txt
+
+      - name: 10問そろったか確認する
+        id: check
+        working-directory: video
+        run: |
+          pip install -q requests
+          ARGS=""
+          [ -n "$LAST" ] && ARGS="$ARGS --last $LAST"
+          [ "$DRY" = "true" ] && ARGS="$ARGS --dry-run"
+          echo "args=$ARGS" >> "$GITHUB_OUTPUT"
+          python post_long.py --check $ARGS | tee -a "$GITHUB_OUTPUT"
+
+      - name: 必要なソフトを入れる(ffmpeg・日本語フォント・Chromium)
+        if: steps.check.outputs.range != ''
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-color-emoji
+          pip install -r video/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: 動画を作って予約する
+        if: steps.check.outputs.range != ''
+        working-directory: video
+        env:
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          ARGS: ${{ steps.check.outputs.args }}
+        run: python post_long.py $ARGS
+
+      - name: 動画とサムネイルを残す(確認用・14日間)
+        if: always() && steps.check.outputs.range != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: matome
+          path: |
+            video/out/*.mp4
+            video/out/*.txt
+            video/out/thumb_matome_*.jpg
+          if-no-files-found: ignore
+          retention-days: 14

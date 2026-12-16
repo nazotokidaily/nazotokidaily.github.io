@@ -24,6 +24,8 @@
   render.py       撮影して動画にする共通処理(並列で書き出し)
   make_videos.py  ショート動画を書き出す
   make_long.py    まとめ動画を書き出す
+  post_long.py    まとめ動画を作って、10問そろった日の18時にYouTubeへ予約投稿する(Actions「まとめ動画の予約投稿」が毎日確認)
+  long_thumb.html まとめ動画のサムネイルの見た目
 
 ■ 自分のパソコンで書き出す場合 — 準備(初回だけ)
   1. Python と ffmpeg を入れる

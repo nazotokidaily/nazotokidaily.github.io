@@ -59,8 +59,8 @@ def main():
         tl = page.evaluate(f"setRange({a - 1},{bb - 1})")
         b.close()
     name = f"nazo_matome_{a:02d}-{bb:02d}"
-    lines = ["0:00 オープニング"] + [f"{ts(it['start'])} {it['no']}【{it['genre']}】{it['title']}" for it in tl["items"]]
-    lines.append(f"{ts(tl['total'] - tl['end'])} エンディング")
+    # YouTubeのチャプターは「0:00 から始まる・1つ10秒以上」が条件なので、短いオープニングとエンディングは独立させない
+    lines = [f"{ts(it['start']) if k else '0:00'} {it['no']}【{it['genre']}】{it['title']}" for k, it in enumerate(tl["items"])]
     (OUT / f"{name}_chapters.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"長さ {ts(tl['total'])}。書き出し開始…", flush=True)
     wav = OUT / f"_audio_{name}.wav"

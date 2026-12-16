@@ -47,7 +47,7 @@ canvas{position:absolute;inset:0;width:960px;height:540px}
 .ans .lft{text-align:center;flex:none;min-width:280px}
 .ans .k{font-size:26px;font-weight:900;letter-spacing:.2em}
 .ans .a{font-size:84px;font-weight:900;color:#ff5e3a;line-height:1.15;text-shadow:0 3px 0 #ffffffb0}
-.ans .e{background:#fff;color:var(--ink);border-radius:20px;padding:22px 26px;font-size:21px;line-height:1.65;font-weight:700;max-width:500px;border:4px solid var(--acc);box-shadow:0 8px 0 #0002}
+.ans .e{min-width:380px;background:#fff;color:var(--ink);border-radius:20px;padding:22px 26px;font-size:21px;line-height:1.65;font-weight:700;max-width:500px;border:4px solid var(--acc);box-shadow:0 8px 0 #0002}
 .say{top:96px;left:466px;right:34px;background:#fff;border:4px solid var(--fg);border-radius:22px;padding:26px 24px 22px;font-size:23px;line-height:1.7;font-weight:700;color:var(--ink);box-shadow:0 8px 0 #0002;min-height:170px}
 .say b{background:var(--fg);color:#fff}
 .say:after{content:"";position:absolute;right:120px;bottom:-26px;border:14px solid transparent;border-top:16px solid var(--fg)}
@@ -122,6 +122,9 @@ const fill=k=>{if(k===shown)return;shown=k;const p=P[list[k]];
   figKids=animFn?[]:[...$("pic2").children].map(d=>[...d.firstElementChild.children].filter(e=>!/^(defs|clippath|style|title)$/i.test(e.tagName)));
   $("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");$("ht").textContent=p.hints[0]||"";
   $("qcn").textContent=p.no;$("qcg").textContent=p.genre||"";$("qct").textContent=p.title;$("av").textContent=p.ans;$("ae").textContent=p.exp;$("rc").textContent=p.ans;
+  // 長い文は、文字を小さくして枠に収める(問題文はヒントに重ならない高さまで、答えは横幅まで)
+  {const e=$("q");let f=21;e.style.fontSize="";while($("qbox").offsetTop+$("qbox").offsetHeight>280&&f>11)e.style.fontSize=(f-=0.5)+"px"}
+  {const e=$("av");let f=84;e.style.fontSize="";e.style.whiteSpace="nowrap";while(e.scrollWidth>400&&f>34)e.style.fontSize=(f-=2)+"px"}
   $("sdots").innerHTML=(p.steps||[]).map(()=>"<i></i>").join("")};
 const sh=(id,o,dx=0,dy=0,sc=1,rot=0)=>{const e=$(id);e.style.opacity=o;e.style.transform=`translate(${dx}px,${dy}px) scale(${sc}) rotate(${rot}deg)`;e.style.visibility=o>0.001?"visible":"hidden"};
 const CH=(t,x,y,size,mood,o=1)=>{const e=$("chr");e.innerHTML=FX.otter(mood,t);const bob=Math.sin(t*2.4)*4;

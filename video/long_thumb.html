@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>まとめ動画のサムネイル</title>
+<style>
+:root{--card:#ffffff;--ink:#2a1520;--fg:#0b3954;--acc:#f2c14e}
+*{box-sizing:border-box;margin:0}
+body{width:1280px;height:720px;overflow:hidden;position:relative;font-family:"Noto Sans CJK JP","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;font-weight:900;color:#0b3954}
+canvas{position:absolute;inset:0}
+.a{position:absolute}
+#brand{left:52px;top:36px;font-size:44px;text-shadow:0 3px 0 #fff}
+#range{right:52px;top:34px;font-size:40px;background:#0b3954;color:#fff;padding:6px 30px;border-radius:99px}
+#h{left:48px;top:118px;font-size:150px;line-height:1.12;letter-spacing:-.02em;-webkit-text-stroke:22px #fff;paint-order:stroke fill;white-space:nowrap}
+#h em{font-style:normal;color:#ff5e3a;font-size:196px}
+#s{left:52px;top:350px;font-size:50px;background:#f2c14e;color:#2a1520;padding:8px 34px;border-radius:99px;box-shadow:0 7px 0 #a07a12}
+#cards{left:52px;top:466px;display:flex;gap:22px}
+.c{width:270px;height:206px;background:#fbf3f6;border:6px solid #f2c14e;border-radius:24px;display:flex;align-items:center;justify-content:center;padding:14px;box-shadow:0 8px 0 #0002;color:#2a1520}
+.c svg{width:100%;height:100%}
+#m{right:0;top:290px;width:390px;height:390px}#m svg{width:100%;height:100%}
+</style></head><body>
+<canvas id="bg"></canvas><div class="a" id="brand"></div><div class="a" id="range"></div>
+<div class="a" id="h"></div><div class="a" id="s">答え・解説つき</div><div class="a" id="cards"></div><div class="a" id="m"></div>
+<script src="../chara.js"></script><script src="fx.js"></script><script src="../puzzles.js"></script>
+<script>
+// a〜b(0から数えた番号)。絵が図になっている問題を優先して3つ見せる
+window.setup=(a,b)=>{const L=PUZZLES.slice(a,b+1),g=id=>document.getElementById(id);
+  FX.bg(g("bg"),1280,720,3);
+  g("brand").textContent=SETTINGS.brand;g("range").textContent=L[0].no+"〜"+L[L.length-1].no;
+  g("h").innerHTML=`謎解き<em>${L.length}</em>問`;
+  const score=q=>(q.svg.match(/<(path|circle|line|ellipse|polygon)/g)||[]).length>2?1:0;
+  const pick=[...L].sort((x,y)=>score(y)-score(x)).slice(0,3);
+  g("cards").innerHTML=pick.map(q=>`<div class="c">${q.svg}</div>`).join("");g("m").innerHTML=CHARA("think",0.6)};
+</script></body></html>
