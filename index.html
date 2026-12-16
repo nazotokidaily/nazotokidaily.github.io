@@ -1144,11 +1144,11 @@ function transferPage(){
   <p>いまの記録:${sm.pts}ポイント ・ ${sm.solved}問 正解</p>
   <p><button class="btn" id="tfMake">引き継ぎコードを作る</button></p>
   <div id="tfOut" hidden><textarea id="tfCode" readonly rows="5" style="width:100%;font-size:12px;border:3px solid var(--line);border-radius:12px;padding:8px;box-sizing:border-box"></textarea>
-  <p><button class="sbtn" id="tfCopy">コピーする</button> <button class="sbtn" id="tfSave">ファイルに保存</button></p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="sbtn" id="tfCopy">コピーする</button><button class="sbtn" id="tfSave">ファイルに保存</button></p>
   <p class="sample">コピーしたら、メモアプリやメールなどに貼って、新しい端末に送ってください。コードを知っている人は同じ記録を読み込めるので、人には見せないでね。</p></div>
   <h3>② 新しい端末で、コードを読み込む</h3>
   <textarea id="tfIn" rows="4" placeholder="ここにコードをはりつける" style="width:100%;font-size:12px;border:3px solid var(--line);border-radius:12px;padding:8px;box-sizing:border-box"></textarea>
-  <p><button class="sbtn" id="tfRead">読み込む</button> <label class="sbtn" style="display:inline-block;cursor:pointer">ファイルから選ぶ<input type="file" id="tfFile" accept=".txt,text/plain" hidden></label></p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="sbtn" id="tfRead">読み込む</button><label class="sbtn" style="cursor:pointer">ファイルから選ぶ<input type="file" id="tfFile" accept=".txt,text/plain" hidden></label></p>
   <p id="tfMsg" class="status" role="status"></p><div id="tfAsk" hidden></div>
   <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
   $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
