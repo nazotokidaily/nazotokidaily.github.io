@@ -1105,18 +1105,34 @@ function pointsPage(){
 }
 // ===== データの引き継ぎ(端末どうしでデータをやり取り):ポイント・正解数などを「引き継ぎコード」にして、新しい端末で読み込む =====
 const toB64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+// 各問題の記録(h/miss/done/gave/awarded/seen/cleared/coined/bought)は、1問あたり2バイトにまとめて短くする
+const KNOWN=["h","miss","done","gave","awarded","seen","cleared","coined","bought"];
+const packRec=r=>{if(!r||typeof r!=="object"||Object.keys(r).some(k=>!KNOWN.includes(k)))return null;
+  const h=r.h||0,m=r.miss||0,bo=r.bought||0;
+  if(!Number.isInteger(h)||h<0||h>3||!Number.isInteger(m)||m<0||m>31||!Number.isInteger(bo)||bo<0||bo>3)return null;
+  return h|m<<2|(r.done?1:0)<<7|(r.gave?1:0)<<8|(r.awarded?1:0)<<9|(r.seen?1:0)<<10|(r.cleared?1:0)<<11|(r.coined?1:0)<<12|bo<<13};
+const unpackRec=v=>{const r={h:v&3,miss:v>>2&31,done:!!(v>>7&1),gave:!!(v>>8&1)};if(v>>9&1)r.awarded=true;if(v>>10&1)r.seen=true;if(v>>11&1)r.cleared=true;if(v>>12&1)r.coined=true;if(v>>13&3)r.bought=v>>13&3;return r};
 async function makeCode(){
-  const o={...ST};delete o.preview;const json=JSON.stringify({v:1,d:o});
-  if(window.CompressionStream){const u=new Uint8Array(await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());return"NZ2:"+toB64(u)}
-  return"NZ1:"+btoa(unescape(encodeURIComponent(json)));
+  const o={...ST};delete o.preview;const rest={},rec=[];let N=0;
+  for(const k in o){const v=/^\d+$/.test(k)&&+k<65535?packRec(o[k]):null;if(v===null)rest[k]=o[k];else{rec[+k]=v;N=Math.max(N,+k+1)}}
+  const js=new TextEncoder().encode(JSON.stringify(rest)),u=new Uint8Array(2+N*2+js.length);
+  u[0]=N&255;u[1]=N>>8;for(let i=0;i<N;i++){const v=rec[i]||0;u[2+i*2]=v&255;u[3+i*2]=v>>8}u.set(js,2+N*2);
+  if(window.CompressionStream){const z=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());return"NZ3:"+toB64(z)}
+  return"NZ4:"+toB64(u);
 }
+const fromPacked=u=>{const N=u[0]|u[1]<<8,d=JSON.parse(new TextDecoder().decode(u.subarray(2+N*2)));
+  for(let i=0;i<N;i++){const v=u[2+i*2]|u[3+i*2]<<8;if(v)d[i]=unpackRec(v)}return d};
 async function readCode(c){
-  c=String(c).replace(/\s+/g,"");let json;
-  if(c.startsWith("NZ2:")){const u=Uint8Array.from(atob(c.slice(4)),x=>x.charCodeAt(0));json=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}
-  else if(c.startsWith("NZ1:"))json=decodeURIComponent(escape(atob(c.slice(4))));
-  else throw new Error("code");
-  const o=JSON.parse(json);if(!o||o.v!==1||!o.d||typeof o.d!=="object"||typeof o.d.pts!=="number")throw new Error("code");
-  return o.d;
+  c=String(c).replace(/\s+/g,"");const un=t=>Uint8Array.from(atob(t),x=>x.charCodeAt(0));let d;
+  if(c.startsWith("NZ3:"))d=fromPacked(new Uint8Array(await new Response(new Blob([un(c.slice(4))]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()));
+  else if(c.startsWith("NZ4:"))d=fromPacked(un(c.slice(4)));
+  else{let json;
+    if(c.startsWith("NZ2:"))json=await new Response(new Blob([un(c.slice(4))]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+    else if(c.startsWith("NZ1:"))json=decodeURIComponent(escape(atob(c.slice(4))));
+    else throw new Error("code");
+    const o=JSON.parse(json);if(!o||o.v!==1)throw new Error("code");d=o.d}
+  if(!d||typeof d!=="object"||typeof d.pts!=="number")throw new Error("code");
+  return d;
 }
 const summary=d=>{let n=0;for(const k in d){const r=d[k];if(r&&typeof r==="object"&&(r.cleared||(r.done&&!r.gave)))n++}return{pts:d.pts,solved:n}};
 function transferPage(){
