@@ -90,7 +90,7 @@ def ig_caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
     return (f"【{q['no']}】{q['title']}  {stars}\n\n{question(q)}\n\n"
-            f"⏱ 15秒、考えてみてね!\n答えは、この説明文の下のほうにあるよ。\n\n"
+            f"⏱ 20秒、考えてみてね!\n答えは、この説明文の下のほうにあるよ。\n\n"
             f"毎日朝8時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{answer_block(q)}\n\n{tags}\n\n{VOICE_CREDIT}")
 
 
@@ -272,7 +272,7 @@ def youtube_title(q):
 
 def youtube_description(q):
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
-    return (f"{question(q)}\n\n⏱ 15秒、考えてみてね!答えは、この概要欄の下のほうにあります。\n\n▼ヒント・解説はサイトで(毎日1問・無料)\n{SITE}\n\n{answer_block(q)}\n\n"
+    return (f"{question(q)}\n\n⏱ 20秒、考えてみてね!答えは、この説明欄の下のほうにあります。\n\n▼ヒント・解説はサイトで(毎日1問・無料)\n{SITE}\n\n{answer_block(q)}\n\n"
             f"▼X\nhttps://x.com/nazotoki_daily\n\n毎日朝8時に新しい問題を投稿しています。\n\n{VOICE_CREDIT}\n\n{tags}")
 
 
@@ -334,7 +334,7 @@ def tiktok_token():
 def tiktok_caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
-    return f"【{q['no']}】{q['title']} {stars}\n15秒で解けるかな?ヒント・解説はプロフィールのサイトで!\n\n{answer_block(q)}\n\n{tags}\n{VOICE_CREDIT}"
+    return f"【{q['no']}】{q['title']} {stars}\n20秒で解けるかな?ヒント・解説はプロフィールのサイトで!\n\n{answer_block(q)}\n\n{tags}\n{VOICE_CREDIT}"
 
 
 def post_tiktok(video, caption):

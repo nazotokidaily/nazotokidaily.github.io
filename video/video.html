@@ -13,8 +13,8 @@ body{font-family:"Noto Sans CJK JP","Hiragino Sans","Yu Gothic","Meiryo",sans-se
 canvas{position:absolute;inset:0;width:540px;height:960px}
 #world{position:absolute;inset:0}
 .l{position:absolute;left:0;right:0}
-.top{top:30px;height:40px;display:flex;align-items:center;padding:0 22px;color:#0b3954}
-.top .tag{max-width:400px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top{top:30px;height:40px;display:flex;align-items:center;padding:0 44px;color:#0b3954}
+.top .tag{max-width:366px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top .brand{display:none}
 .brand{font-size:19px;font-weight:900;letter-spacing:.04em;text-shadow:0 3px 0 #ffffffb0}
 .tag{background:var(--acc);color:var(--ink);font-weight:900;font-size:23px;padding:6px 18px;border-radius:999px;box-shadow:0 4px 0 #a07a12}
@@ -27,7 +27,7 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 .hint::before{content:"";position:absolute;left:-24px;top:var(--ty,34px);border:12px solid transparent;border-right:14px solid var(--acc)}
 .hint::after{content:"";position:absolute;left:-15px;top:calc(var(--ty,34px) + 4px);border:8px solid transparent;border-right:10px solid #fff8e6}
 .hint b{position:absolute;top:-17px;left:16px;background:var(--acc);font-size:15px;padding:2px 12px;border-radius:999px;font-weight:900}
-.cd{top:12px;left:auto;right:14px;width:78px;display:flex;flex-direction:column;align-items:center;color:#0b3954}
+.cd{top:12px;left:auto;right:42px;width:78px;display:flex;flex-direction:column;align-items:center;color:#0b3954}
 .ring{position:relative;width:76px;height:76px}
 .ring svg{width:76px;height:76px}
 .num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;text-shadow:0 3px 0 #ffffffb0}
@@ -82,17 +82,18 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 {
 const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
 const $=id=>document.getElementById(id);
-const W=540,H=960,CD0=3,CDL=15,HINT=CD0+CDL-8,   /* ヒントはのこり8秒で出す */END=CD0+CDL,PRE=2.3,AT=END+PRE,   /* 「答えは…」は END+0.3 に出て、その2秒後に答え */HOLD=4.2,CTAL=3.6; // HOLD=答えを見せる秒数、CTAL=最後の「サイトで!」の秒数
+const W=540,H=960,CD0=3,CDL=20,HINT=CD0+CDL-10,   /* ヒントはのこり10秒で出す */END=CD0+CDL,PRE=2.3,AT=END+PRE,   /* 「答えは…」は END+0.3 に出て、その2秒後に答え */HOLD=4.2,CTAL=3.6; // HOLD=答えを見せる秒数、CTAL=最後の「サイトで!」の秒数
 window.duration=()=>S.showAnswer?AT+HOLD+CTAL:END+5;
 window.timeline=()=>({cd0:CD0,cdl:CDL,hint:HINT,pre:END,ans:AT,cta:S.showAnswer?AT+HOLD:END,total:duration()});
 window.setPuzzle=i=>{
   const p=P[i];
   $("brand").textContent=S.brand;$("tag").textContent=p.no+"「"+p.title+"」";
+  {const e=$("tag");e.style.fontSize="";let f=23;while(e.scrollWidth>e.clientWidth&&f>15)e.style.fontSize=(f-=0.5)+"px"}   // 長いタイトルは、タイマーに重ならないように文字を小さくする
   $("pic").innerHTML=p.svg;$("qn").textContent=p.no+"「"+p.title+"」";$("q").textContent=p.q.replace(/\n[((][^\n]*(タップ|選んで)[^\n]*[))]$/,"");
   $("ht").textContent=p.hints[0]||"";$("gn").textContent=p.genre||"";$("ig").textContent="ジャンル:"+(p.genre||"");
   $("ib").innerHTML=[...S.brand].map(c=>`<span>${c}</span>`).join("");$("ip").textContent=p.no+"「"+p.title+"」";
   $("av").textContent=p.ans;$("ov").textContent=p.ans;$("ov").style.fontSize=(p.ans.length>6?Math.max(40,480/p.ans.length):80)+"px"; // 解説は動画では見せない(サイトへ)
-  $("cb").textContent=S.showAnswer?"詳しい解説は\nサイトで!":"答えは\n概要欄で!";
+  $("cb").textContent=S.showAnswer?"詳しい解説は\nサイトで!":"答えは\n説明欄で!";
   $("cs").textContent=(S.showAnswer?"":"ヒント・解説は ")+(S.siteUrl||"").replace(/^https?:\/\//,"").replace(/\/$/,"")||S.site;
   // ヒントとカウントダウンを、問題カードの真下に並べる(問題文と重ならないように、高さを測って置く)
   // 長い問題は、カードの中身を少し縮めて、ヒント・カウントダウンが画面に収まるようにする

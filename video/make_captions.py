@@ -32,7 +32,7 @@ def caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
     return (f"【{q['no']}】{q['title']}  {stars}\n\n{body}\n\n"
-            f"⏱ 15秒、考えてみてね!\n答えは、この説明文の下のほうにあるよ。\n\n"
+            f"⏱ 20秒、考えてみてね!\n答えは、この説明文の下のほうにあるよ。\n\n"
             f"毎日朝8時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{answer_block(q)}\n\n{tags}\n\n音声:VOICEVOX:ずんだもん")
 
 
