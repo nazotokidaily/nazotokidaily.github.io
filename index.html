@@ -75,6 +75,7 @@ body.has-inst footer{padding-bottom:110px}
 .adarea small{font-weight:700;color:var(--sub)}
 .adcount{font-weight:700;min-height:1.6em}
 .adbtns{display:flex;justify-content:center}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:12px}.sitem{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.sitem.on{border-color:var(--acc);background:#fff8dc}.sitem .sprev svg{width:110px;height:110px}.sitem small{opacity:.7}.sitem .sbtn{width:100%;font-size:13px;padding:8px 4px;white-space:nowrap}.sitem .sbtn:disabled{opacity:.45}
 .plus{display:inline-block;margin:4px 0 6px;font-weight:900;color:#a07a12;background:#fff3c4;border:2px solid var(--acc);border-radius:999px;padding:2px 14px}
 .tophome{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:var(--card);font-weight:900;text-decoration:none;font-size:15px;white-space:nowrap}
 .tophome svg{width:20px;height:20px;flex:none}
@@ -417,7 +418,49 @@ const ANS_COST=1;
 // 答えを見るのは1ポイント。一度見た(または正解した)問題は、解き直しの時は無料
 const ansFree=r=>!!(r&&(r.seen||cleared(r)));
 const guLabel=r=>ansFree(r)?"答えを見る(見たことあるので0ポイント)":`あきらめて答えを見る(${ANS_COST}ポイント使う)`;
-const award=i=>{const r=st(i);if(!r.awarded&&!r.gave&&!r.seen){r.awarded=true;ST.pts++;save();showPts(true);return true}return false};
+const award=i=>{const r=st(i);if(!r.awarded&&!r.gave&&!r.seen){r.awarded=true;ST.pts++;if(!r.coined){r.coined=true;ST.coins=(ST.coins||0)+(P[i].level||1)}save();showPts(true);return true}return false};
+// ===== コイン:正解すると難易度の数(★1=1、★5=5)がもらえる。モカのきせかえと交換 =====
+if(typeof ST.coins!=="number"){ST.coins=0;save()}
+if(!Array.isArray(ST.owned))ST.owned=[];
+if(!ST.worn||typeof ST.worn!=="object")ST.worn={};
+const SHOP=[
+ {id:"beret",name:"赤いベレー帽",slot:"head",cost:10,svg:`<path d="M96 100 Q92 44 200 40 Q308 44 304 100 Q200 80 96 100Z" fill="#e5484d" stroke="#22324a" stroke-width="6" stroke-linejoin="round"/><circle cx="262" cy="52" r="9" fill="#e5484d" stroke="#22324a" stroke-width="5"/>`},
+ {id:"ears",name:"ネコ耳",slot:"head",cost:15,svg:`<path d="M92 104 L100 40 L152 80Z M308 104 L300 40 L248 80Z" fill="#ffb347" stroke="#22324a" stroke-width="6" stroke-linejoin="round"/><path d="M106 84 L108 58 L132 78Z M294 84 L292 58 L268 78Z" fill="#ff8fb1"/>`},
+ {id:"ribbon",name:"ピンクのリボン",slot:"head",cost:15,svg:`<g transform="translate(284 78) rotate(18)"><path d="M0 0 L-44 -26 L-44 26Z M0 0 L44 -26 L44 26Z" fill="#ff8fb1" stroke="#22324a" stroke-width="5" stroke-linejoin="round"/><circle r="12" fill="#ff5c8a" stroke="#22324a" stroke-width="5"/></g>`},
+ {id:"crown",name:"金のかんむり",slot:"head",cost:40,svg:`<path d="M124 82 L136 36 L168 62 L200 28 L232 62 L264 36 L276 82Z" fill="#ffd54a" stroke="#22324a" stroke-width="6" stroke-linejoin="round"/><circle cx="136" cy="34" r="7" fill="#ff5c8a" stroke="#22324a" stroke-width="3"/><circle cx="200" cy="26" r="8" fill="#7ff3ff" stroke="#22324a" stroke-width="3"/><circle cx="264" cy="34" r="7" fill="#ff5c8a" stroke="#22324a" stroke-width="3"/>`},
+ {id:"glasses",name:"まるメガネ",slot:"face",cost:20,svg:`<circle cx="158" cy="162" r="38" fill="#fff" fill-opacity=".12" stroke="#ffd54a" stroke-width="7"/><circle cx="242" cy="162" r="38" fill="#fff" fill-opacity=".12" stroke="#ffd54a" stroke-width="7"/><path d="M196 160 H204 M120 156 L98 148 M280 156 L302 148" stroke="#ffd54a" stroke-width="7" stroke-linecap="round"/>`},
+ {id:"shades",name:"サングラス",slot:"face",cost:25,svg:`<rect x="116" y="136" width="82" height="54" rx="20" fill="#111c2b" fill-opacity=".92" stroke="#22324a" stroke-width="5"/><rect x="202" y="136" width="82" height="54" rx="20" fill="#111c2b" fill-opacity=".92" stroke="#22324a" stroke-width="5"/><path d="M198 152 H202" stroke="#22324a" stroke-width="6"/><path d="M130 146 L150 146 M216 146 L236 146" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6"/>`},
+ {id:"bowtie",name:"ちょうネクタイ",slot:"neck",cost:20,svg:`<path d="M200 278 L156 256 L156 300Z M200 278 L244 256 L244 300Z" fill="#5b8def" stroke="#22324a" stroke-width="5" stroke-linejoin="round"/><circle cx="200" cy="278" r="11" fill="#2f5fd0" stroke="#22324a" stroke-width="5"/>`,body:1},
+ {id:"scarf",name:"赤いマフラー",slot:"neck",cost:30,svg:`<rect x="124" y="258" width="152" height="28" rx="14" fill="#e5484d" stroke="#22324a" stroke-width="6"/><path d="M238 282 l6 66 l34 -8 l-12 -58z" fill="#e5484d" stroke="#22324a" stroke-width="6" stroke-linejoin="round"/><path d="M254 318 h22 M252 330 h22" stroke="#fff" stroke-width="5" opacity=".7"/>`,body:1}];
+const SLOTS={head:"あたま",face:"かお",neck:"くび"};
+const wearSvg=(s,worn,head)=>{const a=SHOP.filter(x=>worn[x.slot]===x.id&&!(head&&x.body)).map(x=>x.svg).join("");return a?s.replace(/<\/svg>\s*$/,a+"</svg>"):s};
+{const base=window.CHARA;window.CHARA=(m,t)=>wearSvg(base(m,t),ST.worn||{})}
+const mokaOf=(mood,worn)=>wearSvg(window.MOKA_HD(mood,1),worn);
+function shopPage(){
+  document.title="ごほうび | 毎日ナゾ解き";
+  const coinI=`<i class="coin" style="filter:hue-rotate(165deg) saturate(1.3)"></i>`;
+  const draw=(msg)=>{
+    app.innerHTML=`<section class="sec doc"><h1 class="ph1">ごほうび</h1>
+    <div class="ptbox"><div class="hcat"><div class="cat" id="cat">${CHARA("happy",1)}</div><div class="say hs" id="say">${esc(msg||"コインをためて、わたしをおしゃれにしてね!")}</div></div>
+    <div class="ptbig">${coinI}<span><b id="coinBig">${ST.coins}</b> コイン</span></div></div>
+    <h3>コインのもらい方</h3>
+    <ul><li>問題に正解すると、難易度と同じ数のコイン(★1=1コイン、★5=5コイン)</li><li>その問題で初めて正解した時だけ。答えを見た問題はもらえません</li><li>ポイント(ヒント用)とは別です。広告ではもらえません</li></ul>
+    <h3>モカのきせかえ</h3>
+    <div class="shop">${SHOP.map(x=>{const own=ST.owned.includes(x.id),on=ST.worn[x.slot]===x.id,can=ST.coins>=x.cost;
+      return`<div class="sitem${on?" on":""}"><div class="sprev">${mokaOf("happy",{[x.slot]:x.id})}</div><b>${x.name}</b><small>${SLOTS[x.slot]}</small>
+      ${own?`<button class="sbtn" data-wear="${x.id}">${on?"はずす":"つける"}</button>`:`<button class="sbtn" data-buy="${x.id}" ${can?"":"disabled"}>${x.cost}コインで交換</button>`}</div>`}).join("")}</div>
+    <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
+    $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
+    $("#logoCat").innerHTML=CHARA("happy",1);
+  };
+  app.onclick=null;
+  draw();
+  shopHandler=e=>{const bu=e.target.closest("[data-buy]"),we=e.target.closest("[data-wear]");
+    if(bu){const x=SHOP.find(y=>y.id===bu.dataset.buy);if(!x||ST.owned.includes(x.id)||ST.coins<x.cost)return;ST.coins-=x.cost;ST.owned.push(x.id);ST.worn[x.slot]=x.id;save();draw(`${x.name}をつけたよ!どうかな?`)}
+    else if(we){const x=SHOP.find(y=>y.id===we.dataset.wear);if(!x)return;if(ST.worn[x.slot]===x.id)delete ST.worn[x.slot];else ST.worn[x.slot]=x.id;save();draw(ST.worn[x.slot]?`${x.name}をつけたよ!`:`${x.name}をはずしたよ。`)}};
+}
+let shopHandler=null;
+document.addEventListener("click",e=>{if(shopHandler&&location.hash==="#shop")shopHandler(e)});
 // ===== 広告を見て1ポイント(1日の上限あり) =====
 const dayKey=()=>{const n=new Date();return`${n.getFullYear()}-${n.getMonth()+1}-${n.getDate()}`};
 const adLeft=()=>Math.max(0,NAZO_ADS.limit()-(ST.adDay===dayKey()?(ST.adCount||0):0));
@@ -753,7 +796,7 @@ function play(i,isToday){
       ${s.done?"":(p.type?`<div class="play" id="play"></div><div class="tools"><button class="btn" id="chk">答え合わせ</button><button class="sbtn" id="undo">はじめに戻す</button></div><p class="msg" id="msg"></p>`:`<form id="f"><input type="text" id="a" autocomplete="off" placeholder="答えを入力" aria-label="答え"><button class="btn">答える</button></form><p class="msg" id="msg"></p>`)}
       <div class="hints">${hintHTML}</div>
       ${!s.done?`<button class="giveup" id="gu">${guLabel(s)}</button><div id="guad"></div>`:""}
-      ${s.done?`<div class="res ${s.gave?"gave":""}"><div class="lbl">${s.gave?"答え":"正解!"}</div>${justGot===i?`<div class="plus">+1ポイント</div>`:""}<div class="big">${esc(p.ans)}</div>${ansFig(p)}<p>${esc(p.exp)}</p>${p.origin?`<p class="origin">元ネタ:${esc(p.origin)}</p>`:""}
+      ${s.done?`<div class="res ${s.gave?"gave":""}"><div class="lbl">${s.gave?"答え":"正解!"}</div>${justGot===i?`<div class="plus">+1ポイント ・ +${p.level||1}コイン</div>`:""}<div class="big">${esc(p.ans)}</div>${ansFig(p)}<p>${esc(p.exp)}</p>${p.origin?`<p class="origin">元ネタ:${esc(p.origin)}</p>`:""}
         <div class="shot"><img id="shimg" alt="結果の画像(問題、結果、ヒントの数)"><p class="shotnote" id="shnote">画像を作っています…</p></div>
         <div class="row"><button class="sbtn" id="shr">画像をシェア</button><button class="sbtn" id="dl">画像を保存</button><button class="sbtn" id="cpimg">画像をコピー</button><button class="sbtn" id="cpurl">問題のURLをコピー</button><button class="sbtn" id="rs">もう一度解く</button></div></div>`:""}
     </div>
@@ -985,6 +1028,7 @@ const ICON={
   archive:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="6" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M15 16h18M15 24h18M15 32h12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="36" r="8" fill="#f2c14e" stroke="currentColor" stroke-width="3"/></svg>`,
   about:`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#fff" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="15" r="2.8" fill="currentColor"/><path d="M24 22v13" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`
 };
+ICON.shop=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="20" width="34" height="22" rx="5" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 20v22M7 28h34" stroke="currentColor" stroke-width="3.5"/><path d="M24 20c-4-10-13-10-11-4s11 4 11 4zM24 20c4-10 13-10 11-4s-11 4-11 4z" fill="#f2c14e" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
 const SNSICON={
   youtube:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.5 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>`,
   tiktok:`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5.02c1.3-.02 2.6-.01 3.9-.02.1 1.5.6 3.1 1.8 4.2 1.1 1.1 2.7 1.6 4.2 1.8v4c-1.4 0-2.9-.3-4.2-1-.6-.3-1.1-.6-1.6-.9 0 2.9 0 5.8-.02 8.7-.1 1.4-.5 2.8-1.4 3.9-1.3 1.9-3.6 3.2-5.9 3.2-1.4.1-2.9-.3-4.1-1-2-1.2-3.4-3.4-3.7-5.7 0-.5 0-1 0-1.5.2-1.9 1.1-3.7 2.6-5 1.7-1.4 4-2.1 6.2-1.7 0 1.5 0 3-.04 4.4-1-.3-2.2-.2-3 .4-.6.4-1.1 1-1.4 1.8-.2.5-.1 1.1-.1 1.6.2 1.6 1.8 3 3.5 2.9 1.1 0 2.2-.7 2.8-1.6.2-.3.4-.7.4-1.1.1-1.8.1-3.6.1-5.4 0-4 0-8.1 0-12.1z"/></svg>`,
@@ -1013,6 +1057,7 @@ function topPage(){
     ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark,open?p.svg:QPIC)}
     ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます")}
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
+    ${item("#shop","shop","ごほうび",`コインでモカをきせかえ ・ ${ST.coins}コイン`)}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
   </nav>
   ${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).length?`<section class="sns" aria-label="公式アカウント"><p>動画やSNSでも毎日出題中!</p><div class="snsrow">${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).map(([k,n,u,c])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}(新しいタブで開きます)"><i>${SNSICON[k]}</i>${n}</a>`).join("")}</div></section>`:""}
@@ -1048,6 +1093,8 @@ function pointsPage(){
   </div>
   <h3>ポイントのもらい方</h3>
   <ul><li>はじめて遊ぶ時に3ポイント</li><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
+  <h3>コイン</h3>
+  <ul><li>正解すると、難易度の数だけコインがもらえます(★3なら3コイン)。モカのきせかえと交換できます。<a href="#shop">ごほうびを見る</a></li></ul>
   <h3>ポイントの使い方</h3>
   <ul><li>ヒントを1つ見る:1ポイント</li><li>あきらめて答えを見る:1ポイント</li><li>一度見たヒント、一度解いた問題のヒントと答えは0ポイント</li></ul>
   <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
@@ -1145,6 +1192,7 @@ function route(){
   if(h=="intro")return introPage();
   if(h=="about")return aboutPage();
   if(h=="points")return pointsPage();
+  if(h=="shop")return shopPage();
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
   if(h.startsWith("retry-")){const n=parseInt(h.slice(6));if(n>=1&&n<=R){if(st(n-1).done)resetForRetry(n-1);location.replace("#q-"+n);return}}
