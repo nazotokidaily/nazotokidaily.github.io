@@ -83,7 +83,7 @@ canvas{position:absolute;inset:0;width:540px;height:960px}
 const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
 const $=id=>document.getElementById(id);
 const W=540,H=960,CD0=3,CDL=15,HINT=CD0+CDL-8,   /* ヒントはのこり8秒で出す */END=CD0+CDL,PRE=2.3,AT=END+PRE,   /* 「答えは…」は END+0.3 に出て、その2秒後に答え */HOLD=4.2,CTAL=3.6; // HOLD=答えを見せる秒数、CTAL=最後の「サイトで!」の秒数
-window.duration=()=>S.showAnswer?AT+HOLD+CTAL:END+4;
+window.duration=()=>S.showAnswer?AT+HOLD+CTAL:END+5;
 window.timeline=()=>({cd0:CD0,cdl:CDL,hint:HINT,pre:END,ans:AT,cta:S.showAnswer?AT+HOLD:END,total:duration()});
 window.setPuzzle=i=>{
   const p=P[i];
@@ -92,8 +92,8 @@ window.setPuzzle=i=>{
   $("ht").textContent=p.hints[0]||"";$("gn").textContent=p.genre||"";$("ig").textContent="ジャンル:"+(p.genre||"");
   $("ib").innerHTML=[...S.brand].map(c=>`<span>${c}</span>`).join("");$("ip").textContent=p.no+"「"+p.title+"」";
   $("av").textContent=p.ans;$("ov").textContent=p.ans;$("ov").style.fontSize=(p.ans.length>6?Math.max(40,480/p.ans.length):80)+"px"; // 解説は動画では見せない(サイトへ)
-  $("cb").textContent=S.showAnswer?"詳しい解説は\nサイトで!":"答えは\nサイトで!";
-  $("cs").textContent=(S.siteUrl||"").replace(/^https?:\/\//,"").replace(/\/$/,"")||S.site;
+  $("cb").textContent=S.showAnswer?"詳しい解説は\nサイトで!":"答えは\n概要欄で!";
+  $("cs").textContent=(S.showAnswer?"":"ヒント・解説は ")+(S.siteUrl||"").replace(/^https?:\/\//,"").replace(/\/$/,"")||S.site;
   // ヒントとカウントダウンを、問題カードの真下に並べる(問題文と重ならないように、高さを測って置く)
   // 長い問題は、カードの中身を少し縮めて、ヒント・カウントダウンが画面に収まるようにする
   const qt=document.querySelector(".qt"),pic=$("pic");pic.style.zoom=qt.style.zoom=1;
@@ -143,7 +143,7 @@ window.render=t=>{
     sh("ov",aa>=0?cl(aa/0.15):0,0,0,aa>=0?0.4+0.6*back(aa/0.35):0.4);$("ov").style.display=aa>=0?"block":"none";
     const ca=t-CT;sh("cta",cl(ca*4),0,0,back(ca/0.45));
   }else{
-    sh("pre",0);sh("ans",0);sh("veil",0);sh("ansov",0);const ca=t-END-0.3;sh("cta",cl(ca*4),0,0,back(ca/0.45));flash=ca>=0&&ca<0.3?(1-ca/0.3)*0.6:0;conf=ca;
+    sh("pre",0);sh("ans",0);sh("veil",0);sh("ansov",0);const ca=t-END-0.3;sh("cta",cl(ca*4),0,0,back(ca/0.45));
   }
   // キャラクター(場面ごとに位置と表情を変える)
   const CH=(x,y,size,mood,o=1)=>{const e=$("chr");e.innerHTML=FX.otter(mood,t);const bob=Math.sin(t*2.4)*5;

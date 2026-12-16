@@ -16,7 +16,7 @@ window.SETTINGS = {
   tiktokUrl: "https://www.tiktok.com/@mainichinazotoki",   // TikTokアカウントのURL
   email: "mainichinazotoki@gmail.com",   // お問い合わせ用のメールアドレス
   character: "ロボットのモカ",
-  showAnswer: true,   // false にするとショート動画は答えを出さず「答えはサイトで」で終わる
+  showAnswer: false,  // ショート動画で答えを見せるか。false なら答えを出さず「答えは概要欄で!」で終わる(答えは説明文に書く)
   longThink: 15,      // まとめ動画の考える時間(秒)
   launchDate: "2027-01-01", // サイトの公開日。この日より前は問題が表示されない
   showAll: false,           // true のあいだは公開日に関係なく全問を表示(確認用)。本番前に false にもどす

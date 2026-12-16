@@ -24,6 +24,7 @@ VOICE_VOL = 1.0    # 声の大きさ
 DUCK = 0.35        # 声が出ているあいだ、音楽をこの割合まで小さくする
 HINT_END = 3       # ヒントの声は、カウントダウンのこり何秒までに言い終えるか
 CTA_VOICE = "詳しい解説は、サイトで!"
+CTA_VOICE_NOANS = "答えは、概要欄で!詳しい解説は、サイトで!"   # 答えを見せないとき(SETTINGS.showAnswer = false)
 
 
 # 長すぎて時間内に読み切れないヒントの、読み上げ用の短い言い方(ヒントの書き出し → 読み上げる文)
@@ -70,6 +71,8 @@ def add_voice(m, tl, show_answer):
         v.add(V.say("答えは"), tl["pre"] + 0.4, VOICE_VOL)                                   # 「答えは…」
         v.add(V.say(q.get("yomi") or q["ans"]), tl["ans"] + 0.15, VOICE_VOL)                # 正解発表
         v.add(_fit(CTA_VOICE, tl["total"] - tl["cta"] - 0.4), tl["cta"] + 0.25, VOICE_VOL)  # サイト誘導
+    else:
+        v.add(_fit(CTA_VOICE_NOANS, tl["total"] - tl["cta"] - 0.8), tl["cta"] + 0.5, VOICE_VOL)   # 答えは言わずに、概要欄とサイトへ誘導
     # 声のあいだは音楽を小さく(声が聞き取りやすいように)
     act = (np.abs(v.buf).max(0) > 0.02).astype(float)
     w = int(0.25 * A.SR)
@@ -95,7 +98,9 @@ def make_audio(path, tl, show_answer):
         m.add(A.whoosh(0.4), tl["cta"] - 0.1, 0.3)
         m.add(A.sparkle(), tl["cta"], 0.5)
     else:
-        m.add(A.fanfare(), tl["cta"] + 0.3, ANSWER_VOL)
+        m.add(A.whoosh(0.4), tl["cta"] + 0.2, 0.3)
+        m.add(A.sparkle(), tl["cta"] + 0.3, 0.5)
+        m.add(A.bgm_soft(tl["total"] - tl["cta"] - 0.3), tl["cta"] + 0.3, 0.6)
     if VOICE and V.available():
         add_voice(m, tl, show_answer)
     m.save(path)

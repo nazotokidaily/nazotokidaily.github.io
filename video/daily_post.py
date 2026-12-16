@@ -62,6 +62,11 @@ def question(q):
     return re.sub(r"\n[((][^\n]*(タップ|選んで)[^\n]*[))]$", "", q["q"]).strip()
 
 
+def answer_block(q):
+    """説明文に書く答え。開いてすぐ目に入らないように、矢印の行で間をあける(空の行だけだと、SNSによっては詰められるため)"""
+    return f"(この下に答えがあります)\n↓\n↓\n↓\n↓\n↓\n答えは…「{q['ans']}」"
+
+
 def weight(s):
     """X の文字数の数え方(日本語は1文字=2、URL は 23)"""
     return sum(2 if ord(c) > 0x10FF else 1 for c in s)
@@ -85,8 +90,8 @@ def ig_caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
     return (f"【{q['no']}】{q['title']}  {stars}\n\n{question(q)}\n\n"
-            f"⏱ 15秒、考えてみてね!\n答えは動画の最後に出るよ。\n\n"
-            f"毎日朝8時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{tags}\n\n{VOICE_CREDIT}")
+            f"⏱ 15秒、考えてみてね!\n答えは、この説明文の下のほうにあるよ。\n\n"
+            f"毎日朝8時に新しい問題を投稿しています。\nヒントや解説つきで遊べるサイトは、プロフィールのリンクからどうぞ。\n\n{answer_block(q)}\n\n{tags}\n\n{VOICE_CREDIT}")
 
 
 def threads_text(q):
@@ -267,7 +272,7 @@ def youtube_title(q):
 
 def youtube_description(q):
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
-    return (f"{question(q)}\n\n⏱ 15秒、考えてみてね!答えは動画の最後に出ます。\n\n▼サイトで挑戦(毎日1問・無料)\n{SITE}\n\n"
+    return (f"{question(q)}\n\n⏱ 15秒、考えてみてね!答えは、この概要欄の下のほうにあります。\n\n▼ヒント・解説はサイトで(毎日1問・無料)\n{SITE}\n\n{answer_block(q)}\n\n"
             f"▼X\nhttps://x.com/nazotoki_daily\n\n毎日朝8時に新しい問題を投稿しています。\n\n{VOICE_CREDIT}\n\n{tags}")
 
 
@@ -329,7 +334,7 @@ def tiktok_token():
 def tiktok_caption(q):
     stars = "★" * q["level"] + "☆" * (5 - q["level"])
     tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
-    return f"【{q['no']}】{q['title']} {stars}\n15秒で解けるかな?答えは動画の最後に!\n{tags}\n{VOICE_CREDIT}"
+    return f"【{q['no']}】{q['title']} {stars}\n15秒で解けるかな?ヒント・解説はプロフィールのサイトで!\n\n{answer_block(q)}\n\n{tags}\n{VOICE_CREDIT}"
 
 
 def post_tiktok(video, caption):
