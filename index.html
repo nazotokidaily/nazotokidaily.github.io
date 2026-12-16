@@ -1012,15 +1012,10 @@ function aboutHTML(){
   <li>新しい問題は毎日0時に公開されます。過去の問題は「過去問一覧」から、はじめての人向けの問題は「基礎問題」から、いつでも挑戦できます。</li></ul>
   <h3>ポイントについて</h3>
   <p>はじめて遊ぶ時に3ポイントもらえます。問題に正解すると1ポイント(その問題で初めて正解した時だけ)。ヒントを1つ見るのに1ポイント使います。一度見たヒントと、一度解いた問題のヒントは無料です。ポイントが足りない時は、短い広告を見ると1ポイントもらえます(1日の回数に上限があります)。あきらめて答えを見る時は1ポイント使います(その問題で正解のポイントはもらえません。一度見た答えは、解き直す時は無料です)。</p>
-  <h3>機種変更をするとき</h3>
-  <p>記録は、いま使っている端末のブラウザの中に保存されています。機種変更の前に、<a href="#transfer">データの引き継ぎ</a>でコードを作っておくと、新しい端末で同じ記録を使えます。</p>
   <h3>難易度について</h3>
   <p>問題には★1〜★5の難易度がついています。★1はひらめけばすぐ解ける問題、★5は世界的に知られる難問です。過去問一覧では難易度でしぼりこめます。</p>
   <h3>モカについて</h3>
   <div class="mokaabout"><div class="cat">${CHARA("happy",1)}</div><p>案内役のモカは、丸っこい小さなロボットです。考えるのが大好きで、問題の解説もしてくれます。</p></div>
-  <h3>動画でも出題中</h3>
-  <p>TikTok・YouTube・Instagram・Threadsでも問題を出題しています。10問まとめて解ける動画もあります。</p>
-  <ul class="snsl"><li>TikTok:${snsLink(S.tiktokUrl,"(TikTokアカウントのURL)")}</li><li>YouTube:${snsLink(S.youtubeUrl,"(YouTubeチャンネルのURL)")}</li><li>Instagram:${snsLink(S.instagramUrl,"(InstagramアカウントのURL)")}</li><li>Threads:${snsLink(S.threadsUrl,"(ThreadsアカウントのURL)")}</li></ul>
   <h3>お問い合わせ</h3>
   <ul class="snsl"><li>X:${snsLink(S.xUrl,"(XアカウントのURL)")}</li><li>メール:${S.email?`<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>`:`<span class="blank">(メールアドレス)</span>`}</li></ul>`;
 }
@@ -1102,12 +1097,12 @@ function pointsPage(){
   <ul><li>正解すると、難易度の数だけコインがもらえます(★3なら3コイン)。モカのきせかえと交換できます。<a href="#shop">ごほうびを見る</a></li></ul>
   `:""}<h3>ポイントの使い方</h3>
   <ul><li>ヒントを1つ見る:1ポイント</li><li>あきらめて答えを見る:1ポイント</li><li>一度見たヒント、一度解いた問題のヒントと答えは0ポイント</li></ul>
-  <p class="sample" style="text-align:center">機種変更するときは<a href="#transfer">データの引き継ぎ</a>へ。</p>
+  <p class="sample" style="text-align:center">スマホやパソコンの間でデータをやり取りするには<a href="#transfer">データの引き継ぎ</a>へ。</p>
   <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
   $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
   refreshHints=()=>{const b=$("#ptBig");if(b)b.textContent=ST.pts;const a=$("#ptAd");if(a)a.innerHTML=ad()};
 }
-// ===== データの引き継ぎ(機種変更用):ポイント・正解数などを「引き継ぎコード」にして、新しい端末で読み込む =====
+// ===== データの引き継ぎ(端末どうしでデータをやり取り):ポイント・正解数などを「引き継ぎコード」にして、新しい端末で読み込む =====
 const toB64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 async function makeCode(){
   const o={...ST};delete o.preview;const json=JSON.stringify({v:1,d:o});
@@ -1127,7 +1122,7 @@ function transferPage(){
   document.title="データの引き継ぎ | 毎日ナゾ解き";
   const sm=summary(ST);
   app.innerHTML=`<section class="sec doc"><h1 class="ph1">データの引き継ぎ</h1>
-  <p>このサイトの記録(ポイント・正解した問題・ヒントを見た記録など)は、この端末のブラウザの中に保存されています。機種変更やブラウザのデータ削除をすると消えてしまうので、<b>引き継ぎコード</b>で新しい端末に移せます。</p>
+  <p>このサイトの記録(ポイント・正解した問題・ヒントを見た記録など)は、この端末のブラウザの中に保存されています。ブラウザのデータを消すと消えてしまいます。<b>引き継ぎコード</b>を使うと、スマホやパソコンなど別の端末にも同じ記録をやり取りできます。</p>
   <h3>① いまの端末で、コードを作る</h3>
   <p>いまの記録:${sm.pts}ポイント ・ ${sm.solved}問 正解</p>
   <p><button class="btn" id="tfMake">引き継ぎコードを作る</button></p>
