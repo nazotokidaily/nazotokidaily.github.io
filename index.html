@@ -796,7 +796,7 @@ function play(i,isToday){
       ${s.done?"":(p.type?`<div class="play" id="play"></div><div class="tools"><button class="btn" id="chk">答え合わせ</button><button class="sbtn" id="undo">はじめに戻す</button></div><p class="msg" id="msg"></p>`:`<form id="f"><input type="text" id="a" autocomplete="off" placeholder="答えを入力" aria-label="答え"><button class="btn">答える</button></form><p class="msg" id="msg"></p>`)}
       <div class="hints">${hintHTML}</div>
       ${!s.done?`<button class="giveup" id="gu">${guLabel(s)}</button><div id="guad"></div>`:""}
-      ${s.done?`<div class="res ${s.gave?"gave":""}"><div class="lbl">${s.gave?"答え":"正解!"}</div>${justGot===i?`<div class="plus">+1ポイント ・ +${p.level||1}コイン</div>`:""}<div class="big">${esc(p.ans)}</div>${ansFig(p)}<p>${esc(p.exp)}</p>${p.origin?`<p class="origin">元ネタ:${esc(p.origin)}</p>`:""}
+      ${s.done?`<div class="res ${s.gave?"gave":""}"><div class="lbl">${s.gave?"答え":"正解!"}</div>${justGot===i?`<div class="plus">+1ポイント${S.shopOpen?` ・ +${p.level||1}コイン`:""}</div>`:""}<div class="big">${esc(p.ans)}</div>${ansFig(p)}<p>${esc(p.exp)}</p>${p.origin?`<p class="origin">元ネタ:${esc(p.origin)}</p>`:""}
         <div class="shot"><img id="shimg" alt="結果の画像(問題、結果、ヒントの数)"><p class="shotnote" id="shnote">画像を作っています…</p></div>
         <div class="row"><button class="sbtn" id="shr">画像をシェア</button><button class="sbtn" id="dl">画像を保存</button><button class="sbtn" id="cpimg">画像をコピー</button><button class="sbtn" id="cpurl">問題のURLをコピー</button><button class="sbtn" id="rs">もう一度解く</button></div></div>`:""}
     </div>
@@ -1057,7 +1057,7 @@ function topPage(){
     ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark,open?p.svg:QPIC)}
     ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます")}
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問 ・ やさしい順 ・ ${P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length} / ${INTRO()}問 解いた`):""}
-    ${item("#shop","shop","ごほうび",`コインでモカをきせかえ ・ ${ST.coins}コイン`)}
+    ${S.shopOpen?item("#shop","shop","ごほうび",`コインでモカをきせかえ ・ ${ST.coins}コイン`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
   </nav>
   ${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).length?`<section class="sns" aria-label="公式アカウント"><p>動画やSNSでも毎日出題中!</p><div class="snsrow">${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).map(([k,n,u,c])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}(新しいタブで開きます)"><i>${SNSICON[k]}</i>${n}</a>`).join("")}</div></section>`:""}
@@ -1093,9 +1093,9 @@ function pointsPage(){
   </div>
   <h3>ポイントのもらい方</h3>
   <ul><li>はじめて遊ぶ時に3ポイント</li><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
-  <h3>コイン</h3>
+  ${S.shopOpen?`<h3>コイン</h3>
   <ul><li>正解すると、難易度の数だけコインがもらえます(★3なら3コイン)。モカのきせかえと交換できます。<a href="#shop">ごほうびを見る</a></li></ul>
-  <h3>ポイントの使い方</h3>
+  `:""}<h3>ポイントの使い方</h3>
   <ul><li>ヒントを1つ見る:1ポイント</li><li>あきらめて答えを見る:1ポイント</li><li>一度見たヒント、一度解いた問題のヒントと答えは0ポイント</li></ul>
   <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
   $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
@@ -1192,7 +1192,7 @@ function route(){
   if(h=="intro")return introPage();
   if(h=="about")return aboutPage();
   if(h=="points")return pointsPage();
-  if(h=="shop")return shopPage();
+  if(h=="shop"&&S.shopOpen)return shopPage();
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
   if(h.startsWith("retry-")){const n=parseInt(h.slice(6));if(n>=1&&n<=R){if(st(n-1).done)resetForRetry(n-1);location.replace("#q-"+n);return}}
