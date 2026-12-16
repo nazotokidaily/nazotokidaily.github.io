@@ -7,7 +7,7 @@
 //   svg:   イラスト(viewBox 340x200。色は currentColor / var(--card) / #f2c14e)
 window.SETTINGS = {
   brand: "毎日ナゾ解き",
-  site: "動画は毎日12時に更新",
+  site: "動画は毎日朝8時に更新",
   siteUrl: "https://nazotokidaily.github.io/",        // サイトを公開したアドレス(例: "https://example.com/")。シェア文に問題のURLが入る。空なら今開いているアドレスを使う
   instagramUrl: "https://www.instagram.com/nazotoki_daily",   // InstagramアカウントのURL。トップページと「サイトについて」に表示
   threadsUrl: "https://www.threads.com/@nazotoki_daily",       // ThreadsアカウントのURL(ユーザー名はInstagramと同じ)。トップページと「サイトについて」に表示
