@@ -923,8 +923,8 @@ function pagerHTML(i,R){
 const itemRow=({p,i})=>{const s=ST[i],lk=isLocked(i);
   return`<a class="item${lk?" locked":""}${ST.lastArc===i?" here":""}" data-i="${i}" href="${lk?`#q-${i+1}`:linkTo(i)}"><div class="no">${esc(p.no)}・${esc(p.genre)}${isTodayI(i)?` <span class="new">今日</span>`:""}${lk?` <span class="paid">過去問パス</span>`:""}</div><div class="lv" aria-label="難易度${p.level||1}">${stars(p.level)}</div><div class="tt">${esc(p.title)}</div>${attempted(s)?CHECK:""}</a>`};
 function introListHTML(){
-  const NI=Math.min(INTRO(),released()),done=P.slice(0,NI).filter((p,i)=>attempted(ST[i])).length;
-  return`<p class="pnote">はじめての人向けの${NI}問。やさしい順(★1→★5)に並んでいます。いつでも無料で遊べます。いま ${done} / ${NI} 問 解いた。</p>
+  const NI=Math.min(INTRO(),released());
+  return`<p class="pnote">はじめての人向けの${NI}問。やさしい順(★1→★5)に並んでいます。いつでも無料で遊べます。</p>
   <div class="list">${P.slice(0,NI).map((p,i)=>itemRow({p,i})).join("")}</div>`;
 }
 function arcListHTML(){
