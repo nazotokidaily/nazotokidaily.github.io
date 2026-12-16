@@ -54,6 +54,8 @@ def _engine():
 
 def clean(text):
     s = str(text)
+    s = re.sub(r"(\d+)/(\d+)", r"\2分の\1", s)              # 1/3 → 3分の1
+    s = re.sub(r"(?<!\d),\s*|,\s*(?!\d)", "、", s)         # 数のならびのカンマは、間をあけて読む(1,000 はそのまま)
     for a, b in FIX.items():
         s = s.replace(a, b)
     s = re.sub(r"[<>\[\]{}\"'`*#_|]", "", s)

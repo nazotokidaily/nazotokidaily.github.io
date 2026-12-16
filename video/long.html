@@ -54,6 +54,7 @@ canvas{position:absolute;inset:0;width:960px;height:540px}
 .dotsrow{top:300px;left:466px;display:flex;gap:8px}
 .dotsrow i{width:12px;height:12px;border-radius:50%;background:#0b395433}
 .dotsrow i.on{background:var(--fg)}
+.big{font-size:60px;font-weight:900;line-height:1.3;text-shadow:0 3px 0 #ffffffb0;white-space:pre-line}
 .recap{top:404px;left:34px;width:400px;display:flex;align-items:center;gap:12px;color:var(--fg);font-weight:900;font-size:20px}
 .recap span{background:#fff;border:3px solid var(--acc);border-radius:14px;padding:6px 16px;color:#ff5e3a;font-size:26px}
 .fg{position:absolute;inset:0;padding:14px;display:none;align-items:center;justify-content:center}
@@ -81,6 +82,7 @@ canvas{position:absolute;inset:0;width:960px;height:540px}
     <div class="l full" id="pre"><div class="dots" id="dots"></div></div>
     <div class="l ans" id="ans"><div class="lft"><div class="k">答え</div><div class="a" id="av"></div></div><div class="e" id="ae"></div></div>
     <div class="l full" id="open"><h1 id="ob"></h1><div class="pill" id="os"></div><div class="m" id="om"></div></div>
+    <div class="l full" id="cta"><div class="big" id="cb">ヒントつきで<br>毎日あそべるよ!</div><div class="pill" id="cs"></div><div class="m" id="cm">サイトは、概要欄のリンクからどうぞ</div></div>
     <div class="l full" id="end"><h1 id="eh"></h1><div class="pill" id="es"></div><div class="m" id="em"></div></div>
     <div id="chr"></div>
   </div>
@@ -97,24 +99,24 @@ const S=window.SETTINGS,P=window.PUZZLES,{ease,back,cl}=FX;
 const $=id=>document.getElementById(id);
 const W=960,H=540;
 const T=S.longThink||15;            // 考える時間(秒)
-const OPEN=6,END=7;
-const Q_TITLE=2.2,Q_CD=3.8,PRE=1.4,ANS=5;
+const OPEN=6,END=13,EA=4.6;   // END=エンディング全体の長さ、EA=「おつかれさま」を見せる秒数(そのあとサイトの案内)
+const Q_TITLE=2.2,Q_CD=3.8,READ0=2.4,PRE=1.4,ANS=5;
 // 解説1ステップの長さ:文字数に合わせて(読みやすい速さ)
 const stepDur=s=>Math.max(6.5,Math.min(12,3+s.length*0.13));
 let list=[],items=[],shown=-1,figKids=[],animFn=null;
 const letters=(id,s)=>{$(id).innerHTML=[...s].map(c=>`<span>${c===" "?"&nbsp;":c}</span>`).join("")};
 const pop=(id,t0,t)=>[...$(id).children].forEach((s,k)=>{const x=(t-t0-k*0.06)/0.35;s.style.transform=`translateY(${(1-back(x))*-70}px) scale(${0.3+0.7*back(x)})`;s.style.opacity=cl(x*3)});
-window.setRange=(a,b)=>{list=[];for(let i=a;i<=b&&i<P.length;i++)list.push(i);
-  let t=OPEN;items=list.map((i,k)=>{const p=P[i],ex=Q_CD+T+PRE+ANS;const sd=(p.steps||[]).map(stepDur);
-    const it={i,k,no:p.no,title:p.title,genre:p.genre,level:p.level,start:t,expl:t+ex,steps:sd,dur:ex+sd.reduce((x,y)=>x+y,0)+0.6};t+=it.dur;return it});
+window.setRange=(a,b,rd)=>{list=[];for(let i=a;i<=b&&i<P.length;i++)list.push(i);
+  let t=OPEN;items=list.map((i,k)=>{const p=P[i],cdt=Math.max(Q_CD,READ0+((rd||[])[k]||0)+0.7),ex=cdt+T+PRE+ANS;const sd=(p.steps||[]).map(stepDur);
+    const it={i,k,cd:cdt,no:p.no,title:p.title,genre:p.genre,level:p.level,start:t,expl:t+ex,steps:sd,dur:ex+sd.reduce((x,y)=>x+y,0)+0.6};t+=it.dur;return it});
   const first=P[list[0]].no,last=P[list[list.length-1]].no;
   $("brand").textContent=S.brand;letters("ob",S.brand+" まとめ");letters("eh","おつかれさま!");
   $("os").textContent=`${first}〜${last}(全${list.length}問)`;$("om").textContent=`${S.character||""}といっしょに挑戦しよう!時間が足りない時は一時停止してね`;
-  $("es").textContent=`${list.length}問中、何問わかった?`;$("em").textContent=S.site;
+  $("es").textContent=`${list.length}問中、何問わかった?`;$("em").textContent=S.site;$("cs").textContent=(S.siteUrl||"").replace(/^https?:\/\//,"").replace(/\/$/,"");
   shown=-1;return timeline();};
 window.timeline=()=>{const qEnd=items.length?items[items.length-1].start+items[items.length-1].dur:OPEN;
-  return{total:qEnd+END,open:OPEN,end:END,cd:Q_CD,think:T,pre:PRE,ans:ANS,
-  items:items.map(it=>({no:it.no,title:it.title,genre:it.genre,level:it.level,start:it.start,expl:it.expl,steps:it.steps,dur:it.dur}))}};
+  return{total:qEnd+END,open:OPEN,end:END,ea:EA,cd:Q_CD,think:T,pre:PRE,ans:ANS,
+  items:items.map(it=>({cd:it.cd,no:it.no,title:it.title,genre:it.genre,level:it.level,start:it.start,expl:it.expl,steps:it.steps,dur:it.dur}))}};
 const fill=k=>{if(k===shown)return;shown=k;const p=P[list[k]];
   $("tag").textContent=`${k+1} / ${list.length} 問`;$("tg").textContent=p.genre||"";$("pic").innerHTML=p.svg;
   $("pic2").innerHTML=(p.expFig||[]).map(f=>`<div class="fg">${f}</div>`).join("");
@@ -133,8 +135,8 @@ window.render=t=>{
   const tl=timeline(),tot=tl.total,qEnd=tot-END;
   FX.bg($("bg"),W,H,t);
   let k=items.findIndex(it=>t<it.start+it.dur);if(k<0)k=items.length-1;fill(k);
-  const it=items[k],u=t-it.start,inQ=t>=OPEN&&t<qEnd,e=Q_CD+T,A=e+PRE,X=A+ANS,fadeOut=it.dur-0.4;
-  const rem=Math.max(0,T-(u-Q_CD)),inCD=inQ&&u>=Q_CD&&u<e;
+  const it=items[k],u=t-it.start,inQ=t>=OPEN&&t<qEnd,e=it.cd+T,A=e+PRE,X=A+ANS,fadeOut=it.dur-0.4;
+  const rem=Math.max(0,T-(u-it.cd)),inCD=inQ&&u>=it.cd&&u<e;
   // オープニング
   pop("ob",0.15,t);sh("open",t<OPEN-0.35?1:1-cl((t-OPEN+0.35)/0.35),0,0,1+0.25*cl((t-OPEN+0.35)/0.35));
   sh("os",cl((t-0.9)*5),0,0,back((t-0.9)/0.35));sh("om",cl((t-1.4)*4));
@@ -147,10 +149,10 @@ window.render=t=>{
   sh("top",inQ&&u>=Q_TITLE-0.2&&!(u>=e&&u<X)?1:0);sh("bar",inQ&&u>=Q_TITLE-0.2&&!(u>=e&&u<X)?1:0);$("bari").style.width=(100*(k+1)/list.length)+"%";
   sh("qbox",qo,60*(1-ease(qa)));
   // カウントダウン
-  sh("cd",inQ&&u<e?cl((u-Q_CD+0.4)*4):0,0,0,back((u-Q_CD+0.4)/0.4));
+  sh("cd",inQ&&u<e?cl((u-it.cd+0.4)*4):0,0,0,back((u-it.cd+0.4)/0.4));
   const n=Math.ceil(rem-1e-6),fr=(rem%1)||1,pp=1+0.3*Math.pow(cl((fr-0.75)/0.25),2);
   $("num").textContent=n;$("num").style.transform=`scale(${inCD?pp:1})`;$("arc").setAttribute("stroke-dashoffset",364.4*(1-rem/T));
-  const ha=(u-Q_CD-T/2)/0.45;sh("hint",inQ&&$("ht").textContent&&u<e?cl(ha*3):0,0,30*(1-ease(ha)),0.7+0.3*back(ha),(1-ease(ha))*3);
+  const ha=(u-it.cd-T/2)/0.45;sh("hint",inQ&&$("ht").textContent&&u<e?cl(ha*3):0,0,30*(1-ease(ha)),0.7+0.3*back(ha),(1-ease(ha))*3);
   // 答えは
   const pa=u-e-0.2;
   $("dots").textContent="答えは";
@@ -181,14 +183,15 @@ window.render=t=>{
     sh("pic2",inX?xo:0,0,0,inX?0.96+0.04*ease(xu/0.4):1);}
   else sh("pic2",0);
   // エンディング
-  const ea=t-qEnd;pop("eh",qEnd+0.1,t);sh("end",ea>=0?1:0);sh("es",cl((ea-0.7)*5),0,0,back((ea-0.7)/0.35));
+  const ea=t-qEnd;pop("eh",qEnd+0.1,t);sh("end",ea>=0&&ea<EA?(ea<EA-0.3?1:1-cl((ea-EA+0.3)/0.3)):0);
+  {const ca=ea-EA;sh("cta",cl(ca*4),0,0,back(ca/0.45));sh("cm",cl((ca-0.8)*3))}sh("es",cl((ea-0.7)*5),0,0,back((ea-0.7)/0.35));
   $("flash").style.opacity=ea>=0&&ea<0.3?(1-ea/0.3)*0.5:0;
-  FX.confetti($("cf"),W,H,ea>=0?ea:-1,W/2,H*0.42);
+  FX.confetti($("cf"),W,H,ea>=0&&ea<EA+1?ea:-1,W/2,H*0.42);
   // キャラクター
   if(t<OPEN)CH(t,400,330,190,t<OPEN-1.5?"happy":"talk",cl((t-1.2)*3)*(1-cl((t-OPEN+0.35)/0.3)));
-  else if(ea>=0)CH(t,700,320,180,"happy",cl(ea*3));
+  else if(ea>=0)CH(t,700,320,180,"happy",cl(ea*3));   // エンディングも、サイト案内も、同じ位置で笑顔
   else if(u<Q_TITLE)CH(t,760,320,180,"happy",cl(u*4)*(1-cl((u-Q_TITLE+0.3)/0.3)));
-  else if(u<e)CH(t,806,392,140,u<Q_CD?"normal":"think",cl((u-Q_TITLE+0.2)*4));
+  else if(u<e)CH(t,806,392,140,u<it.cd?"normal":"think",cl((u-Q_TITLE+0.2)*4));
   else if(u<A)CH(t,806,392,140,"think",1-cl((u-e-0.2)/0.3));   // 問題文と同時にフェードアウト
   else if(u<X)CH(t,40,350,170,"happy",(u<X-0.3?1:1-cl((u-X+0.3)/0.3))*cl((u-A)*4));
   else CH(t,770,352,180,xo>0.5&&sa>0.3&&sa<Math.max(1,it.steps[Math.max(0,si)]-1.5)?"talk":"normal",xo);

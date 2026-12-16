@@ -39,7 +39,7 @@ def description(qs, chapters):
             f"考える時間は1問15秒。足りないときは、一時停止してじっくり考えてみてね!\n\n"
             f"何問わかったか、コメントで教えてください。\n\n▼チャプター\n{chapters.strip()}\n\n"
             f"▼ヒントを見ながら遊べるサイト(毎日1問・無料)\n{D.SITE}\n\n▼X\nhttps://x.com/nazotoki_daily\n\n"
-            f"毎日朝8時に新しい問題を、10問たまるごとにまとめ動画を投稿しています。\n\n{' '.join(D.BASE)} #論理パズル")
+            f"毎日朝8時に新しい問題を、10問たまるごとにまとめ動画を投稿しています。\n\n{D.VOICE_CREDIT}\n\n{' '.join(D.BASE)} #論理パズル")
 
 
 def make_thumb(a, b, path):
@@ -108,7 +108,7 @@ def main():
     thumb = D.OUT / f"thumb_matome_{n1:02d}-{n2:02d}.jpg"
     D.OUT.mkdir(exist_ok=True)
     make_thumb(n1, n2, thumb)
-    subprocess.run([sys.executable, str(D.HERE / "make_long.py"), str(n1), str(n2)], check=True, cwd=D.HERE)
+    subprocess.run([sys.executable, str(D.HERE / "make_long.py"), str(n1), str(n2)], check=True, cwd=D.HERE, env={**os.environ, "NAZO_REQUIRE_VOICE": "1"})
     ttl, desc = title(qs), description(qs, (D.OUT / f"{name}_chapters.txt").read_text(encoding="utf-8"))
     print(f"\n公開予定: {when}\n\n{ttl}\n\n{desc}\n", flush=True)
     if a.dry_run:

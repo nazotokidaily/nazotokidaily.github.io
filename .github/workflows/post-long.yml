@@ -59,6 +59,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-cjk fonts-noto-color-emoji
           pip install -r video/requirements.txt
+          bash video/setup_voicevox.sh   # モカの声(VOICEVOX)
           python -m playwright install --with-deps chromium
 
       - name: 動画を作って予約する
