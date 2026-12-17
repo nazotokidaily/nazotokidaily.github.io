@@ -17,7 +17,7 @@ window.SETTINGS = {
   email: "mainichinazotoki@gmail.com",   // お問い合わせ用のメールアドレス
   character: "ロボットのモカ",
   showAnswer: false,  // ショート動画で答えを見せるか。false なら答えを出さず「答えは説明欄で!」で終わる(答えは説明文に書く)
-  longThink: 15,      // まとめ動画の考える時間(秒)
+  longThink: 20,      // まとめ動画の考える時間(秒)
   launchDate: "2027-01-01", // サイトの公開日。この日より前は問題が表示されない
   showAll: false,           // true のあいだは公開日に関係なく全問を表示(確認用)。本番前に false にもどす
   previewHash: "8bb4619b3f654227c04f6944ae5d79d800b08d28b020d6279674c71c3a115a13", // 運営者用プレビューの合言葉のハッシュ。?preview=合言葉 で開くと、その端末だけ未公開の問題も見られる
