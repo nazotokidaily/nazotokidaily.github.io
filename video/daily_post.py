@@ -15,7 +15,7 @@
              GH_PAT があれば、更新されたトークンを Secrets に自動で書き戻す(なくても動く)
   TikTok:    TIKTOK_CLIENT_KEY TIKTOK_CLIENT_SECRET TIKTOK_REFRESH_TOKEN(審査前のアプリなので「自分だけ」に公開で投稿)
 """
-import argparse, datetime as dt, json, os, re, subprocess, sys, time
+import argparse, shutil, datetime as dt, json, os, re, subprocess, sys, time
 from pathlib import Path
 import requests
 
@@ -265,7 +265,7 @@ def post_instagram(video, caption):
     return mid
 
 
-# ---------- TikTok(動画。審査前のアプリなので「自分だけ」公開) ----------
+# ---------- TikTok(審査に通らなかったので、手動で投稿。動画と説明文をリリースに置く) ----------
 def youtube_title(q):
     return f"【謎解き】{q['title']}|毎日ナゾ解き {q['no']} #Shorts"[:100]
 
@@ -338,42 +338,31 @@ def tiktok_caption(q):
 
 
 def post_tiktok(video, caption):
-    tok = tiktok_token()
-    H = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"}
-    info = requests.post(f"{TIKTOK}/post/publish/creator_info/query/", headers=H, timeout=60).json()
-    opts = info.get("data", {}).get("privacy_level_options", [])
-    privacy = os.environ.get("TIKTOK_PRIVACY") or "SELF_ONLY"   # 審査に通ったら、Variables に PUBLIC_TO_EVERYONE を入れる
-    if privacy not in opts:
-        sys.exit(f"TikTok で {privacy} に公開できません(選べるのは {opts}): {info}")
-    size = Path(video).stat().st_size
-    if size > 64 * 1024 * 1024:
-        sys.exit("TikTok に送る動画が大きすぎます(64MB まで)")
-    body = {"post_info": {"title": caption[:2200], "privacy_level": privacy, "disable_comment": False,
-                          "disable_duet": False, "disable_stitch": False, "video_cover_timestamp_ms": 1000},
-            "source_info": {"source": "FILE_UPLOAD", "video_size": size, "chunk_size": size, "total_chunk_count": 1}}
-    r = requests.post(f"{TIKTOK}/post/publish/video/init/", headers=H, json=body, timeout=60).json()
-    if r.get("error", {}).get("code") not in (None, "ok"):
-        sys.exit(f"TikTok の投稿の準備に失敗しました: {r}")
-    pid, url = r["data"]["publish_id"], r["data"]["upload_url"]
-    up = requests.put(url, data=Path(video).read_bytes(), timeout=600,
-                      headers={"Content-Type": "video/mp4", "Content-Length": str(size), "Content-Range": f"bytes 0-{size - 1}/{size}"})
-    if up.status_code not in (200, 201):
-        sys.exit(f"TikTok への動画の送信に失敗しました: {up.status_code} {up.text[:300]}")
-    for _ in range(60):
-        st = requests.post(f"{TIKTOK}/post/publish/status/fetch/", headers=H, json={"publish_id": pid}, timeout=60).json()
-        s = st.get("data", {}).get("status")
-        if s == "PUBLISH_COMPLETE":
-            break
-        if s == "FAILED":
-            sys.exit(f"TikTok の投稿に失敗しました: {st}")
-        time.sleep(10)
+    """TikTok は審査に通らなかったので、自動では投稿しません。
+    かわりに、今日の動画と説明文を GitHub のリリース「tiktok-daily」に置きます(毎日、中身が入れかわります)。
+    スマホで開いて、動画を保存 → 説明文をコピー → TikTok で投稿してください。"""
+    repo = os.environ["GITHUB_REPOSITORY"]
+    env = {**os.environ, "GH_TOKEN": os.environ["GITHUB_TOKEN"]}
+    gh = lambda *a, **k: subprocess.run(["gh", *a, "-R", repo], env=env, text=True, capture_output=True, **k)
+    tag = "tiktok-daily"
+    title = caption.splitlines()[0]
+    notes = ("動画を保存して、下の説明文をコピーして、TikTok で投稿してください。\n\n"
+             "---- 説明文(ここから) ----\n" + caption + "\n---- 説明文(ここまで) ----")
+    if gh("release", "view", tag).returncode != 0:
+        r = gh("release", "create", tag, "--title", title, "--notes", notes)
+        if r.returncode: sys.exit("リリースを作れませんでした: " + r.stderr)
     else:
-        print("[tiktok] まだ処理中です(TikTok 側で、このあと投稿されます)")
-    print(f"TikTok に投稿しました(公開範囲 {privacy}): publish id", pid)
-    return pid
+        r = gh("release", "edit", tag, "--title", title, "--notes", notes)
+        if r.returncode: sys.exit("リリースを更新できませんでした: " + r.stderr)
+    for old in json.loads(gh("release", "view", tag, "--json", "assets").stdout)["assets"]:
+        gh("release", "delete-asset", tag, old["name"], "-y")
+    dst = Path(video).with_name("tiktok_today.mp4")
+    shutil.copyfile(video, dst)
+    r = gh("release", "upload", tag, str(dst), "--clobber")
+    if r.returncode: sys.exit("動画を置けませんでした: " + r.stderr)
+    print(f"[tiktok] 今日の動画と説明文を置きました → https://github.com/{repo}/releases/tag/{tag}")
 
 
-# ---------- 昼の投稿の記録と、夜の答えの返信 ----------
 def _git(*a, cwd=None, check=True):
     return subprocess.run(["git", *a], cwd=cwd, text=True, capture_output=True, check=check)
 
@@ -493,14 +482,14 @@ def main():
     print("\n--- Threads の文章・画像(", len(tt), "/ 500文字) ---\n" + tt)
     kt = tiktok_caption(q)
     print("\n--- YouTube のタイトル・説明文・動画 ---\n" + youtube_title(q) + "\n\n" + youtube_description(q))
-    print("\n--- TikTok の説明文・動画(自分だけに公開) ---\n" + kt)
+    print("\n--- TikTok の説明文・動画(手動で投稿。リリースに置く) ---\n" + kt)
     if a.dry_run:
         print("\n(dry-run: 投稿はしていません)"); return
     failed, posted = [], {}
     for name, keys, fn, media, text in (("x", ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN"), post_x, image, xt),
                                         ("instagram", ("IG_ACCESS_TOKEN",), post_instagram, video, ic),
                                         ("threads", ("THREADS_ACCESS_TOKEN", "GITHUB_TOKEN"), post_threads, image, tt),
-                                        ("tiktok", ("TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_REFRESH_TOKEN"), post_tiktok, video, kt),
+                                        ("tiktok", ("GITHUB_TOKEN",), post_tiktok, video, kt),
                                         ("youtube", ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"), post_youtube, video, q)):
         if name not in targets:
             continue
