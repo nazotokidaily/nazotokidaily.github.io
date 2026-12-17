@@ -1165,6 +1165,68 @@ function transferPage(){
       $("#tfGo").onclick=()=>{try{const keep={};if(ST.instNo)keep.instNo=true;if(ST.preview)keep.preview=true;localStorage.setItem(KEY,JSON.stringify({...d,...keep}));msg("引き継ぎました!画面を読み込み直します…");setTimeout(()=>{location.hash="#top";location.reload()},700)}catch(e){msg("保存できませんでした。")}};
     }catch(e){msg("コードを読み込めませんでした。全部コピーできているか、確認してください。")}};
 }
+// ===== 並び替え(プレビュー専用):過去問の順番を入れ替えて、「確定」でサイトに書き込む =====
+const GH_REPO="nazotokidaily/nazotokidaily.github.io";
+function reorderPage(){
+  document.title="並び替え | 毎日ナゾ解き";
+  const NI=INTRO(),N=BASE-NI;
+  const realR=(()=>{const d=Math.round((today()-day0)/864e5);return d<0?Math.min(BASE,FIRST-1):Math.min(BASE,FIRST+d)})();
+  const lock=Math.max(NI+(S.lockedCount||0),realR);          // これより前(確定・公開ずみ)は動かせない
+  let ord=[];for(let i=NI;i<BASE;i++)ord.push(i);
+  const titles=ord.map(i=>P[i].title);
+  const dup=titles.filter((t,i)=>titles.indexOf(t)!==i);
+  const fixedN=lock-NI;
+  const stars=i=>"★".repeat(P[i].level||1);
+  const row=(i,k)=>`<li class="rrow${k<fixedN?" lk":""}" data-k="${k}"><span class="rn">Q.${k+1}</span><span class="rt">${esc(P[i].title)} <small>${stars(i)}</small></span>${k<fixedN?'<span class="rl">🔒</span>':`<span class="rb"><button type="button" data-a="up" aria-label="上へ">↑</button><button type="button" data-a="dn" aria-label="下へ">↓</button><button type="button" data-a="to">番号</button></span>`}</li>`;
+  const draw=()=>{$("#rlist").innerHTML=ord.map(row).join("");$("#rdirty").hidden=ord.every((v,k)=>v===NI+k)};
+  app.innerHTML=`<section class="sec doc"><h1 class="ph1">並び替え(プレビュー専用)</h1>
+  <p class="sample">過去問の順番を入れ替えられます。🔒の問題(確定ずみ・公開ずみ)は動かせません。入れ替えたあと「確定」を押すと、実際のサイトの並び順も変わります。</p>
+  ${dup.length?`<p class="sample" style="color:#d9473f">同じタイトルの問題があります(${esc(dup.join("、"))})。並び替えはできません。</p>`:""}
+  <style>.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);margin:4px 0;list-style:none}.rrow.lk{opacity:.55}.rn{font-weight:900;min-width:52px}.rt{flex:1;font-weight:700}.rt small{color:#f2a900;font-weight:900}.rb{display:flex;gap:4px}.rb button{min-width:40px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:900;cursor:pointer}.rrow.mv{background:#fff6cf}#rlist{padding:0;margin:8px 0}</style>
+  <div id="rdirty" hidden class="sample" style="font-weight:900">並び順が変わっています。まだ確定していません。</div>
+  <div style="position:sticky;top:150px;z-index:3;background:var(--bg,#e9f7fc);padding:6px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" id="rok" type="button">確定する</button><button class="sbtn" id="rreset" type="button">もとにもどす</button></div>
+  <p id="rmsg" class="sample" aria-live="polite"></p>
+  <ul id="rlist"></ul>
+  <details class="sample"><summary>書き込み用のトークン(はじめの1回だけ)</summary>
+   <p>GitHub の Settings → Developer settings → Fine-grained tokens で、このリポジトリだけに <b>Contents: Read and write</b> をつけたトークンを作って貼ってください。この端末の中にだけ保存されます。</p>
+   <p style="display:flex;gap:8px;flex-wrap:wrap"><input id="rtok" type="password" placeholder="github_pat_..." style="flex:1;min-width:200px;min-height:40px;border:2px solid var(--line);border-radius:10px;padding:0 10px"><button class="sbtn" id="rtokSave" type="button">保存</button><button class="sbtn" id="rtokDel" type="button">削除</button></p></details>
+  <p><a class="sbtn" href="#archive">過去問一覧へ</a></p></section>`;
+  draw();
+  const msg=t=>{$("#rmsg").textContent=t};
+  const move=(k,to)=>{if(k<fixedN||to<fixedN||to>=N||to===k)return;const [v]=ord.splice(k,1);ord.splice(to,0,v);draw();const e=$(`#rlist .rrow[data-k="${to}"]`);if(e){e.classList.add("mv");e.scrollIntoView({block:"center"})}};
+  $("#rlist").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const k=+b.closest(".rrow").dataset.k,a=b.dataset.a;
+    if(a==="up")move(k,k-1);else if(a==="dn")move(k,k+1);
+    else{const v=prompt(`Q.${k+1}「${P[ord[k]].title}」を、何番に移しますか?(${fixedN+1}〜${N})`,String(k+1));if(v===null)return;const n=parseInt(v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)));if(n>=fixedN+1&&n<=N)move(k,n-1);else msg("番号は"+(fixedN+1)+"〜"+N+"の間で入れてね")}};
+  $("#rreset").onclick=()=>{ord=[];for(let i=NI;i<BASE;i++)ord.push(i);draw();msg("もとにもどしました")};
+  $("#rtok").value="";try{if(localStorage.getItem("nazo-gh-token"))$("#rtok").placeholder="(保存ずみ)"}catch(e){}
+  $("#rtokSave").onclick=()=>{const v=$("#rtok").value.trim();if(!v)return;try{localStorage.setItem("nazo-gh-token",v);$("#rtok").value="";$("#rtok").placeholder="(保存ずみ)";msg("トークンを保存しました")}catch(e){msg("保存できませんでした")}};
+  $("#rtokDel").onclick=()=>{try{localStorage.removeItem("nazo-gh-token")}catch(e){}$("#rtok").placeholder="github_pat_...";msg("トークンを削除しました")};
+  const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+  const b64e=t=>{const u=new TextEncoder().encode(t);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+  $("#rok").onclick=async()=>{
+    if(dup.length)return msg("同じタイトルの問題があるので、確定できません");
+    if(ord.every((v,k)=>v===NI+k))return msg("並び順は変わっていません");
+    let tok="";try{tok=localStorage.getItem("nazo-gh-token")||""}catch(e){}
+    if(!tok)return msg("先に、書き込み用のトークンを保存してください(下の「書き込み用のトークン」)");
+    if(!confirm("この並び順で確定します。実際のサイトの順番も変わります。よろしいですか?"))return;
+    const H={Authorization:"Bearer "+tok,Accept:"application/vnd.github+json"},api="https://api.github.com/repos/"+GH_REPO+"/contents/";
+    $("#rok").disabled=true;msg("書き込み中…");
+    try{
+      const get=async p=>{const r=await fetch(api+p+"?ref=main&t="+Date.now(),{headers:H});if(!r.ok)throw new Error(p+" を読めませんでした("+r.status+")");const j=await r.json();return{sha:j.sha,text:b64d(j.content)}};
+      const put=async(p,text,sha,m)=>{const r=await fetch(api+p,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:m,content:b64e(text),sha,branch:"main"})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(p+" を書けませんでした("+r.status+(j.message?" "+j.message:"")+")")}};
+      const list=ord.map(i=>P[i].title);
+      const pz=await get("puzzles.js");
+      const re=/\/\*ORDER\*\/[^\n]*?\/\*ENDORDER\*\//;
+      if(!re.test(pz.text))throw new Error("puzzles.js に並び順の場所が見つかりません");
+      await put("puzzles.js",pz.text.replace(re,()=>"/*ORDER*/window.ORDER = "+JSON.stringify(list)+";/*ENDORDER*/"),pz.sha,"並び替えを確定(プレビューの画面から)");
+      const sw=await get("sw.js");
+      const m=sw.text.match(/nazo-v(\d+)/);
+      if(m)await put("sw.js",sw.text.replace(/nazo-v\d+/,"nazo-v"+(+m[1]+1)),sw.sha,"sw.js のバージョンを上げる(並び替え)");
+      msg("確定しました。1〜2分後に、実際のサイトの順番が変わります(ページを開き直してください)。");
+    }catch(e){msg("失敗しました: "+e.message)}
+    $("#rok").disabled=false;
+  };
+}
 function aboutPage(){
   document.title="サイトについて | 毎日ナゾ解き";
   app.innerHTML=`${back}<section class="sec doc">${aboutHTML().replace("<h2>サイトについて</h2>",'<h1 class="ph1">サイトについて</h1>')}</section>`;
@@ -1257,6 +1319,7 @@ function route(){
   if(h=="about")return aboutPage();
   if(h=="points")return pointsPage();
   if(h=="transfer")return transferPage();
+  if(h=="reorder"&&ST.preview)return reorderPage();
   if(h=="shop"&&S.shopOpen)return shopPage();
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
@@ -1266,7 +1329,7 @@ function route(){
 }
 // ===== プレビューモード(運営者用):URLに ?preview=合言葉 を付けて開くと、この端末だけ未公開の問題も見られる。?preview=off でやめる =====
 function previewBar(){let b=$("#pvbar");if(!ST.preview){if(b)b.remove();return}
-  if(!b){b=document.createElement("div");b.id="pvbar";b.className="pvbar";b.innerHTML=`<span>プレビュー中(この端末だけ、未公開の問題も表示)</span><button type="button" id="pvoff">やめる</button>`;document.querySelector("header").after(b)}}
+  if(!b){b=document.createElement("div");b.id="pvbar";b.className="pvbar";b.innerHTML=`<span>プレビュー中(この端末だけ、未公開の問題も表示)</span><a class="sbtn" href="#reorder" style="min-height:32px;padding:0 12px;color:#fff;border-color:#fff">並び替え</a><button type="button" id="pvoff">やめる</button>`;document.querySelector("header").after(b)}}
 document.addEventListener("click",e=>{if(e.target.closest("#pvoff")){delete ST.preview;save();previewBar();route()}});
 async function previewCheck(){
   const k=new URLSearchParams(location.search).get("preview");if(k===null)return;

@@ -5,6 +5,8 @@
 //   exp:   短い解説(ショート動画・答え表示用)
 //   steps: まとめ動画の解説(キャラクターが1つずつ話します)
 //   svg:   イラスト(viewBox 340x200。色は currentColor / var(--card) / #f2c14e)
+// 並び順(プレビューの「並び替え」→「確定」で自動的に書きかわります。手で直さないでください)
+/*ORDER*/window.ORDER = [];/*ENDORDER*/
 window.SETTINGS = {
   brand: "毎日ナゾ解き",
   site: "動画は毎日朝8時に更新",
@@ -22,6 +24,7 @@ window.SETTINGS = {
   showAll: false,           // true のあいだは公開日に関係なく全問を表示(確認用)。本番前に false にもどす
   previewHash: "8bb4619b3f654227c04f6944ae5d79d800b08d28b020d6279674c71c3a115a13", // 運営者用プレビューの合言葉のハッシュ。?preview=合言葉 で開くと、その端末だけ未公開の問題も見られる
   shopOpen: false,          // true で「ごほうび」(コインでモカのきせかえ)を公開。最初は非公開で、アップデートで追加する。コインは非公開のあいだも裏でたまる
+  lockedCount: 14,          // Q.1〜Q.14 は確定(並び替えでは動かせない)
   launchCount: 21,          // 公開日に出ている問題数。基礎1〜基礎20(20問)は初期解放、21問目(毎日の問題の Q.1)が1月1日の「今日の問題」。翌日から1日1問ずつ増える
   // 追加問題(有料パック)。いまは使わない。再開する時は { file: "premium/pack1.enc.json", buyUrl: "..." } を入れる
   packs: [],
@@ -2333,6 +2336,13 @@ Q("合体漢字",5,"バラバラ熟語7",
   { const k = P.findIndex(q => q.title === "バラバラ熟語1"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 11, 0, f); } }   // Q.12
   { const k = P.findIndex(q => q.title === "3人のぼうし"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 12, 0, f); } }   // Q.13
   { const k = P.findIndex(q => q.title === "マッチ棒パズル①"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 13, 0, f); } }   // Q.14
+  // 「並び替え」で確定した並び順(window.ORDER)。ここに載っている題名を、この順に Q.1 から並べる。載っていない問題は、そのあとに続く
+  if (window.ORDER && window.ORDER.length) {
+    const head = P.slice(0, NI), rest = P.slice(NI), used = new Set(), out = [];
+    window.ORDER.forEach(t => { const k = rest.findIndex((q, i) => q.title === t && !used.has(i)); if (k >= 0) { used.add(k); out.push(rest[k]); } });
+    rest.forEach((q, i) => { if (!used.has(i)) out.push(q); });
+    P.splice(0, P.length, ...head, ...out);
+  }
   P.forEach((q, i) => { if (!q.no || (i >= NI && /^Q\./.test(q.no))) q.no = `Q.${i - NI + 1}`; }); }
 }
 
