@@ -17,6 +17,10 @@ on:
         description: "投稿せず、動画・サムネイル・説明文だけ作る"
         type: boolean
         default: true
+      force:
+        description: "予約済みでも作り直して、もう一度予約する(古い予約は YouTube Studio で消してください)"
+        type: boolean
+        default: false
 
 concurrency:
   group: post-long
@@ -32,6 +36,7 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ github.token }}
       LAST: ${{ inputs.last }}
+      FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
       DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +55,7 @@ jobs:
           ARGS=""
           [ -n "$LAST" ] && ARGS="$ARGS --last $LAST"
           [ "$DRY" = "true" ] && ARGS="$ARGS --dry-run"
+          [ "$FORCE" = "true" ] && ARGS="$ARGS --force"
           echo "args=$ARGS" >> "$GITHUB_OUTPUT"
           python post_long.py --check $ARGS | tee -a "$GITHUB_OUTPUT"
 
