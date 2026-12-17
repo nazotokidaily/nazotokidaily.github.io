@@ -392,7 +392,7 @@ window.PUZZLES.push(
  steps:["Cが正直者だとすると、AとBは2人ともうそつき。でもAがうそつきなら「Bはうそつき」はうそで、Bは正直者。矛盾だね。","だからCはうそつき。","Bは「Cはうそつき」と言っている。これは本当だから、Bは正直者。","Aは「Bはうそつき」と言っている。これはうそだから、Aはうそつき。正直者はBだけ!"],
  svg:talk([["A","Bは/うそつきだ"],["B","Cは/うそつきだ"],["C","AとBは/2人とも/うそつき"]])},
 
-{no:"Q.7",genre:"マッチ棒",level:4,type:"match",expr:"8+3=7",k:2,sol:"6-3=3",title:"マッチ棒パズル①",
+{no:"Q.7",genre:"マッチ棒",level:3,type:"match",expr:"8+3=7",k:2,sol:"6-3=3",title:"マッチ棒パズル①",
  q:"マッチ棒を2本動かして、正しい式にしてください。\n(マッチ棒をタップで持ち上げ、置きたい場所をタップ)",
  hints:["数字が2つ、記号が1つ変わります。","「+」を「−」にすると、1本あまります。","右の「7」に足すと「3」になる場所があります。"],
  ok:[],ans:"6−3=3",exp:"「8」の右上の1本と「+」の縦の1本を、「7」のまん中と下に動かすと、6−3=3になります。",
@@ -2325,13 +2325,14 @@ Q("合体漢字",5,"バラバラ熟語7",
   // 指定した問題を Q.3〜Q.7 に並べる(Q.3 から順に)
   ["肖像画の男","にせ札と靴屋","誕生月が同じ2人","急に変わる数の列","6本のマッチで三角形4つ"].forEach((t, j) => {
     const k = P.findIndex(q => q.title === t); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 2 + j, 0, f); } });
-  // Q.1〜Q.13 は確定(順番を変えない)。Q.8=3Lと5Lの水 / Q.9=3匹めの子ども / Q.10=男の子はいる? / Q.11=くさりの輪 / Q.12=バラバラ熟語1(天下一品) / Q.13=3人のぼうし
+  // Q.1〜Q.14 は確定(順番を変えない)。Q.8=3Lと5Lの水 / Q.9=3匹めの子ども / Q.10=男の子はいる? / Q.11=くさりの輪 / Q.12=バラバラ熟語1(天下一品) / Q.13=3人のぼうし / Q.14=マッチ棒パズル①
   { const k = P.findIndex(q => q.title === "3Lと5Lの水"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 7, 0, f); } }
   { const k = P.findIndex(q => q.title === "3匹めの子ども"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 8, 0, f); } }
   { const k = P.findIndex(q => q.title === "男の子はいる?"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 9, 0, f); } }
   { const k = P.findIndex(q => q.title === "くさりの輪"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 10, 0, f); } }   // Q.11
   { const k = P.findIndex(q => q.title === "バラバラ熟語1"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 11, 0, f); } }   // Q.12
   { const k = P.findIndex(q => q.title === "3人のぼうし"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 12, 0, f); } }   // Q.13
+  { const k = P.findIndex(q => q.title === "マッチ棒パズル①"); if (k >= 0) { const [f] = P.splice(k, 1); P.splice(NI + 13, 0, f); } }   // Q.14
   P.forEach((q, i) => { if (!q.no || (i >= NI && /^Q\./.test(q.no))) q.no = `Q.${i - NI + 1}`; }); }
 }
 
