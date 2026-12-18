@@ -1175,14 +1175,14 @@ function reorderPage(){
   let ord=[];for(let i=NI;i<BASE;i++)ord.push(i);
   const titles=ord.map(i=>P[i].title);
   const dup=titles.filter((t,i)=>titles.indexOf(t)!==i);
-  const fixedN=lock-NI;
+  const fixedN0=lock-NI,minFixed=Math.max(0,realR-NI);let fixedN=fixedN0;   // fixedN: 先頭から何問ロックしているか。minFixed:公開ずみ(ロック解除できない)
   const stars=i=>"★".repeat(P[i].level||1);
-  const row=(i,k)=>`<li class="rrow${k<fixedN?" lk":""}" data-k="${k}">${k<fixedN?"":'<span class="rh" aria-hidden="true">≡</span>'}<span class="rn">Q.${k+1}</span><button type="button" class="rt" data-a="see" data-i="${i}">${esc(P[i].title)} <small>${stars(i)}</small></button>${k<fixedN?'<span class="rl">🔒</span>':`<span class="rb"><button type="button" data-a="up" aria-label="上へ">↑</button><button type="button" data-a="dn" aria-label="下へ">↓</button><button type="button" data-a="to">番号</button></span>`}</li>`;
-  const draw=()=>{$("#rlist").innerHTML=ord.map(row).join("");$("#rdirty").hidden=ord.every((v,k)=>v===NI+k)};
+  const row=(i,k)=>`<li class="rrow${k<fixedN?" lk":""}" data-k="${k}">${k<fixedN?"":'<span class="rh" aria-hidden="true">≡</span>'}<span class="rn">Q.${k+1}</span><button type="button" class="rt" data-a="see" data-i="${i}">${esc(P[i].title)} <small>${stars(i)}</small></button>${k<fixedN?(k<minFixed?'<span class="rl">🔒</span>':'<button type="button" class="rlk" data-a="unlk" aria-label="ここからロックをはずす">🔒</button>'):`<span class="rb"><button type="button" class="rlk" data-a="lk" aria-label="ここまでをロックする">🔓</button><button type="button" data-a="up" aria-label="上へ">↑</button><button type="button" data-a="dn" aria-label="下へ">↓</button><button type="button" data-a="to">番号</button></span>`}</li>`;
+  const draw=()=>{$("#rlist").innerHTML=ord.map(row).join("");$("#rdirty").hidden=ord.every((v,k)=>v===NI+k)&&fixedN===fixedN0};
   app.innerHTML=`<section class="sec doc"><h1 class="ph1">並び替え(プレビュー専用)</h1>
-  <p class="sample">過去問の順番を入れ替えられます。🔒の問題(確定ずみ・公開ずみ)は動かせません。入れ替えたあと「確定」を押すと、実際のサイトの並び順も変わります。問題の名前を押すと、中身を確認できます。≡をつかんで上下に動かすと移動できます(パソコンは行のどこでもつかめます)。</p>
+  <p class="sample">過去問の順番を入れ替えられます。🔒の問題(確定ずみ・公開ずみ)は動かせません。🔓を押すと「ここまでをロック」、🔒を押すと「ここからロックをはずす」ができます(公開ずみの問題は、はずせません)。入れ替えたあと「確定」を押すと、実際のサイトの並び順も変わります。問題の名前を押すと、中身を確認できます。≡をつかんで上下に動かすと移動できます(パソコンは行のどこでもつかめます)。</p>
   ${dup.length?`<p class="sample" style="color:#d9473f">同じタイトルの問題があります(${esc(dup.join("、"))})。並び替えはできません。</p>`:""}
-  <style>.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);margin:4px 0;list-style:none}.rrow.lk{opacity:.55}.rn{font-weight:900;min-width:52px}.rt{flex:1;font:inherit;font-weight:700;text-align:left;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer;text-decoration:underline dotted}.rt small{color:#f2a900;font-weight:900}.rb{display:flex;gap:4px}.rb button{min-width:40px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:900;cursor:pointer}.rrow.mv{background:#fff6cf}.rh{touch-action:none;cursor:grab;font-size:22px;font-weight:900;padding:4px 8px;margin:-4px 0 -4px -4px;user-select:none;-webkit-user-select:none}.rrow:not(.lk){cursor:grab}.rrow.drag{background:#fff6cf;border-color:var(--ink);box-shadow:0 8px 20px #0b395450;cursor:grabbing;position:relative;z-index:2}#rlist{padding:0;margin:8px 0;overflow-anchor:none}@media(max-width:520px){.rrow{gap:4px;padding:6px 4px}.rb [data-a=up],.rb [data-a=dn]{display:none}.rn{min-width:46px}}</style>
+  <style>.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);margin:4px 0;list-style:none}.rrow.lk{opacity:.55}.rlk{min-width:40px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;cursor:pointer}.rrow.lk .rlk{margin-left:auto}.rn{font-weight:900;min-width:52px}.rt{flex:1;font:inherit;font-weight:700;text-align:left;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer;text-decoration:underline dotted}.rt small{color:#f2a900;font-weight:900}.rb{display:flex;gap:4px}.rb button{min-width:40px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:#fff;font-weight:900;cursor:pointer}.rrow.mv{background:#fff6cf}.rh{touch-action:none;cursor:grab;font-size:22px;font-weight:900;padding:4px 8px;margin:-4px 0 -4px -4px;user-select:none;-webkit-user-select:none}.rrow:not(.lk){cursor:grab}.rrow.drag{background:#fff6cf;border-color:var(--ink);box-shadow:0 8px 20px #0b395450;cursor:grabbing;position:relative;z-index:2}#rlist{padding:0;margin:8px 0;overflow-anchor:none}@media(max-width:520px){.rrow{gap:4px;padding:6px 4px}.rb [data-a=up],.rb [data-a=dn]{display:none}.rn{min-width:46px}}</style>
   <div id="rdirty" hidden class="sample" style="font-weight:900">並び順が変わっています。まだ確定していません。</div>
   <div style="position:sticky;top:150px;z-index:3;background:var(--bg,#e9f7fc);padding:6px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="sbtn" id="rok" type="button">確定する</button><button class="sbtn" id="rreset" type="button">もとにもどす</button><p id="rmsg" class="sample" aria-live="polite" style="flex-basis:100%;margin:0;font-weight:900"></p></div>
   <details class="sample" id="rtokBox"><summary>書き込み用のトークン(はじめの1回だけ)</summary>
@@ -1201,6 +1201,8 @@ function reorderPage(){
     document.body.appendChild(d)};
   $("#rlist").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const k=+b.closest(".rrow").dataset.k,a=b.dataset.a;
     if(a==="see")see(+b.dataset.i,`Q.${k+1}`);
+    else if(a==="lk"){fixedN=k+1;draw();msg("Q.1〜Q."+fixedN+" をロックしました(確定を押すと保存されます)")}
+    else if(a==="unlk"){fixedN=k;draw();msg("Q."+(k+1)+" 以降のロックをはずしました(確定を押すと保存されます)")}
     else if(a==="up")move(k,k-1);else if(a==="dn")move(k,k+1);
     else{const v=prompt(`Q.${k+1}「${P[ord[k]].title}」を、何番に移しますか?(${fixedN+1}〜${N})`,String(k+1));if(v===null)return;const n=parseInt(v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)));if(n>=fixedN+1&&n<=N)move(k,n-1);else msg("番号は"+(fixedN+1)+"〜"+N+"の間で入れてね")}};
   // つかんで移動(指は≡から、マウスは行のどこからでも)
@@ -1228,7 +1230,7 @@ function reorderPage(){
   const b64e=t=>{const u=new TextEncoder().encode(t);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
   $("#rok").onclick=async()=>{
     if(dup.length)return msg("同じタイトルの問題があるので、確定できません");
-    if(ord.every((v,k)=>v===NI+k))return msg("並び順は変わっていません");
+    if(ord.every((v,k)=>v===NI+k)&&fixedN===fixedN0)return msg("並び順もロックも変わっていません");
     let tok="";try{tok=localStorage.getItem("nazo-gh-token")||""}catch(e){}
     if(!tok){$("#rtokBox").open=true;$("#rtokBox").scrollIntoView({block:"center"});$("#rtok").focus({preventScroll:true});alert("まだ確定されていません。先に、書き込み用のトークンを貼って「保存」を押してください。");return msg("先に、書き込み用のトークンを保存してください")}
     if(!confirm("この並び順で確定します。実際のサイトの順番も変わります。よろしいですか?"))return;
@@ -1241,7 +1243,7 @@ function reorderPage(){
       const pz=await get("puzzles.js");
       const re=/\/\*ORDER\*\/[^\n]*?\/\*ENDORDER\*\//;
       if(!re.test(pz.text))throw new Error("puzzles.js に並び順の場所が見つかりません");
-      await put("puzzles.js",pz.text.replace(re,()=>"/*ORDER*/window.ORDER = "+JSON.stringify(list)+";/*ENDORDER*/"),pz.sha,"並び替えを確定(プレビューの画面から)");
+      await put("puzzles.js",pz.text.replace(re,()=>"/*ORDER*/window.ORDER = "+JSON.stringify(list)+";window.ORDER_LOCK = "+fixedN+";/*ENDORDER*/"),pz.sha,"並び替えを確定(プレビューの画面から)");
       const sw=await get("sw.js");
       const m=sw.text.match(/nazo-v(\d+)/);
       if(m)await put("sw.js",sw.text.replace(/nazo-v\d+/,"nazo-v"+(+m[1]+1)),sw.sha,"sw.js のバージョンを上げる(並び替え)");
@@ -1353,7 +1355,7 @@ function route(){
 // ===== プレビューモード(運営者用):URLに ?preview=合言葉 を付けて開くと、この端末だけ未公開の問題も見られる。?preview=off でやめる =====
 function previewBar(){let b=$("#pvbar");if(!ST.preview){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="pvbar";b.className="pvbar";b.innerHTML=`<span>プレビュー中(この端末だけ、未公開の問題も表示)</span><a class="sbtn" href="#reorder" style="min-height:32px;padding:0 12px;color:#fff;border-color:#fff">並び替え</a><button type="button" id="pvoff">やめる</button>`;document.querySelector("header").after(b)}}
-document.addEventListener("click",e=>{if(e.target.closest("#pvoff")){delete ST.preview;save();previewBar();route()}});
+document.addEventListener("click",e=>{if(e.target.closest("#pvoff")){if(!confirm("プレビューをやめますか?\n(この端末で、未公開の問題が見えなくなります)"))return;delete ST.preview;save();previewBar();route()}});
 async function previewCheck(){
   const k=new URLSearchParams(location.search).get("preview");if(k===null)return;
   if(k==="off")delete ST.preview;
