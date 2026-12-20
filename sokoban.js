@@ -210,10 +210,10 @@ window.sokoListPage=function(){
   document.title="倉庫番パズル | 毎日ナゾ解き";
   const r=rec();
   NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1 hc">倉庫番パズル<span class="cnt"><b>${cleared()}</b>/${N}</span></h1>
-  <p class="pnote">荷物を押して、光る目印の上に全部のせるパズルです。集めた★:${starSum()}/${N*3}</p>
-  <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${(()=>{const M=parse(l);return thumbSVG(M);void((M.hasA+M.hasP+M.hasI>1)?`<span class="tag" style="background:#ff5e3a">ミックス</span>`:M.hasI?`<span class="tag" style="background:#0ea5e9">氷</span>`:M.hasA?`<span class="tag" style="background:#3b82f6">一方通行</span>`:M.hasP?`<span class="tag" style="background:#a35cff">ワープ</span>`:"")})()}<span class="no">${i+1}</span><small class="${x&&x.s?"":"none"}">${x&&x.s?sk(x.s):"☆☆☆"}</small></a>`}).join("")}</div>
+  <p class="pnote">荷物を押して、光る目印の上に全部のせるパズルです。クリアした面にはチェックがつきます。</p>
+  <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${(()=>{const M=parse(l);return thumbSVG(M);void((M.hasA+M.hasP+M.hasI>1)?`<span class="tag" style="background:#ff5e3a">ミックス</span>`:M.hasI?`<span class="tag" style="background:#0ea5e9">氷</span>`:M.hasA?`<span class="tag" style="background:#3b82f6">一方通行</span>`:M.hasP?`<span class="tag" style="background:#a35cff">ワープ</span>`:"")})()}<span class="no">${i+1}</span></a>`}).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。少ない手数でクリアするほど★が増えます。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>一方通行の床</b>(青い矢印):矢印の向きにしか進めません。荷物も同じです。</li><li><b>ワープ床</b>(うずまき):のると、同じ色のワープ床に飛びます。荷物はワープできません。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li></ul>
+  <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>一方通行の床</b>(青い矢印):矢印の向きにしか進めません。荷物も同じです。</li><li><b>ワープ床</b>(うずまき):のると、同じ色のワープ床に飛びます。荷物はワープできません。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`;
 };
 
@@ -231,8 +231,8 @@ window.sokoPlay=function(n){
     const best=r0();
     NZ().app.innerHTML=`<section class="sec doc">
     <nav class="pager top sk-pg">${n>1?`<a class="sbtn" href="#soko-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#soko">倉庫番パズル一覧</a>${n<N?`<a class="sbtn" href="#soko-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
-    <h1 class="ph1 hc">ステージ ${n}${r0()&&r0().s?`<span class="cnt" style="color:#d99a00">${sk(r0().s)}</span>`:""}</h1>
-    <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="skM">0</b></div><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div><div class="sk-stat gold"><small>${best&&best.s?"ベスト":"★3の目安"}</small><b>${best&&best.s?best.b:star3(L.best)}手</b></div></div>
+    <h1 class="ph1 hc">ステージ ${n}${r0()&&r0().s?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
+    <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="skM">0</b></div><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div><div class="sk-stat gold"><small>最短手数</small><b>${L.best}手</b></div></div>
     <div class="sk-frame"><div class="sk-stage" id="skSt" style="aspect-ratio:${W}/${H}">${bgSVG(M)}
       ${bx.map((b,i)=>`<div class="sk-obj sk-box snap" data-i="${i}">${CRATE}${SPARK}</div>`).join("")}
       <div class="sk-obj sk-moka snap" id="skMk"><div class="face" id="skFace"><div class="bob" id="skBob">${moka("normal")}</div></div></div>
@@ -267,13 +267,13 @@ window.sokoPlay=function(n){
     const $=NZ().$,s=starsFor(moves,L.best),o=r0()||{};
     setMood("happy");$("#skMk").classList.add("win");
     const stg=$("#skSt"),w=document.createElement("div");w.className="sk-win";
-    w.innerHTML=`<div class="stars">${[1,2,3].map(k=>`<span class="${k<=s?"on":""}">★</span>`).join("")}</div><b>CLEAR!</b>`;stg.appendChild(w);
+    w.innerHTML=`<b>CLEAR!</b>`;stg.appendChild(w);
     const cols=["#ffd34d","#ff5e3a","#7ff3ff","#6ccf9a","#ff8fb1","#fff"];
     for(let k=0;k<36;k++){const c=document.createElement("i");c.className="sk-cf";c.style.left=Math.random()*100+"%";c.style.background=cols[k%cols.length];c.style.animationDuration=(1.4+Math.random()*1.4)+"s";c.style.animationDelay=Math.random()*.5+"s";stg.appendChild(c)}
     const mini=$("#skMini");if(mini)mini.innerHTML=moka("happy");
-    say=isNew?"やったね!はじめてのクリアで1ポイントゲット!":s===3?"すごい!最短クラスの手数だよ!":"クリア!もっと少ない手数もねらってみてね。";
+    say=isNew?"やったね!はじめてのクリアで1ポイントゲット!":moves<=L.best?"すごい!最短手数でクリアだよ!":"クリア!よくできたね!";
     $("#skSay").textContent=say;
-    $("#skClr").innerHTML=`<div class="sk-clear" role="status"><p style="font-size:22px;color:#d99a00;letter-spacing:3px">${sk(s)}</p><p>${moves}手でクリア(★3は${star3(L.best)}手以内)</p>${o.b&&o.b<moves?`<p>ベスト:${o.b}手</p>`:""}
+    $("#skClr").innerHTML=`<div class="sk-clear" role="status"><p style="font-size:20px;color:var(--ok)">クリア!</p><p>${moves}手でクリア(最短は${L.best}手)</p>${o.b&&o.b<moves?`<p>ベスト:${o.b}手</p>`:""}
       <div class="sk-acts">${n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#soko-${n+1}">つぎの面へ ›</a>`:""}<button class="sbtn" id="skAgain">もう一度</button><a class="sbtn" href="#soko">面の一覧</a></div></div>`;
     $("#skAgain").onclick=()=>{reset();view()};
     $("#skUn").disabled=true;
@@ -349,7 +349,7 @@ window.sokoPlay=function(n){
     reset();view();const $=NZ().$;say="最短手数の手順を探しているよ…";setMood("think");upd();
     setTimeout(()=>{const seq=solveOpt(M.box,M.p);if(!seq){say="手順が見つからなかった…";setMood("puzzled");upd();return}
       say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();const b=$("#skAuto");if(b)b.textContent="■ 止める";if(b)b.onclick=()=>{clearTimeout(autoT);autoT=null;reset();view()};
-      let i=0;const go=()=>{if(!location.hash.startsWith("#soko-")||won||i>=seq.length){autoT=null;return}
+      let i=0;const go=()=>{if(!location.hash.startsWith("#soko-")||won||i>=seq.length){autoT=null;const b2=$("#skAuto");if(b2){b2.textContent="▶ 最短手数で自動で解く(プレビュー)";b2.onclick=auto}return}
         const pp=p;step(seq[i++]);const n=Math.abs(p%W-pp%W)+Math.abs(Math.floor(p/W)-Math.floor(pp/W));autoT=setTimeout(go,Math.max(170,n*75+90))};
       autoT=setTimeout(go,500)},30)};
   const hint=()=>{
