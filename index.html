@@ -1172,19 +1172,22 @@ function transferPage(){
 const GH_REPO="nazotokidaily/nazotokidaily.github.io";
 function reorderPage(){
   document.title="並び替え | 毎日ナゾ解き";
-  const NI=INTRO(),N=BASE-NI;
+  const NI=INTRO();
   const realR=(()=>{const d=Math.round((today()-day0)/864e5);return d<0?Math.min(BASE,FIRST-1):Math.min(BASE,FIRST+d)})();
   const lock=Math.max(NI+(S.lockedCount||0),realR);          // これより前(確定・公開ずみ)は動かせない
   let ord=[];for(let i=NI;i<BASE;i++)ord.push(i);
+  const ordAll=ord.slice();let trash=[];const gone=window.REMOVED_PZ||[];const undel=new Set();   // trash:いま削除予定にした問題 / gone:すでに削除ずみ / undel:戻す予定の削除ずみ
   const titles=ord.map(i=>P[i].title);
   const dup=titles.filter((t,i)=>titles.indexOf(t)!==i);
   const fixedN0=lock-NI,minFixed=Math.max(0,realR-NI);let fixedN=fixedN0;   // fixedN: 先頭から何問ロックしているか。minFixed:公開ずみ(ロック解除できない)
   const lv0={},lv={};for(let i=NI;i<BASE;i++)lv0[i]=lv[i]=P[i].level||1;   // 難易度(★の数):もとの値と、いま画面で変えた値
   const lvChanged=()=>ord.some(i=>lv[i]!==lv0[i]);
-  const row=(i,k)=>`<li class="rrow${k<fixedN?" lk":""}" data-k="${k}">${k<fixedN?"":'<span class="rh" aria-hidden="true">≡</span>'}<span class="rn">Q.${k+1}</span><button type="button" class="rt" data-a="see" data-i="${i}">${esc(P[i].title)}</button><button type="button" class="rlk rlv" data-a="lv" data-i="${i}" aria-label="難易度を変える">★${lv[i]}</button>${k<fixedN?(k<minFixed?'<span class="rl">🔒</span>':'<button type="button" class="rlk" data-a="unlk" aria-label="ここからロックをはずす">🔒</button>'):`<span class="rb"><button type="button" class="rlk" data-a="lk" aria-label="ここまでをロックする">🔓</button><button type="button" data-a="up" aria-label="上へ">↑</button><button type="button" data-a="dn" aria-label="下へ">↓</button><button type="button" data-a="to">番号</button></span>`}</li>`;
-  const draw=()=>{$("#rlist").innerHTML=ord.map(row).join("");$("#rdirty").hidden=ord.every((v,k)=>v===NI+k)&&fixedN===fixedN0&&!lvChanged()};
+  const row=(i,k)=>`<li class="rrow${k<fixedN?" lk":""}" data-k="${k}">${k<fixedN?"":'<span class="rh" aria-hidden="true">≡</span>'}<span class="rn">Q.${k+1}</span><button type="button" class="rt" data-a="see" data-i="${i}">${esc(P[i].title)}</button><button type="button" class="rlk rlv" data-a="lv" data-i="${i}" aria-label="難易度を変える">★${lv[i]}</button>${k<fixedN?(k<minFixed?'<span class="rl">🔒</span>':'<button type="button" class="rlk" data-a="unlk" aria-label="ここからロックをはずす">🔒</button>'):`<span class="rb"><button type="button" class="rlk" data-a="lk" aria-label="ここまでをロックする">🔓</button><button type="button" data-a="up" aria-label="上へ">↑</button><button type="button" data-a="dn" aria-label="下へ">↓</button><button type="button" data-a="to">番号</button><button type="button" data-a="del" aria-label="削除する">🗑</button></span>`}</li>`;
+  const changed=()=>!(ord.length===ordAll.length&&ord.every((v,k)=>v===ordAll[k])&&fixedN===fixedN0&&!lvChanged()&&!trash.length&&!undel.size);
+  const drawTrash=()=>{const box=$("#rtrash");const items=[...trash.map(i=>`<li class="rrow"><span class="rt">${esc(P[i].title)} <small>削除予定</small></span><button type="button" class="rlk" data-a="undo" data-i="${i}">もどす</button></li>`),...gone.map((q,j)=>`<li class="rrow${undel.has(q.title)?"":" lk"}"><span class="rt">${esc(q.title)} <small>${undel.has(q.title)?"戻す予定":"削除ずみ"}</small></span><button type="button" class="rlk" data-a="${undel.has(q.title)?"keepdel":"undel"}" data-j="${j}">${undel.has(q.title)?"やめる":"もどす"}</button></li>`)];box.innerHTML=items.length?`<h2 style="font-size:16px;margin:16px 0 4px">削除した問題</h2><ul style="padding:0;margin:0">${items.join("")}</ul>`:""};
+  const draw=()=>{$("#rlist").innerHTML=ord.map(row).join("");drawTrash();$("#rdirty").hidden=!changed()};
   app.innerHTML=`<section class="sec doc"><h1 class="ph1">並び替え(プレビュー専用)</h1>
-  <p class="sample">過去問の順番を入れ替えられます。🔒の問題(確定ずみ・公開ずみ)は動かせません。★の数字を押すと、難易度が変わります(★1→★5→★1…)。🔓を押すと「ここまでをロック」、🔒を押すと「ここからロックをはずす」ができます(公開ずみの問題は、はずせません)。入れ替えたあと「確定」を押すと、実際のサイトの並び順も変わります。問題の名前を押すと、中身を確認できます。≡をつかんで上下に動かすと移動できます(パソコンは行のどこでもつかめます)。</p>
+  <p class="sample">過去問の順番を入れ替えられます。🔒の問題(確定ずみ・公開ずみ)は動かせません。★の数字を押すと、難易度が変わります(★1→★5→★1…)。🗑を押すと、その問題を削除します(確定するまでは「削除した問題」から戻せます)。🔓を押すと「ここまでをロック」、🔒を押すと「ここからロックをはずす」ができます(公開ずみの問題は、はずせません)。入れ替えたあと「確定」を押すと、実際のサイトの並び順も変わります。問題の名前を押すと、中身を確認できます。≡をつかんで上下に動かすと移動できます(パソコンは行のどこでもつかめます)。</p>
   ${dup.length?`<p class="sample" style="color:#d9473f">同じタイトルの問題があります(${esc(dup.join("、"))})。並び替えはできません。</p>`:""}
   <style>.rrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border:2px solid var(--line);border-radius:12px;background:var(--card);margin:4px 0;list-style:none}.rrow.lk{opacity:.55}.rlv{color:#f2a900;font-weight:900;min-width:48px}.rlk{min-width:40px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}.rrow.lk .rlk{margin-left:auto}.rn{font-weight:900;min-width:52px}.rt{flex:1;font:inherit;font-weight:700;text-align:left;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer;text-decoration:underline dotted}.rt small{color:#f2a900;font-weight:900}.rb{display:flex;gap:4px}.rb button{min-width:40px;min-height:36px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font-weight:900;cursor:pointer}.rrow.mv{background:#fff6cf;color:#0b3954}.rh{touch-action:none;cursor:grab;font-size:22px;font-weight:900;padding:4px 8px;margin:-4px 0 -4px -4px;user-select:none;-webkit-user-select:none}.rrow:not(.lk){cursor:grab}.rrow.drag{background:#fff6cf;color:#0b3954;border-color:var(--ink);box-shadow:0 8px 20px #0b395450;cursor:grabbing;position:relative;z-index:2}#rlist{padding:0;margin:8px 0;overflow-anchor:none}@media(max-width:520px){.rrow{gap:4px;padding:6px 4px}.rb [data-a=up],.rb [data-a=dn]{display:none}.rn{min-width:46px}}</style>
   <div id="rdirty" hidden class="sample" style="font-weight:900">並び順が変わっています。まだ確定していません。</div>
@@ -1192,11 +1195,11 @@ function reorderPage(){
   <details class="sample" id="rtokBox"><summary>書き込み用のトークン(はじめの1回だけ)</summary>
    <p>GitHub の Settings → Developer settings → Fine-grained tokens で、このリポジトリだけに <b>Contents: Read and write</b> をつけたトークンを作って貼ってください。この端末の中にだけ保存されます。</p>
    <p style="display:flex;gap:8px;flex-wrap:wrap"><input id="rtok" type="password" placeholder="github_pat_..." style="flex:1;min-width:200px;min-height:40px;border:2px solid var(--line);border-radius:10px;padding:0 10px"><button class="sbtn" id="rtokSave" type="button">保存</button><button class="sbtn" id="rtokDel" type="button">削除</button></p></details>
-  <ul id="rlist"></ul>
+  <ul id="rlist"></ul><div id="rtrash"></div>
   <p><a class="sbtn" href="#archive">過去問一覧へ</a></p></section>`;
   draw();
   const msg=t=>{$("#rmsg").textContent=t};
-  const move=(k,to)=>{if(k<fixedN||to<fixedN||to>=N||to===k)return;const [v]=ord.splice(k,1);ord.splice(to,0,v);draw();const e=$(`#rlist .rrow[data-k="${to}"]`);if(e){e.classList.add("mv");e.scrollIntoView({block:"center"})}};
+  const move=(k,to)=>{if(k<fixedN||to<fixedN||to>=ord.length||to===k)return;const [v]=ord.splice(k,1);ord.splice(to,0,v);draw();const e=$(`#rlist .rrow[data-k="${to}"]`);if(e){e.classList.add("mv");e.scrollIntoView({block:"center"})}};
   // 問題の名前を押すと、その問題のページを重ねて表示する(入れ替え中の順番は消えない)
   const see=(i,label)=>{const d=document.createElement("div");d.className="admodal";
     d.innerHTML=`<div role="dialog" aria-modal="true" aria-label="問題の確認" style="display:flex;flex-direction:column;gap:6px;width:min(640px,100%);height:100%"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-radius:12px;padding:6px 10px"><b>${esc(label)} ${esc(P[i].title)}</b><button class="sbtn" type="button" data-x="close">とじる</button></div><iframe src="./#q-${i+1}" title="問題の確認" style="flex:1;width:100%;border:0;border-radius:12px;background:var(--card)"></iframe></div>`;
@@ -1206,10 +1209,11 @@ function reorderPage(){
   $("#rlist").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const k=+b.closest(".rrow").dataset.k,a=b.dataset.a;
     if(a==="see")see(+b.dataset.i,`Q.${k+1}`);
     else if(a==="lv"){const i=+b.dataset.i;lv[i]=lv[i]%5+1;b.textContent="★"+lv[i];$("#rdirty").hidden=false;msg("「"+P[i].title+"」を★"+lv[i]+"にしました(確定を押すと保存されます)")}
+    else if(a==="del"){const i=ord[k];if(!confirm("「"+P[i].title+"」を削除しますか?\n(確定を押すまで、サイトには反映されません。あとから「削除した問題」でもどせます)"))return;ord.splice(k,1);trash.push(i);draw();msg("「"+P[i].title+"」を削除予定にしました(確定を押すと反映されます)")}
     else if(a==="lk"){fixedN=k+1;draw();msg("Q.1〜Q."+fixedN+" をロックしました(確定を押すと保存されます)")}
     else if(a==="unlk"){fixedN=k;draw();msg("Q."+(k+1)+" 以降のロックをはずしました(確定を押すと保存されます)")}
     else if(a==="up")move(k,k-1);else if(a==="dn")move(k,k+1);
-    else{const v=prompt(`Q.${k+1}「${P[ord[k]].title}」を、何番に移しますか?(${fixedN+1}〜${N})`,String(k+1));if(v===null)return;const n=parseInt(v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)));if(n>=fixedN+1&&n<=N)move(k,n-1);else msg("番号は"+(fixedN+1)+"〜"+N+"の間で入れてね")}};
+    else{const v=prompt(`Q.${k+1}「${P[ord[k]].title}」を、何番に移しますか?(${fixedN+1}〜${ord.length})`,String(k+1));if(v===null)return;const n=parseInt(v.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)));if(n>=fixedN+1&&n<=ord.length)move(k,n-1);else msg("番号は"+(fixedN+1)+"〜"+ord.length+"の間で入れてね")}};
   // つかんで移動(指は≡から、マウスは行のどこからでも)
   $("#rlist").onpointerdown=e=>{
     const li=e.target.closest(".rrow");
@@ -1227,7 +1231,11 @@ function reorderPage(){
     addEventListener("pointermove",onMove,{passive:false});addEventListener("pointerup",onEnd);addEventListener("pointercancel",onEnd);
     if(e.pointerType==="mouse")e.preventDefault();
   };
-  $("#rreset").onclick=()=>{ord=[];for(let i=NI;i<BASE;i++)ord.push(i);draw();msg("もとにもどしました")};
+  $("#rtrash").onclick=e=>{const b=e.target.closest("button[data-a]");if(!b)return;const a=b.dataset.a;
+    if(a==="undo"){const i=+b.dataset.i;trash=trash.filter(x=>x!==i);ord.push(i)}
+    else{const t=gone[+b.dataset.j].title;if(a==="undel")undel.add(t);else undel.delete(t)}
+    draw()};
+  $("#rreset").onclick=()=>{ord=ordAll.slice();trash=[];undel.clear();for(const i of ord)lv[i]=lv0[i];fixedN=fixedN0;draw();msg("もとにもどしました")};
   $("#rtok").value="";try{if(localStorage.getItem("nazo-gh-token"))$("#rtok").placeholder="(保存ずみ)";else $("#rtokBox").open=true}catch(e){}
   $("#rtokSave").onclick=()=>{const v=$("#rtok").value.trim();if(!v)return;try{localStorage.setItem("nazo-gh-token",v);$("#rtok").value="";$("#rtok").placeholder="(保存ずみ)";msg("トークンを保存しました")}catch(e){msg("保存できませんでした")}};
   $("#rtokDel").onclick=()=>{try{localStorage.removeItem("nazo-gh-token")}catch(e){}$("#rtok").placeholder="github_pat_...";msg("トークンを削除しました")};
@@ -1235,7 +1243,7 @@ function reorderPage(){
   const b64e=t=>{const u=new TextEncoder().encode(t);let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
   $("#rok").onclick=async()=>{
     if(dup.length)return msg("同じタイトルの問題があるので、確定できません");
-    if(ord.every((v,k)=>v===NI+k)&&fixedN===fixedN0&&!lvChanged())return msg("並び順・ロック・難易度は変わっていません");
+    if(!changed())return msg("並び順・ロック・難易度・削除は変わっていません");
     let tok="";try{tok=localStorage.getItem("nazo-gh-token")||""}catch(e){}
     if(!tok){$("#rtokBox").open=true;$("#rtokBox").scrollIntoView({block:"center"});$("#rtok").focus({preventScroll:true});alert("まだ確定されていません。先に、書き込み用のトークンを貼って「保存」を押してください。");return msg("先に、書き込み用のトークンを保存してください")}
     if(!confirm("この並び順で確定します。実際のサイトの順番も変わります。よろしいですか?"))return;
@@ -1246,10 +1254,11 @@ function reorderPage(){
       const put=async(p,text,sha,m)=>{const r=await fetch(api+p,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:m,content:b64e(text),sha,branch:"main"})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(p+" を書けませんでした("+r.status+(j.message?" "+j.message:"")+")")}};
       const list=ord.map(i=>P[i].title);
       const levels={...(window.LEVELS||{})};ord.forEach(i=>{if(lv[i]!==lv0[i])levels[P[i].title]=lv[i]});
+      const removed=[...(window.REMOVED||[]).filter(t=>!undel.has(t)),...trash.map(i=>P[i].title)];
       const pz=await get("puzzles.js");
       const re=/\/\*ORDER\*\/[^\n]*?\/\*ENDORDER\*\//;
       if(!re.test(pz.text))throw new Error("puzzles.js に並び順の場所が見つかりません");
-      await put("puzzles.js",pz.text.replace(re,()=>"/*ORDER*/window.ORDER = "+JSON.stringify(list)+";window.ORDER_LOCK = "+fixedN+";window.LEVELS = "+JSON.stringify(levels)+";/*ENDORDER*/"),pz.sha,"並び替えを確定(プレビューの画面から)");
+      await put("puzzles.js",pz.text.replace(re,()=>"/*ORDER*/window.ORDER = "+JSON.stringify(list)+";window.ORDER_LOCK = "+fixedN+";window.LEVELS = "+JSON.stringify(levels)+";window.REMOVED = "+JSON.stringify(removed)+";/*ENDORDER*/"),pz.sha,"並び替えを確定(プレビューの画面から)");
       const sw=await get("sw.js");
       const m=sw.text.match(/nazo-v(\d+)/);
       if(m)await put("sw.js",sw.text.replace(/nazo-v\d+/,"nazo-v"+(+m[1]+1)),sw.sha,"sw.js のバージョンを上げる(並び替え)");
