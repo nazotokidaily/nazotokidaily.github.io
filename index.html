@@ -1331,7 +1331,7 @@ function loginBonus(){
   d.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="ログインボーナス"><div class="mcat">${CHARA("happy",1)}</div><h2>ログインボーナス!</h2>
   <p><b style="font-size:22px">+${got}ポイント</b><br>${bonus?`3日連続ボーナスの+2ポイントも入ったよ!`:`毎日あそびに来てくれてありがとう!`}</p>
   <p style="font-size:14px">いま${n}日連続${bonus?"":`。あと${left}日つづけて来ると、+2ポイント`}</p>
-  <div class="mrow"><button class="btn" data-x="close">やったー</button></div></div>`;
+  <div class="mrow"><button class="btn" data-x="close">ポイントを獲得</button></div></div>`;
   document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest('[data-x="close"]'))d.remove()});
 }
 function showInstBar(){
