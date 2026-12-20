@@ -1,40 +1,34 @@
 window.SOKO=[
 {"g": ["######", "#.   #", "###@ #", "# $  #", "#    #", "######"], "best": 14},
-{"g": ["######", "##.  #", "#@$ ##", "##   #", "##   #", "######"], "best": 15},
-{"g": ["######", "#   .#", "# @# #", "#  $ #", "#  # #", "######"], "best": 22},
 {"g": ["#######", "###.  #", "# $  .#", "# $# ##", "# @  ##", "#######"], "best": 28},
-{"g": ["#######", "#.  ###", "# $#  #", "#     #", "#  #$.#", "#@    #", "#######"], "best": 36},
 {"g": ["#######", "#     #", "# $# .#", "#  *$.#", "#@    #", "#######"], "best": 38},
-{"g": ["#######", "# #   #", "#  #  #", "#.$#  #", "#@*.$ #", "#     #", "#######"], "best": 43},
 {"g": ["######", "#    #", "# #$+#", "#   .#", "# $* #", "#  ###", "######"], "best": 50},
-{"g": ["#########", "##   +$ #", "#    #  #", "# #  ## #", "#  ##   #", "# ### $ #", "# $   .##", "#.###  ##", "#########"], "best": 109},
-{"g": ["#########", "#  .    #", "#  $#$###", "# #@$   #", "# ##    #", "#..   ###", "#    ## #", "###     #", "#########"], "best": 105},
-{"g": ["##########", "# ##    ##", "# $  #$$ #", "# #    # #", "# . #.@# #", "# .      #", "#  #  # ##", "##########"], "best": 102},
-{"g": ["##########", "#.###  # #", "#.# # $ @#", "#   #  $ #", "#   # #  #", "#    . $##", "##   #   #", "##########"], "best": 105},
-{"g": ["#########", "#  ## #@#", "# ###.  #", "#  *   ##", "# . $.$ #", "## ###$ #", "#       #", "#   # # #", "# #    ##", "#########"], "best": 103},
-{"g": ["#########", "#   # ..#", "#@$ #$  #", "## $   ##", "## $## ##", "##.     #", "#####  .#", "#########"], "best": 135},
-{"g": ["#########", "#   # . #", "##      #", "#@#$>   #", "# >   # #", "# #v.  ##", "# $  #  #", "# #   < #", "#########"], "best": 62},
-{"g": ["#########", "#       #", "#  #$. .#", "# >  #  #", "### $   #", "#    #  #", "#   #@> #", "#########"], "best": 63},
-{"g": ["########", "# < #. #", "#  @  ##", "#.  #$ #", "#   <  #", "#v#  # #", "# # $  #", "#   #  #", "########"], "best": 66},
-{"g": ["#########", "#    . .#", "# #$ ####", "# $ v # #", "#^$   . #", "#  # # ##", "#   #   #", "# @ ##  #", "#########"], "best": 66},
-{"g": ["##########", "#  ##### #", "## #    .#", "#  #    @#", "#     ## #", "#^$#   #.#", "#    $ # #", "# $  >  .#", "##########"], "best": 72},
-{"g": ["#########", "##      #", "#  $    #", "# #$^   #", "# $    @#", "#  ##   #", "##.<  # #", "##   .  #", "# . ##  #", "#########"], "best": 94},
-{"g": ["#########", "#       #", "### #$# #", "#     .##", "#    #$a#", "#      ##", "#@ a.   #", "#########"], "best": 49},
-{"g": ["#########", "##.# #a #", "#@     ##", "#  #    #", "# #  . ##", "#  $    #", "##$#    #", "## a# # #", "#########"], "best": 51},
-{"g": ["#########", "# .  . a#", "#  #    #", "#     ###", "#b #    #", "# #  #$ #", "# #  $ a#", "# # #@ b#", "#########"], "best": 71},
-{"g": ["########", "# ##  a#", "#a $$  #", "## #   #", "#.##   #", "#   #  #", "#  .   #", "## @#  #", "########"], "best": 62},
-{"g": ["#########", "###a  #.#", "# @   # #", "#     #.#", "##$     #", "# $  #  #", "#a #  ###", "#########"], "best": 55},
-{"g": ["##########", "#       ##", "#     ##a#", "# .    # #", "#   # @$ #", "#  .#   ##", "#  #   . #", "# $ $    #", "# #   a  #", "##########"], "best": 52},
-{"g": ["#########", "#___ #  #", "#_#  @ ##", "#_ . $# #", "#_   $_ #", "#_  ##_##", "#_  . _##", "#   # _ #", "#########"], "best": 48},
-{"g": ["#########", "#_    _##", "#g   #  #", "# ###_ _#", "#_  .B_##", "#  # _B@#", "#    #__#", "#########"], "best": 60},
-{"g": ["########", "# #  _##", "# $_#_ #", "#@ _ B #", "#  _  ##", "# #_####", "# g    #", "#__ .  #", "########"], "best": 65},
-{"g": ["########", "# _____#", "#   .  #", "#.#    #", "#__@##_#", "##    _#", "#_ #$$_#", "#_    ##", "########"], "best": 90},
-{"g": ["##########", "#   #    #", "#_ #@# $ #", "#  # B_# #", "## _# $  #", "#  _#   _#", "#  ____###", "#  _  #_ #", "#  g . . #", "##########"], "best": 83},
-{"g": ["##########", "#  _ ## ##", "#  __ #  #", "# #__ _g_#", "# ___.#. #", "# __  #  #", "# _$##  ##", "# _ $_B_ #", "#  # @#  #", "##########"], "best": 90},
-{"g": ["#########", "# >  ## #", "# # #   #", "#       #", "#  . #v##", "# ## #$a#", "# ##@   #", "#a##.#$ #", "# >  >  #", "#########"], "best": 58},
-{"g": ["##########", "# #@_   ##", "#_ #_  $ #", "#_   <$  #", "# _ v#  ##", "#__g  #_ #", "# _______#", "#  .  #__#", "##########"], "best": 70},
-{"g": ["##########", "# _  #___#", "# #   _  #", "# ___a_ @#", "## # #_  #", "#_B $#.  #", "#a   # . #", "##########"], "best": 60},
-{"g": ["#########", "## # #__#", "#_$_B __#", "# >_#___#", "#  # __##", "#.    # #", "#.  __< #", "##_  @  #", "#########"], "best": 101}
+{"g": ["##########", "##.##   ##", "## ##* # #", "#        #", "# $# #$  #", "#   .# # #", "###  #@ ##", "#     # ##", "##########"], "best": 50},
+{"g": ["########", "#  .   #", "##$#  ##", "#  >   #", "# $  # #", "# #v#  #", "#.     #", "#@   ###", "########"], "best": 61},
+{"g": ["########", "# #@  ##", "# #$  ##", "#  v# .#", "#  $ # #", "# #  # #", "#   .  #", "##     #", "########"], "best": 74},
+{"g": ["#########", "#   .  ##", "#  # $# #", "## $>   #", "#     v #", "#     + #", "###   # #", "#########"], "best": 65},
+{"g": ["#########", "#      ##", "###$#  ##", "# $ #.. #", "#   #   #", "#  $ ^  #", "#.  @   #", "#      ##", "#########"], "best": 53},
+{"g": ["##########", "#     .# #", "# .    # #", "##    <  #", "#   #@$  #", "##  ## $ #", "#  .  #  #", "##$    # #", "#    #   #", "##########"], "best": 64},
+{"g": ["########", "#@# a###", "#  #   #", "# . #  #", "#    $ #", "#. ##$##", "#   a  #", "########"], "best": 49},
+{"g": ["#########", "## @  # #", "# $  #  #", "# #$ .# #", "# #     #", "#  #   .#", "##a ##a #", "#########"], "best": 67},
+{"g": ["########", "# a#. ##", "#   $@##", "# #  $ #", "##  #  #", "#    # #", "#.   #a#", "########"], "best": 58},
+{"g": ["#########", "#    ## #", "# #$#   #", "#  $@$ a#", "#a ##   #", "# ## #  #", "#  #..  #", "#   #  .#", "#  #    #", "#########"], "best": 55},
+{"g": ["#########", "# #    a#", "#  #$## #", "#     ###", "# a $ $ #", "#  #  # #", "# @     #", "#  # .  #", "#. . # ##", "#########"], "best": 56},
+{"g": ["########", "# ##   #", "#___$# #", "#  _.  #", "# #_  ##", "#_#__B##", "#  g# @#", "########"], "best": 53},
+{"g": ["#########", "##_#_# ##", "# _ _ . #", "#@_ ### #", "# _ # $ #", "# _#_  .#", "#_____$ #", "#  #_  _#", "#########"], "best": 61},
+{"g": ["#########", "## @#   #", "##  ## ##", "# $$ #_.#", "#__#_ _ #", "#__ #._ #", "#     # #", "#   # __#", "#########"], "best": 66},
+{"g": ["##########", "#  ##   _#", "# #     _#", "# $_# @ _#", "#  B# # _#", "##B_#_# .#", "#___g g__#", "#      # #", "##########"], "best": 78},
+{"g": ["##########", "#_ ##    #", "#_ ### # #", "#_B$  $ ##", "#__# ## ##", "#__      #", "#__ .____#", "#___ _ . #", "##  @g ###", "##########"], "best": 66},
+{"g": ["#########", "# #     #", "# D     #", "##$ .s  #", "#    #  #", "#  .    #", "# # # $ #", "#@    ###", "#########"], "best": 52},
+{"g": ["#########", "#       #", "##$## # #", "#   s@$D#", "# #   # #", "#.  .  ##", "## # #  #", "#       #", "#########"], "best": 76},
+{"g": ["########", "## D..##", "# #@  ##", "# ##$# #", "# #    #", "#D  s  #", "# $ #  #", "##    ##", "########"], "best": 63},
+{"g": ["##########", "## @#    #", "#    .   #", "#  #   #.#", "# $  s$  #", "##   ##$##", "#   .  D #", "##########"], "best": 74},
+{"g": ["#########", "#. .  # #", "#   #$$D#", "# #   # #", "# #     #", "#.   @  #", "#   $ s #", "#   #   #", "#########"], "best": 63},
+{"g": ["##########", "#    #  _#", "#  #    _#", "#    __B##", "#@    #  #", "## ###.# #", "#_.__#   #", "##__B  #_#", "#a #   a_#", "##########"], "best": 63},
+{"g": ["#########", "###  aD #", "# D$  $##", "##@ ##  #", "#     s #", "# #  ## #", "#a .#   #", "#  .   ##", "#########"], "best": 68},
+{"g": ["##########", "#  ### a #", "# ##  #  #", "#   #a $ #", "#  .  #  #", "#  #@  $##", "#     # ##", "#   #    #", "#.     > #", "##########"], "best": 69},
+{"g": ["##########", "#__   __ #", "#   .    #", "#  g     #", "#  ___   #", "#  _## s #", "#__# # # #", "# B$D    #", "# _#  #@ #", "##########"], "best": 67},
+{"g": ["##########", "#__>  . ##", "#     <  #", "#   .#   #", "##_@#___ #", "#   #$#  #", "# ##__ $##", "#____#   #", "##########"], "best": 61}
 ];
 /* ミニゲーム:倉庫番(index.html の window.NAZO 経由で ST / app / save などを使う) */
 (function(){
@@ -63,6 +57,11 @@ st.textContent=`
 .sk-moka.warp .bob{animation:skWarp .35s}
 @keyframes skWarp{0%{transform:scale(.1) rotate(-180deg);opacity:0}100%{transform:scale(1);opacity:1}}
 .sk-lv .tag{position:absolute;top:6px;left:6px;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;color:#fff}
+.sk-door{position:absolute;z-index:5;transition:opacity .2s}
+.sk-door svg{width:100%;height:100%;display:block}
+.sk-door .bars{transition:transform .25s}
+.sk-door.open .bars{transform:translateY(-78%)}
+.sk-door.open{opacity:.55}
 .sk-goal{transform-box:fill-box;transform-origin:center;animation:skPulse 1.6s ease-in-out infinite}
 @keyframes skPulse{50%{transform:scale(1.18);opacity:.75}}
 .sk-obj{position:absolute;transition:left .13s ease-out,top .13s ease-out}
@@ -136,7 +135,7 @@ st.textContent=`
 document.head.appendChild(st);
 
 const LV=window.SOKO,N=LV.length;
-const rec=()=>{const S=NZ().ST;delete S.soko;delete S.sk;if(!S.sk2||typeof S.sk2!=="object")S.sk2={};return S.sk2};
+const rec=()=>{const S=NZ().ST;delete S.soko;delete S.sk;delete S.sk2;if(!S.sk3||typeof S.sk3!=="object")S.sk3={};return S.sk3};
 const star3=best=>Math.ceil(best*1.1),star2=best=>Math.ceil(best*1.6);
 const starsFor=(m,best)=>m<=star3(best)?3:m<=star2(best)?2:1;
 const sk=n=>"★".repeat(n)+"☆".repeat(3-n);
@@ -144,19 +143,21 @@ const DX=[0,0,-1,1],DY=[-1,1,0,0],ARW=["↑","↓","←","→"];
 const moka=m=>window.CHARA?window.CHARA(m,1):"";
 const cleared=()=>Object.keys(rec()).filter(k=>rec()[k]&&rec()[k].s).length;
 const starSum=()=>Object.values(rec()).reduce((a,r)=>a+(r&&r.s||0),0);
-const parse=L=>{const rows=L.g,H=rows.length,W=rows[0].length,N2=W*H,wall=new Uint8Array(N2),goal=new Uint8Array(N2),ice=new Uint8Array(N2),ow=new Int8Array(N2).fill(-1),por=new Int16Array(N2).fill(-1),box=[];let p=0;const pl={};
+const parse=L=>{const rows=L.g,H=rows.length,W=rows[0].length,N2=W*H,wall=new Uint8Array(N2),goal=new Uint8Array(N2),ice=new Uint8Array(N2),dr=new Uint8Array(N2),sw=new Uint8Array(N2),ow=new Int8Array(N2).fill(-1),por=new Int16Array(N2).fill(-1),box=[];let p=0;const pl={};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=rows[y][x]||" ",i=y*W+x;
-    if(c==="#")wall[i]=1;if(c==="."||c==="*"||c==="+"||c==="g"||c==="G")goal[i]=1;if(c==="$"||c==="*"||c==="B"||c==="G")box.push(i);if(c==="@"||c==="+")p=i;if("_gBG".includes(c))ice[i]=1;
+    if(c==="#")wall[i]=1;if(c==="."||c==="*"||c==="+"||c==="g"||c==="G")goal[i]=1;if(c==="$"||c==="*"||c==="B"||c==="G")box.push(i);if(c==="@"||c==="+")p=i;if("_gBG".includes(c))ice[i]=1;if(c==="D")dr[i]=1;if(c==="s"||c==="S")sw[i]=1;if(c==="S")box.push(i);
     const a="^v<>".indexOf(c);if(a>=0)ow[i]=a;
     if(c>="a"&&c<="f"){if(pl[c]===undefined)pl[c]=i;else{por[i]=pl[c];por[pl[c]]=i}}}
   const pc={};let k=0;for(let i=0;i<N2;i++)if(por[i]>=0&&pc[i]===undefined){pc[i]=k;pc[por[i]]=k;k++}
-  return{W,H,wall,goal,ice,ow,por,pc,box,p,hasA:ow.some(v=>v>=0),hasP:k>0,hasI:ice.some(v=>v)}};
+  const sws=[];for(let i=0;i<N2;i++)if(sw[i])sws.push(i);
+  return{W,H,wall,goal,ice,dr,sw,sws,hasD:sws.length>0,ow,por,pc,box,p,hasA:ow.some(v=>v>=0),hasP:k>0,hasI:ice.some(v=>v)}};
 const NB=(M,c,d)=>{const x=c%M.W+DX[d],y=Math.floor(c/M.W)+DY[d];return x<0||y<0||x>=M.W||y>=M.H?-1:y*M.W+x};
 // 1回の入力:c から d へ。氷ではすべる。{t:1 移動 / 2 押す, np, pb, pb2, wf(入ったワープ床), n(進んだマス数)} だめなら null
-const act=(M,c,d,occ)=>{let cur=c,n=0,wf=-1;
-  for(;;){const x=NB(M,cur,d);if(x<0||M.wall[x])break;
+const isOpen=(M,occ)=>M.sws.some(s=>occ[s]);
+const act=(M,c,d,occ)=>{let cur=c,n=0,wf=-1;const open=isOpen(M,occ);
+  for(;;){const x=NB(M,cur,d);if(x<0||M.wall[x])break;if(M.dr[x]&&!open)break;
     if((M.ow[cur]>=0&&M.ow[cur]!==d)||(M.ow[x]>=0&&M.ow[x]!==d))break;
-    if(occ[x]){const b2=NB(M,x,d);if(b2>=0&&!M.wall[b2]&&!occ[b2]&&M.por[b2]<0&&!(M.ow[b2]>=0&&M.ow[b2]!==d))return{t:2,np:x,pb:x,pb2:b2,n:n+1,wf};break}
+    if(occ[x]){const b2=NB(M,x,d);if(b2>=0&&!M.wall[b2]&&!M.dr[b2]&&!occ[b2]&&M.por[b2]<0&&!(M.ow[b2]>=0&&M.ow[b2]!==d))return{t:2,np:x,pb:x,pb2:b2,n:n+1,wf};break}
     n++;if(M.por[x]>=0){wf=x;cur=M.por[x];break}
     cur=x;if(!M.ice[cur])break}
   return n?{t:1,np:cur,n,wf}:null};
@@ -185,6 +186,8 @@ const bgSVG=(M,thumb)=>{const{W,H,wall,goal}=M;let s=`<svg class="bg" viewBox="0
       if(M.por[i]>=0){const [c1,c2]=PCOL[M.pc[i]%3],cx=X+C/2,cy=Y+C/2;
         s+=thumb?`<circle cx="${cx}" cy="${cy}" r="12" fill="${c1}"/><circle cx="${cx}" cy="${cy}" r="6" fill="${c2}"/>`
         :`<circle cx="${cx}" cy="${cy}" r="16" fill="${c2}"/><g class="sk-portal"><circle cx="${cx}" cy="${cy}" r="13" fill="none" stroke="${c1}" stroke-width="4" stroke-dasharray="14 6"/><circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="${c1}" stroke-width="3" stroke-dasharray="7 4"/></g><circle cx="${cx}" cy="${cy}" r="3" fill="${c1}"/>`}
+      if(M.sw[i])s+=thumb?`<circle cx="${X+C/2}" cy="${Y+C/2}" r="11" fill="#ef4444"/>`:`<rect x="${X+5}" y="${Y+5}" width="${C-10}" height="${C-10}" rx="8" fill="#9ca3af" stroke="#4b5563" stroke-width="2.5"/><circle cx="${X+C/2}" cy="${Y+C/2}" r="9" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/><circle cx="${X+C/2-3}" cy="${Y+C/2-3}" r="2.5" fill="#fff" opacity=".8"/>`;
+      if(M.dr[i]&&thumb)s+=`<rect x="${X+4}" y="${Y+2}" width="${C-8}" height="${C-4}" rx="3" fill="#6b7280"/>`;
       if(goal[i])s+=thumb?`<circle cx="${X+C/2}" cy="${Y+C/2}" r="9" fill="#f2c14e"/>`
         :`<g class="sk-goal"><circle cx="${X+C/2}" cy="${Y+C/2}" r="13" fill="#ffd34d55"/><circle cx="${X+C/2}" cy="${Y+C/2}" r="8.5" fill="#ffd34d" stroke="#d99a00" stroke-width="3"/><circle cx="${X+C/2-2}" cy="${Y+C/2-2}" r="2.5" fill="#fff"/></g>`}}
   return s+`</svg>`};
@@ -193,6 +196,7 @@ const thumbSVG=M=>{let s=bgSVG(M,true).replace(' class="bg"','');s=s.slice(0,-6)
   const X=(M.p%M.W)*C,Y=Math.floor(M.p/M.W)*C;s+=`<circle cx="${X+C/2}" cy="${Y+C/2}" r="12" fill="#fff" stroke="#22324a" stroke-width="3"/><circle cx="${X+C/2}" cy="${Y+C/2}" r="5" fill="#7ff3ff"/>`;
   return s+`</svg>`};
 const CRATE=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="5" class="c2"/><rect x="5" y="5" width="30" height="30" rx="2" class="c1"/><path d="M7 7L33 33M33 7L7 33" stroke-width="6" class="x" fill="none"/><rect x="1" y="1" width="38" height="5" rx="3" class="c3"/><circle cx="5" cy="5" r="1.6" fill="#5a3a1e"/><circle cx="35" cy="5" r="1.6" fill="#5a3a1e"/><circle cx="5" cy="35" r="1.6" fill="#5a3a1e"/><circle cx="35" cy="35" r="1.6" fill="#5a3a1e"/><rect x="1" y="1" width="38" height="38" rx="5" fill="none" stroke="#5a3a1e" stroke-width="2.5"/><g class="ok"><circle cx="20" cy="20" r="9" fill="#fff"/><path d="M15 20l3.5 3.5L25 16.5" fill="none" stroke="#1f9d6a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+const DOOR=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="4" fill="#00000022"/><g class="bars"><rect x="3" y="3" width="34" height="34" rx="3" fill="#6b7280" stroke="#374151" stroke-width="2.5"/><path d="M11 5v30M20 5v30M29 5v30" stroke="#d1d5db" stroke-width="3"/><rect x="3" y="17" width="34" height="5" fill="#ef4444"/></g></svg>`;
 const SPARK=`<svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffd34d" stroke-width="3" stroke-linecap="round"><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4"/></g></svg>`;
 
 window.GAMES=[{id:"soko",href:"#soko",title:"倉庫番パズル",sub:"荷物を、目印の場所まで押して運ぼう",count:()=>[cleared(),N]}];
@@ -213,7 +217,7 @@ window.sokoListPage=function(){
   <p class="pnote">荷物を押して、光る目印の上に全部のせるパズルです。クリアした面にはチェックがつきます。</p>
   <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${(()=>{const M=parse(l);return thumbSVG(M);void((M.hasA+M.hasP+M.hasI>1)?`<span class="tag" style="background:#ff5e3a">ミックス</span>`:M.hasI?`<span class="tag" style="background:#0ea5e9">氷</span>`:M.hasA?`<span class="tag" style="background:#3b82f6">一方通行</span>`:M.hasP?`<span class="tag" style="background:#a35cff">ワープ</span>`:"")})()}<span class="no">${i+1}</span></a>`}).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>一方通行の床</b>(青い矢印):矢印の向きにしか進めません。荷物も同じです。</li><li><b>ワープ床</b>(うずまき):のると、同じ色のワープ床に飛びます。荷物はワープできません。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li></ul>
+  <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>一方通行の床</b>(青い矢印):矢印の向きにしか進めません。荷物も同じです。</li><li><b>ワープ床</b>(うずまき):のると、同じ色のワープ床に飛びます。荷物はワープできません。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li><li><b>スイッチと扉</b>:赤いスイッチの上に荷物があるあいだだけ、灰色の扉が開いて通れます。荷物は扉を通れません。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`;
 };
 
@@ -222,7 +226,7 @@ window.sokoPlay=function(n){
   document.title=`倉庫番パズル ${n} | 毎日ナゾ解き`;
   const L=LV[idx],M=parse(L),{W,H,wall,goal}=M,K=M.box.length;let showAt=-1;
   let bx,p,hist,moves,won,face,mood,hintDir,say;
-  const SAY0=(M.hasA+M.hasP+M.hasI>1)?`${[M.hasA&&"一方通行",M.hasP&&"ワープ",M.hasI&&"氷"].filter(Boolean).join("と")}、両方あるよ。よく考えて進もう!`:M.hasI?"氷の上ではすべって、かべや荷物にぶつかるか、氷が終わるまで止まらないよ。ぶつかった荷物は1マス押せるよ。":M.hasA?"青い矢印の床は、矢印の向きにしか進めないよ。荷物も同じ!":M.hasP?"うずまきのワープ床にのると、同じ色のワープ床に飛ぶよ。荷物はワープできないよ。":"荷物を押して、光る目印の上に全部のせよう!";
+  const SAY0=(M.hasA+M.hasP+M.hasI+M.hasD>1)?`${[M.hasA&&"一方通行",M.hasP&&"ワープ",M.hasI&&"氷",M.hasD&&"スイッチ扉"].filter(Boolean).join("と")}、両方あるよ。よく考えて進もう!`:M.hasD?"赤いスイッチに荷物をのせている間だけ、扉が開くよ。荷物は扉を通れないよ。":M.hasI?"氷の上ではすべって、かべや荷物にぶつかるか、氷が終わるまで止まらないよ。ぶつかった荷物は1マス押せるよ。":M.hasA?"青い矢印の床は、矢印の向きにしか進めないよ。荷物も同じ!":M.hasP?"うずまきのワープ床にのると、同じ色のワープ床に飛ぶよ。荷物はワープできないよ。":"荷物を押して、光る目印の上に全部のせよう!";
   const reset=()=>{bx=M.box.slice();p=M.p;hist=[];moves=0;won=false;face="";mood="normal";hintDir=-1;say=SAY0};reset();
   const onCnt=()=>bx.filter(b=>goal[b]).length;
   const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
@@ -235,6 +239,7 @@ window.sokoPlay=function(n){
     <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="skM">0</b></div><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div></div>
     <div class="sk-frame"><div class="sk-stage" id="skSt" style="aspect-ratio:${W}/${H}">${bgSVG(M)}
       ${bx.map((b,i)=>`<div class="sk-obj sk-box snap" data-i="${i}">${CRATE}${SPARK}</div>`).join("")}
+      ${[...M.dr].map((v,i)=>v?`<div class="sk-door" data-c="${i}" style="left:${(i%W)*100/W}%;top:${Math.floor(i/W)*100/H}%;width:${100/W}%;height:${100/H}%">${DOOR}</div>`:"").join("")}
       <div class="sk-obj sk-moka snap" id="skMk"><div class="face" id="skFace"><div class="bob" id="skBob">${moka("normal")}</div></div></div>
       <div class="sk-obj sk-arrow" id="skAr" hidden><i></i></div>
     </div></div>
@@ -255,6 +260,7 @@ window.sokoPlay=function(n){
   const upd=init=>{
     const $=NZ().$;
     document.querySelectorAll(".sk-box").forEach(el=>{const i=+el.dataset.i,c=bx[i];pos(el,c,10);const on=!!goal[c],was=el.classList.contains("on");el.classList.toggle("on",on);if(on&&!was&&!init){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}});
+    {const o=new Uint8Array(W*H);for(const b of bx)o[b]=1;const op=isOpen(M,o);document.querySelectorAll(".sk-door").forEach(e=>e.classList.toggle("open",op))}
     pos($("#skMk"),showAt>=0?showAt:p,11);
     $("#skFace").className="face"+(face==="l"?" l":"");
     const ar=$("#skAr");if(hintDir>=0){const x=p%W+DX[hintDir],y=Math.floor(p/W)+DY[hintDir];pos(ar,y*W+x,0);ar.style.zIndex=90;ar.querySelector("i").textContent=ARW[hintDir];ar.hidden=false}else ar.hidden=true;
@@ -286,6 +292,8 @@ window.sokoPlay=function(n){
     const r=act(M,p,d,occ);
     if(!r){const n=NB(M,p,d);
       if(n<0||wall[n])return bump();
+      if(M.dr[n])return bump("扉は、スイッチに荷物をのせている間だけ開くよ。");
+      {const x=NB(M,n,d);if(occ[n]&&x>=0&&M.dr[x])return bump("荷物は扉を通れないよ。")}
       if((M.ow[p]>=0&&M.ow[p]!==d)||(M.ow[n]>=0&&M.ow[n]!==d))return bump("矢印の床は、矢印の向きにしか進めないよ!");
       const x=NB(M,n,d);return bump(occ[n]&&x>=0&&M.por[x]>=0?"荷物はワープ床にはのせられないよ。":occ[n]&&x>=0&&M.ow[x]>=0&&M.ow[x]!==d?"荷物も、矢印の向きにしか進めないよ。":"")}
     hist.push({p,bx:bx.slice(),face});
