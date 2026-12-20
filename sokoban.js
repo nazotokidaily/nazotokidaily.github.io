@@ -48,7 +48,7 @@ st.textContent=`
 .sk-top .ttl b{font-size:26px;font-weight:900;letter-spacing:.04em}
 .sk-nav{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--ink);background:var(--card);color:var(--ink);font-size:24px;font-weight:900;text-decoration:none}
 .sk-nav.off{opacity:.25;pointer-events:none}
-.sk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.sk-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}
 .sk-stat{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;line-height:1.15}
 .sk-stat small{display:block;font-size:11px;font-weight:800;color:var(--sub)}
 .sk-stat b{font-size:20px;font-weight:900}
@@ -232,7 +232,7 @@ window.sokoPlay=function(n){
     NZ().app.innerHTML=`<section class="sec doc">
     <nav class="pager top sk-pg">${n>1?`<a class="sbtn" href="#soko-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#soko">倉庫番パズル一覧</a>${n<N?`<a class="sbtn" href="#soko-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
     <h1 class="ph1 hc">ステージ ${n}${r0()&&r0().s?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
-    <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="skM">0</b></div><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div><div class="sk-stat gold"><small>最短手数</small><b>${L.best}手</b></div></div>
+    <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="skM">0</b></div><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div></div>
     <div class="sk-frame"><div class="sk-stage" id="skSt" style="aspect-ratio:${W}/${H}">${bgSVG(M)}
       ${bx.map((b,i)=>`<div class="sk-obj sk-box snap" data-i="${i}">${CRATE}${SPARK}</div>`).join("")}
       <div class="sk-obj sk-moka snap" id="skMk"><div class="face" id="skFace"><div class="bob" id="skBob">${moka("normal")}</div></div></div>
