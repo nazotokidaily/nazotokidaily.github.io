@@ -1062,7 +1062,7 @@ function topPage(){
     ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark,open?p.svg:QPIC)}
     ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます",0,0,0,R>INTRO()?[P.slice(INTRO(),R).filter((q,i)=>attempted(ST[keyOf(INTRO()+i)])).length,R-INTRO()]:null)}
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問`,0,0,0,[P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length,INTRO()]):""}
-    ${typeof GAMES!=="undefined"?item("#games","games","ミニゲーム","倉庫番など、パズルとは別の遊び"):""}
+    ${typeof GAMES!=="undefined"?item("#games","games","ミニゲーム","倉庫番パズルなど、謎解きとは別の遊び"):""}
     ${S.shopOpen?item("#shop","shop","ごほうび",`コインでモカをきせかえ ・ ${ST.coins}コイン`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
     ${item("#transfer","transfer","データの引き継ぎ","スマホやパソコンの間で、ポイントや正解数をやり取りできます")}

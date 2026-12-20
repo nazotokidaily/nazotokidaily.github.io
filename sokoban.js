@@ -41,6 +41,7 @@ window.SOKO=[
 const NZ=()=>window.NAZO;
 const st=document.createElement("style");
 st.textContent=`
+.sk-pg .sbtn{white-space:nowrap;padding:0 12px}
 .sk-top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .sk-top .ttl{flex:1;text-align:center;line-height:1.1}
 .sk-top .ttl small{display:block;font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.1em}
@@ -194,7 +195,7 @@ const thumbSVG=M=>{let s=bgSVG(M,true).replace(' class="bg"','');s=s.slice(0,-6)
 const CRATE=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="5" class="c2"/><rect x="5" y="5" width="30" height="30" rx="2" class="c1"/><path d="M7 7L33 33M33 7L7 33" stroke-width="6" class="x" fill="none"/><rect x="1" y="1" width="38" height="5" rx="3" class="c3"/><circle cx="5" cy="5" r="1.6" fill="#5a3a1e"/><circle cx="35" cy="5" r="1.6" fill="#5a3a1e"/><circle cx="5" cy="35" r="1.6" fill="#5a3a1e"/><circle cx="35" cy="35" r="1.6" fill="#5a3a1e"/><rect x="1" y="1" width="38" height="38" rx="5" fill="none" stroke="#5a3a1e" stroke-width="2.5"/><g class="ok"><circle cx="20" cy="20" r="9" fill="#fff"/><path d="M15 20l3.5 3.5L25 16.5" fill="none" stroke="#1f9d6a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
 const SPARK=`<svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffd34d" stroke-width="3" stroke-linecap="round"><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4"/></g></svg>`;
 
-window.GAMES=[{id:"soko",href:"#soko",title:"倉庫番",sub:"荷物を、目印の場所まで押して運ぼう",count:()=>[cleared(),N]}];
+window.GAMES=[{id:"soko",href:"#soko",title:"倉庫番パズル",sub:"荷物を、目印の場所まで押して運ぼう",count:()=>[cleared(),N]}];
 
 window.gamesPage=function(){
   document.title="ミニゲーム | 毎日ナゾ解き";
@@ -206,12 +207,11 @@ window.gamesPage=function(){
 };
 
 window.sokoListPage=function(){
-  document.title="倉庫番 | 毎日ナゾ解き";
+  document.title="倉庫番パズル | 毎日ナゾ解き";
   const r=rec();
-  NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1">倉庫番</h1>
-  <div class="sk-say" style="margin:0 auto 10px"><div class="mini">${moka("happy")}</div><p>荷物を押して、光る目印の上に全部のせてね。引っぱることはできないよ!</p></div>
-  <div class="sk-sum"><span>クリア ${cleared()}/${N}</span><span style="color:#d99a00">★ ${starSum()}/${N*3}</span></div>
-  <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${(()=>{const M=parse(l);return thumbSVG(M)+((M.hasA+M.hasP+M.hasI>1)?`<span class="tag" style="background:#ff5e3a">ミックス</span>`:M.hasI?`<span class="tag" style="background:#0ea5e9">氷</span>`:M.hasA?`<span class="tag" style="background:#3b82f6">一方通行</span>`:M.hasP?`<span class="tag" style="background:#a35cff">ワープ</span>`:"")})()}<span class="no">${i+1}</span><small class="${x&&x.s?"":"none"}">${x&&x.s?sk(x.s):"☆☆☆"}</small></a>`}).join("")}</div>
+  NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1 hc">倉庫番パズル<span class="cnt"><b>${cleared()}</b>/${N}</span></h1>
+  <p class="pnote">荷物を押して、光る目印の上に全部のせるパズルです。集めた★:${starSum()}/${N*3}</p>
+  <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${(()=>{const M=parse(l);return thumbSVG(M);void((M.hasA+M.hasP+M.hasI>1)?`<span class="tag" style="background:#ff5e3a">ミックス</span>`:M.hasI?`<span class="tag" style="background:#0ea5e9">氷</span>`:M.hasA?`<span class="tag" style="background:#3b82f6">一方通行</span>`:M.hasP?`<span class="tag" style="background:#a35cff">ワープ</span>`:"")})()}<span class="no">${i+1}</span><small class="${x&&x.s?"":"none"}">${x&&x.s?sk(x.s):"☆☆☆"}</small></a>`}).join("")}</div>
   <h3>あそびかた</h3>
   <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。少ない手数でクリアするほど★が増えます。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>一方通行の床</b>(青い矢印):矢印の向きにしか進めません。荷物も同じです。</li><li><b>ワープ床</b>(うずまき):のると、同じ色のワープ床に飛びます。荷物はワープできません。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`;
@@ -219,7 +219,7 @@ window.sokoListPage=function(){
 
 window.sokoPlay=function(n){
   const idx=n-1;if(!(idx>=0&&idx<N))return location.replace("#soko");
-  document.title=`倉庫番 ${n} | 毎日ナゾ解き`;
+  document.title=`倉庫番パズル ${n} | 毎日ナゾ解き`;
   const L=LV[idx],M=parse(L),{W,H,wall,goal}=M,K=M.box.length;let showAt=-1;
   let bx,p,hist,moves,won,face,mood,hintDir,say;
   const SAY0=(M.hasA+M.hasP+M.hasI>1)?`${[M.hasA&&"一方通行",M.hasP&&"ワープ",M.hasI&&"氷"].filter(Boolean).join("と")}、両方あるよ。よく考えて進もう!`:M.hasI?"氷の上ではすべって、かべや荷物にぶつかるか、氷が終わるまで止まらないよ。ぶつかった荷物は1マス押せるよ。":M.hasA?"青い矢印の床は、矢印の向きにしか進めないよ。荷物も同じ!":M.hasP?"うずまきのワープ床にのると、同じ色のワープ床に飛ぶよ。荷物はワープできないよ。":"荷物を押して、光る目印の上に全部のせよう!";
@@ -230,7 +230,8 @@ window.sokoPlay=function(n){
   const view=()=>{
     const best=r0();
     NZ().app.innerHTML=`<section class="sec doc">
-    <div class="sk-top"><a class="sk-nav${n>1?"":" off"}" href="#soko-${n-1}" aria-label="前の面">‹</a><div class="ttl"><small>倉庫番</small><b>STAGE ${n}</b></div><a class="sk-nav${n<N?"":" off"}" href="#soko-${n+1}" aria-label="次の面">›</a></div>
+    <nav class="pager top sk-pg">${n>1?`<a class="sbtn" href="#soko-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#soko">倉庫番パズル一覧</a>${n<N?`<a class="sbtn" href="#soko-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
+    <h1 class="ph1 hc">ステージ ${n}${r0()&&r0().s?`<span class="cnt" style="color:#d99a00">${sk(r0().s)}</span>`:""}</h1>
     <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="skM">0</b></div><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div><div class="sk-stat gold"><small>${best&&best.s?"ベスト":"★3の目安"}</small><b>${best&&best.s?best.b:star3(L.best)}手</b></div></div>
     <div class="sk-frame"><div class="sk-stage" id="skSt" style="aspect-ratio:${W}/${H}">${bgSVG(M)}
       ${bx.map((b,i)=>`<div class="sk-obj sk-box snap" data-i="${i}">${CRATE}${SPARK}</div>`).join("")}
@@ -244,7 +245,8 @@ window.sokoPlay=function(n){
       <div class="sk-side"><button id="skUn">↶ 1手もどす</button><button id="skRe">⟲ やりなおし</button><button id="skHint" class="hint">💡 ヒント</button></div>
     </div>
     <p class="sk-help">盤面をスワイプしても動かせます</p>
-    <p style="text-align:center"><a class="sbtn" href="#soko">面の一覧</a></p></section>`;
+    ${NZ().ST.preview?`<p style="text-align:center"><button class="sbtn" id="skAuto">▶ 最短手数で自動で解く(プレビュー)</button></p>`:""}
+    <p style="text-align:center"><a class="sbtn" href="#soko">倉庫番パズル一覧</a></p></section>`;
     bind();upd(true);
     requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".sk-obj.snap").forEach(e=>e.classList.remove("snap"))))};
   const setMood=m=>{if(m===mood)return;mood=m;const b=NZ().$("#skBob");if(b)b.innerHTML=moka(m)};
@@ -325,6 +327,31 @@ window.sokoPlay=function(n){
     return null};
   const firstMoves=path=>{const f=path[0],occ=new Uint8Array(W*H);for(const x of bx)occ[x]=1;const w=walkAll(p,occ);const ds=[];
     for(let c=f.pu;c!==p;c=w.par[c])ds.push(w.pd[c]);ds.reverse();ds.push(f.d);return ds};
+  // 手数が最短になる手順(プレビューの自動プレイ用)。荷物を押す前後の状態でダイクストラ
+  const solveOpt=(b0,p0)=>{
+    const key=(bs,pp)=>bs.join(",")+"|"+pp;
+    const H2=[];const push=e=>{H2.push(e);let i=H2.length-1;while(i){const j=(i-1)>>1;if(H2[j][0]<=H2[i][0])break;[H2[i],H2[j]]=[H2[j],H2[i]];i=j}};
+    const pop=()=>{const t=H2[0],e=H2.pop();if(H2.length){H2[0]=e;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<H2.length&&H2[l][0]<H2[m][0])m=l;if(r<H2.length&&H2[r][0]<H2[m][0])m=r;if(m===i)break;[H2[i],H2[m]]=[H2[m],H2[i]];i=m}}return t};
+    const s0=b0.slice().sort((a,b)=>a-b),k0=key(s0,p0),info=new Map([[k0,{c:0,b:s0,p:p0,par:null,seq:null}]]);push([0,k0]);let cnt=0;
+    while(H2.length){const [c,k]=pop(),nd=info.get(k);if(nd.c<c)continue;
+      if(nd.b.every(b=>goal[b])){const out=[];for(let x=nd;x.par;x=info.get(x.par))out.unshift(...x.seq);return out}
+      if(++cnt>300000)return null;
+      const occ=new Uint8Array(W*H);for(const x of nd.b)occ[x]=1;const w=walkAll(nd.p,occ);const dist=new Map([[nd.p,0]]);
+      for(const u of w.list){if(u!==nd.p)dist.set(u,dist.get(w.par[u])+1);
+        for(let d=0;d<4;d++){const r=act(M,u,d,occ);if(!r||r.t!==2||isDead(r.pb2))continue;
+          const nb=nd.b.slice();nb[nb.indexOf(r.pb)]=r.pb2;nb.sort((x,y)=>x-y);const nk=key(nb,r.np),nc=c+dist.get(u)+1,o=info.get(nk);
+          if(o&&o.c<=nc)continue;const seq=[];for(let x=u;x!==nd.p;x=w.par[x])seq.unshift(w.pd[x]);seq.push(d);
+          info.set(nk,{c:nc,b:nb,p:r.np,par:k,seq});push([nc,nk])}}}
+    return null};
+  let autoT=null;
+  const auto=()=>{
+    if(autoT){clearTimeout(autoT);autoT=null}
+    reset();view();const $=NZ().$;say="最短手数の手順を探しているよ…";setMood("think");upd();
+    setTimeout(()=>{const seq=solveOpt(M.box,M.p);if(!seq){say="手順が見つからなかった…";setMood("puzzled");upd();return}
+      say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();const b=$("#skAuto");if(b)b.textContent="■ 止める";if(b)b.onclick=()=>{clearTimeout(autoT);autoT=null;reset();view()};
+      let i=0;const go=()=>{if(!location.hash.startsWith("#soko-")||won||i>=seq.length){autoT=null;return}
+        const pp=p;step(seq[i++]);const n=Math.abs(p%W-pp%W)+Math.abs(Math.floor(p/W)-Math.floor(pp/W));autoT=setTimeout(go,Math.max(170,n*75+90))};
+      autoT=setTimeout(go,500)},30)};
   const hint=()=>{
     if(won)return;
     const $=NZ().$,hb=$("#skHint"),f=free();
@@ -340,7 +367,7 @@ window.sokoPlay=function(n){
   const bind=()=>{
     const $=NZ().$;
     document.querySelectorAll(".sk-pad button").forEach(b=>b.onclick=()=>step(+b.dataset.d));
-    $("#skUn").onclick=undo;$("#skRe").onclick=()=>{reset();view()};$("#skHint").onclick=hint;
+    $("#skUn").onclick=undo;{const a=$("#skAuto");if(a)a.onclick=auto}$("#skRe").onclick=()=>{reset();view()};$("#skHint").onclick=hint;
     const bd=$("#skSt");let sx,sy,act=false;
     bd.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;act=true});
     bd.addEventListener("pointerup",e=>{if(!act)return;act=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
