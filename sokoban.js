@@ -30,34 +30,140 @@ window.SOKO=[
 {"g": ["#######", "#     #", "##$ # #", "#    .#", "# $# *#", "#   #+#", "#######"], "best": 49},
 {"g": ["#######", "#     #", "#*$ $@#", "#.#   #", "#.##$ #", "#. #  #", "#######"], "best": 47}
 ];
-/* ミニゲーム:倉庫番(index.html の NZ().ST / app / $ / esc / save / showPts / askAd を使う) */
+/* ミニゲーム:倉庫番(index.html の window.NAZO 経由で ST / app / save などを使う) */
 (function(){
 const NZ=()=>window.NAZO;
 const st=document.createElement("style");
 st.textContent=`
-.sk-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
-.sk-lv{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:64px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:900;font-size:18px;text-decoration:none;line-height:1.1}
-.sk-lv small{font-size:11px;color:#e0a000;letter-spacing:-1px;min-height:13px}
+.sk-top{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.sk-top .ttl{flex:1;text-align:center;line-height:1.1}
+.sk-top .ttl small{display:block;font-size:12px;font-weight:800;color:var(--sub);letter-spacing:.1em}
+.sk-top .ttl b{font-size:26px;font-weight:900;letter-spacing:.04em}
+.sk-nav{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:3px solid var(--ink);background:var(--card);color:var(--ink);font-size:24px;font-weight:900;text-decoration:none}
+.sk-nav.off{opacity:.25;pointer-events:none}
+.sk-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.sk-stat{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;line-height:1.15}
+.sk-stat small{display:block;font-size:11px;font-weight:800;color:var(--sub)}
+.sk-stat b{font-size:20px;font-weight:900}
+.sk-stat.gold{border-color:var(--acc)}
+.sk-stat.gold b{color:#d99a00}
+.sk-frame{position:relative;max-width:360px;margin:0 auto;padding:12px;border-radius:24px;background:linear-gradient(160deg,#7a4f36,#4a2c1d);box-shadow:inset 0 2px 0 #ffffff33,inset 0 -4px 0 #00000040,0 10px 0 #0b395422,0 18px 34px #0b395433}
+.sk-frame:before{content:"";position:absolute;inset:5px;border-radius:19px;border:2px dashed #ffffff22;pointer-events:none}
+.sk-stage{position:relative;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 2px #00000033}
+.sk-stage>svg.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sk-goal{transform-box:fill-box;transform-origin:center;animation:skPulse 1.6s ease-in-out infinite}
+@keyframes skPulse{50%{transform:scale(1.18);opacity:.75}}
+.sk-obj{position:absolute;transition:left .13s ease-out,top .13s ease-out}
+.sk-obj.snap{transition:none}
+.sk-box svg{position:absolute;inset:6%;width:88%;height:88%;filter:drop-shadow(0 3px 0 #00000040);transition:transform .15s}
+.sk-box .c1{fill:#e0a050}.sk-box .c2{fill:#b8742e}.sk-box .c3{fill:#f3c27a}
+.sk-box .x{stroke:#b8742e}.sk-box.on .x{stroke:#d9a200}
+.sk-box.on .c1{fill:#ffd34d}.sk-box.on .c2{fill:#d9a200}.sk-box.on .c3{fill:#fff0a8}
+.sk-box .ok{opacity:0;transition:opacity .2s}.sk-box.on .ok{opacity:1}
+.sk-box.pop svg{animation:skPop .35s}
+@keyframes skPop{40%{transform:scale(1.18) rotate(-4deg)}}
+.sk-box .spark{position:absolute;inset:-20%;pointer-events:none;opacity:0}
+.sk-box.pop .spark{animation:skSpark .5s}
+@keyframes skSpark{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.25)}}
+.sk-moka .face{position:absolute;left:-28%;top:-62%;width:156%;height:156%;transition:transform .12s}
+.sk-moka .face.l{transform:scaleX(-1)}
+.sk-moka .bob{width:100%;height:100%;animation:skBob 1.4s ease-in-out infinite}
+.sk-moka .bob svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 2px #00000045)}
+@keyframes skBob{50%{transform:translateY(-4%)}}
+.sk-moka.push .bob{animation:skPush .18s}
+@keyframes skPush{50%{transform:scale(1.08,.92) translateY(5%)}}
+.sk-moka.bump .bob{animation:skBump .3s}
+@keyframes skBump{25%{transform:translateX(-6%)}75%{transform:translateX(6%)}}
+.sk-moka.win{z-index:120!important}
+.sk-moka.win .bob{animation:skJump .6s ease-in-out infinite}
+@keyframes skJump{50%{transform:translateY(-18%)}}
+.sk-arrow{position:absolute;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:90}
+.sk-arrow[hidden]{display:none}
+.sk-arrow i{font-style:normal;width:62%;height:62%;border-radius:50%;background:#ff5e3a;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,4.4vw,20px);box-shadow:0 3px 0 #b8341a,0 0 0 4px #ffffff99;animation:skNudge .8s ease-in-out infinite}
+@keyframes skNudge{50%{transform:scale(1.15)}}
+.sk-win{position:absolute;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#0b395488,#0b3954cc);color:#fff;text-align:center;animation:fadein .3s;pointer-events:none}
+.sk-win b{font-size:clamp(30px,10vw,44px);font-weight:900;letter-spacing:.08em;text-shadow:0 4px 0 #0b3954}
+.sk-win .stars{font-size:clamp(28px,9vw,40px);letter-spacing:4px}
+.sk-win .stars span{display:inline-block;color:#ffffff44;transform:scale(0)}
+.sk-win .stars span.on{color:#ffd34d;text-shadow:0 0 12px #ffd34d}
+.sk-win .stars span{animation:skStar .4s forwards}
+.sk-win .stars span:nth-child(2){animation-delay:.25s}.sk-win .stars span:nth-child(3){animation-delay:.5s}
+@keyframes skStar{60%{transform:scale(1.4)}100%{transform:scale(1)}}
+.sk-cf{position:absolute;top:-8%;width:8px;height:12px;border-radius:2px;z-index:101;animation:skFall linear forwards;pointer-events:none}
+@keyframes skFall{to{transform:translateY(560px) rotate(720deg);opacity:.2}}
+.sk-say{display:flex;align-items:center;gap:8px;max-width:360px;margin:12px auto 0;min-height:48px}
+.sk-say .mini{flex:none;width:46px;height:46px}
+.sk-say .mini svg{width:100%;height:100%}
+.sk-say p{flex:1;margin:0;position:relative;background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:7px 12px;font-weight:800;font-size:14px;line-height:1.45}
+.sk-say p:before{content:"";position:absolute;left:-10px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:var(--ink);border-left:0}
+.sk-ctl{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 6px}
+.sk-pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,50px);gap:4px}
+.sk-pad button{border-radius:14px;border:0;background:var(--ink);color:var(--card);font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #0b395466;touch-action:manipulation}
+.sk-pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b395466}
+.sk-pad .mid{border-radius:50%;background:var(--card);border:3px solid var(--line);box-shadow:none;align-self:center;justify-self:center;width:30px;height:30px}
+.sk-side{display:flex;flex-direction:column;gap:8px}
+.sk-side button{min-width:104px;min-height:44px;border-radius:14px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;touch-action:manipulation}
+.sk-side button.hint{border-color:#e0a000;background:#fff5d6;color:#6b4a00}
+.sk-side button.arm{background:var(--hot);border-color:var(--hot);color:#fff}
+.sk-side button:disabled{opacity:.4}
+.sk-clear{background:var(--card);border:4px solid var(--acc);border-radius:18px;padding:14px;margin:14px auto 0;max-width:360px;text-align:center;font-weight:800;animation:fadein .3s}
+.sk-clear p{margin:4px 0}
+.sk-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 0}
+.sk-help{max-width:360px;margin:14px auto 0;font-size:13px;color:var(--sub);text-align:center}
+.sk-sum{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
+.sk-sum span{background:var(--card);border:3px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:900}
+.sk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.sk-lv{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 6px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:900}
+.sk-lv svg{width:100%;max-width:92px;aspect-ratio:1;border-radius:8px}
+.sk-lv .no{font-size:15px}
+.sk-lv small{font-size:13px;color:#e0a000;letter-spacing:1px;min-height:16px}
+.sk-lv small.none{color:var(--line)}
 .sk-lv.done{border-color:var(--ok)}
-.sk-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
-.sk-bar .info{font-weight:900;flex:1;min-width:120px}
-.sk-bd{touch-action:none;user-select:none;-webkit-user-select:none;display:block;width:100%;max-width:330px;margin:0 auto;border-radius:14px;background:#e9dcc3}
-.sk-pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:center;margin:12px 0}
-.sk-pad button{border-radius:14px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font-size:24px;font-weight:900;cursor:pointer}
-.sk-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
-.sk-clear{background:var(--card);border:4px solid var(--acc);border-radius:18px;padding:14px;margin:12px 0;text-align:center;font-weight:800}
-.sk-clear .big{font-size:28px;color:#e0a000;letter-spacing:2px}
-.sk-hint{font-weight:900;text-align:center;min-height:1.6em;margin:4px 0}
+.sk-lv.done:after{content:"✓";position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;background:var(--ok);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center}
 `;
 document.head.appendChild(st);
 
 const LV=window.SOKO,N=LV.length;
-const rec=()=>{if(!NZ().ST.soko||typeof NZ().ST.soko!=="object")NZ().ST.soko={};return NZ().ST.soko};
-const starsFor=(m,best)=>m<=Math.ceil(best*1.1)?3:m<=Math.ceil(best*1.6)?2:1;
+const rec=()=>{const S=NZ().ST;if(!S.soko||typeof S.soko!=="object")S.soko={};return S.soko};
+const star3=best=>Math.ceil(best*1.1),star2=best=>Math.ceil(best*1.6);
+const starsFor=(m,best)=>m<=star3(best)?3:m<=star2(best)?2:1;
 const sk=n=>"★".repeat(n)+"☆".repeat(3-n);
 const DX=[0,0,-1,1],DY=[-1,1,0,0],ARW=["↑","↓","←","→"];
+const moka=m=>window.CHARA?window.CHARA(m,1):"";
+const cleared=()=>Object.keys(rec()).filter(k=>rec()[k]&&rec()[k].s).length;
+const starSum=()=>Object.values(rec()).reduce((a,r)=>a+(r&&r.s||0),0);
+const parse=L=>{const rows=L.g,H=rows.length,W=rows[0].length,wall=new Uint8Array(W*H),goal=new Uint8Array(W*H),box=[];let p=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=rows[y][x]||" ",i=y*W+x;
+    if(c==="#")wall[i]=1;if(c==="."||c==="*"||c==="+")goal[i]=1;if(c==="$"||c==="*")box.push(i);if(c==="@"||c==="+")p=i}
+  return{W,H,wall,goal,box,p}};
 
-window.GAMES=[{id:"soko",href:"#soko",title:"倉庫番",sub:"荷物を、目印の場所まで押して運ぼう",count:()=>[Object.keys(rec()).filter(k=>rec()[k]&&rec()[k].s).length,N]}];
+// 床・かべ・目印(動かないもの)の絵
+const C=40;
+const bgSVG=(M,thumb)=>{const{W,H,wall,goal}=M;let s=`<svg class="bg" viewBox="0 0 ${W*C} ${H*C}" preserveAspectRatio="none" aria-hidden="true">`;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,X=x*C,Y=y*C;
+    if(wall[i]){
+      s+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="#4a3022"/>`;
+      if(thumb)continue;
+      const top=y>0&&!wall[i-W];
+      s+=`<rect x="${X+1.5}" y="${Y+1.5}" width="${C-3}" height="${C-8}" rx="4" fill="#8c6046"/><rect x="${X+1.5}" y="${Y+1.5}" width="${C-3}" height="5" rx="3" fill="#a87a5c"/>`
+        +`<path d="M${X+2} ${Y+17}H${X+C-2}M${X+(y%2?14:26)} ${Y+2}V${Y+17}M${X+(y%2?27:13)} ${Y+17}V${Y+C-7}" stroke="#6e4733" stroke-width="2"/>`
+        +(top?`<rect x="${X}" y="${Y}" width="${C}" height="3" fill="#c49a78"/>`:"");
+    }else{
+      s+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="${(x+y)%2?"#f4e3c1":"#ecd7ae"}"/>`;
+      if(!thumb){s+=`<path d="M${X} ${Y+C/2}H${X+C}M${X+((y%2)?10:30)} ${Y}V${Y+C/2}M${X+((y%2)?30:10)} ${Y+C/2}V${Y+C}" stroke="#d9bf8e" stroke-width="1.2"/>`;
+        if(y>0&&wall[i-W])s+=`<rect x="${X}" y="${Y}" width="${C}" height="7" fill="#00000022"/>`;
+        if(x>0&&wall[i-1])s+=`<rect x="${X}" y="${Y}" width="5" height="${C}" fill="#00000014"/>`}
+      if(goal[i])s+=thumb?`<circle cx="${X+C/2}" cy="${Y+C/2}" r="9" fill="#f2c14e"/>`
+        :`<g class="sk-goal"><circle cx="${X+C/2}" cy="${Y+C/2}" r="13" fill="#ffd34d55"/><circle cx="${X+C/2}" cy="${Y+C/2}" r="8.5" fill="#ffd34d" stroke="#d99a00" stroke-width="3"/><circle cx="${X+C/2-2}" cy="${Y+C/2-2}" r="2.5" fill="#fff"/></g>`}}
+  return s+`</svg>`};
+const thumbSVG=M=>{let s=bgSVG(M,true).replace(' class="bg"','');s=s.slice(0,-6);
+  for(const b of M.box){const X=(b%M.W)*C,Y=Math.floor(b/M.W)*C;s+=`<rect x="${X+6}" y="${Y+6}" width="${C-12}" height="${C-12}" rx="5" fill="${M.goal[b]?"#ffd34d":"#d9953b"}" stroke="#5a3a1e" stroke-width="3"/>`}
+  const X=(M.p%M.W)*C,Y=Math.floor(M.p/M.W)*C;s+=`<circle cx="${X+C/2}" cy="${Y+C/2}" r="12" fill="#fff" stroke="#22324a" stroke-width="3"/><circle cx="${X+C/2}" cy="${Y+C/2}" r="5" fill="#7ff3ff"/>`;
+  return s+`</svg>`};
+const CRATE=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="5" class="c2"/><rect x="5" y="5" width="30" height="30" rx="2" class="c1"/><path d="M7 7L33 33M33 7L7 33" stroke-width="6" class="x" fill="none"/><rect x="1" y="1" width="38" height="5" rx="3" class="c3"/><circle cx="5" cy="5" r="1.6" fill="#5a3a1e"/><circle cx="35" cy="5" r="1.6" fill="#5a3a1e"/><circle cx="5" cy="35" r="1.6" fill="#5a3a1e"/><circle cx="35" cy="35" r="1.6" fill="#5a3a1e"/><rect x="1" y="1" width="38" height="38" rx="5" fill="none" stroke="#5a3a1e" stroke-width="2.5"/><g class="ok"><circle cx="20" cy="20" r="9" fill="#fff"/><path d="M15 20l3.5 3.5L25 16.5" fill="none" stroke="#1f9d6a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+const SPARK=`<svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffd34d" stroke-width="3" stroke-linecap="round"><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4"/></g></svg>`;
+
+window.GAMES=[{id:"soko",href:"#soko",title:"倉庫番",sub:"荷物を、目印の場所まで押して運ぼう",count:()=>[cleared(),N]}];
 
 window.gamesPage=function(){
   document.title="ミニゲーム | 毎日ナゾ解き";
@@ -71,100 +177,128 @@ window.gamesPage=function(){
 window.sokoListPage=function(){
   document.title="倉庫番 | 毎日ナゾ解き";
   const r=rec();
-  NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1 hc">倉庫番<span class="cnt"><b>${Object.keys(r).filter(k=>r[k]&&r[k].s).length}</b>/${N}</span></h1>
+  NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1">倉庫番</h1>
+  <div class="sk-say" style="margin:0 auto 10px"><div class="mini">${moka("happy")}</div><p>荷物を押して、光る目印の上に全部のせてね。引っぱることはできないよ!</p></div>
+  <div class="sk-sum"><span>クリア ${cleared()}/${N}</span><span style="color:#d99a00">★ ${starSum()}/${N*3}</span></div>
+  <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${thumbSVG(parse(l))}<span class="no">${i+1}</span><small class="${x&&x.s?"":"none"}">${x&&x.s?sk(x.s):"☆☆☆"}</small></a>`}).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>モカを動かして、荷物($)を押し、目印(●)の上に全部のせるとクリアです。</li><li>荷物は押すだけ。引っぱることはできません。かべや荷物が2つ並ぶと押せません。</li><li>画面をスワイプするか、下のボタンで動かします。</li><li>はじめてクリアすると1ポイント。手数が少ないほど★が増えます。</li><li>行きづまったら「1手もどす」か「やりなおし」。ヒントは1ポイントで見られます(クリア済みの面は0ポイント)。</li></ul>
-  <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${i+1}<small>${x&&x.s?sk(x.s):""}</small></a>`}).join("")}</div>
+  <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。少ない手数でクリアするほど★が増えます。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`;
 };
 
 window.sokoPlay=function(n){
   const idx=n-1;if(!(idx>=0&&idx<N))return location.replace("#soko");
   document.title=`倉庫番 ${n} | 毎日ナゾ解き`;
-  const L=LV[idx],rows=L.g,H=rows.length,W=rows[0].length;
-  const wall=new Uint8Array(W*H),goal=new Uint8Array(W*H);let box0=[],p0=0;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=rows[y][x],i=y*W+x;
-    if(c==="#")wall[i]=1;if(c==="."||c==="*"||c==="+")goal[i]=1;if(c==="$"||c==="*")box0.push(i);if(c==="@"||c==="+")p0=i}
-  let box,p,hist,moves,won=false,hintMsg="",hintDir=-1;
-  const reset=()=>{box=new Set(box0);p=p0;hist=[];moves=0;won=false;hintMsg="";hintDir=-1};reset();
-  const done=()=>{for(const b of box)if(!goal[b])return false;return true};
-  const r0=()=>rec()[idx];
-  const C=40;
-  const draw=()=>{
-    let s=`<svg class="sk-bd" viewBox="0 0 ${W*C} ${H*C}" role="img" aria-label="倉庫番の盤面">`;
-    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x,X=x*C,Y=y*C;
-      if(wall[i])s+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="#6b4a3a"/><rect x="${X+3}" y="${Y+3}" width="${C-6}" height="${C-6}" rx="4" fill="#8a6350"/>`;
-      else{s+=`<rect x="${X}" y="${Y}" width="${C}" height="${C}" fill="${(x+y)%2?"#efe3c8":"#e6d7b6"}"/>`;
-        if(goal[i])s+=`<circle cx="${X+C/2}" cy="${Y+C/2}" r="8" fill="#f2c14e" stroke="#c98f00" stroke-width="3"/>`}}
-    for(const b of box){const X=(b%W)*C,Y=Math.floor(b/W)*C,on=goal[b];
-      s+=`<rect x="${X+4}" y="${Y+4}" width="${C-8}" height="${C-8}" rx="6" fill="${on?"#6ccf9a":"#d9953b"}" stroke="#5a3a1e" stroke-width="3"/><path d="M${X+9} ${Y+9}L${X+C-9} ${Y+C-9}M${X+C-9} ${Y+9}L${X+9} ${Y+C-9}" stroke="#5a3a1e" stroke-width="3" opacity=".55"/>`}
-    const px=(p%W)*C,py=Math.floor(p/W)*C;
-    s+=`<g><rect x="${px+6}" y="${py+7}" width="${C-12}" height="${C-12}" rx="12" fill="#fff" stroke="#0b3954" stroke-width="3"/><circle cx="${px+14}" cy="${py+19}" r="3" fill="#0b3954"/><circle cx="${px+C-14}" cy="${py+19}" r="3" fill="#0b3954"/><path d="M${px+15} ${py+27}q5 4 10 0" fill="none" stroke="#0b3954" stroke-width="2.5" stroke-linecap="round"/><path d="M${px+C/2} ${py+7}v-5" stroke="#0b3954" stroke-width="3" stroke-linecap="round"/><circle cx="${px+C/2}" cy="${py+3}" r="2.5" fill="#ff5e3a"/></g>`;
-    if(hintDir>=0){const cx=px+C/2+DX[hintDir]*C*.62,cy=py+C/2+DY[hintDir]*C*.62;
-      s+=`<circle cx="${cx}" cy="${cy}" r="11" fill="#ff5e3a" opacity=".92"/><text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">${ARW[hintDir]}</text>`}
-    return s+`</svg>`};
-  const first=()=>!(r0()&&r0().s);
-  const clearHTML=()=>{if(!won)return"";const x=r0()||{},s=starsFor(moves,L.best);
-    return`<div class="sk-clear" role="status"><div class="big">${sk(s)}</div><p style="margin:6px 0">クリア!手数は${moves}手(目安は${L.best}手)</p>${won==="new"?`<p style="margin:6px 0;color:var(--ok)">はじめてのクリア!1ポイントゲット</p>`:""}${x.s&&x.b<moves?`<p style="margin:6px 0">ベスト:${x.b}手</p>`:""}
-    <div class="sk-acts">${n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#soko-${n+1}">つぎの面へ</a>`:""}<button class="sbtn" id="skAgain">もう一度</button><a class="sbtn" href="#soko">面の一覧</a></div></div>`};
+  const L=LV[idx],M=parse(L),{W,H,wall,goal}=M,K=M.box.length;
+  let bx,p,hist,moves,won,face,mood,hintDir,say;
+  const SAY0="荷物を押して、光る目印の上に全部のせよう!";
+  const reset=()=>{bx=M.box.slice();p=M.p;hist=[];moves=0;won=false;face="";mood="normal";hintDir=-1;say=SAY0};reset();
+  const onCnt=()=>bx.filter(b=>goal[b]).length;
+  const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
+  const pos=(el,c,z)=>{el.style.left=(c%W)*100/W+"%";el.style.top=Math.floor(c/W)*100/H+"%";el.style.width=100/W+"%";el.style.height=100/H+"%";el.style.zIndex=z+Math.floor(c/W)*2};
   const view=()=>{
-    NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1">倉庫番 ${n}</h1>
-    <div class="sk-bar"><span class="info">手数 <b id="skM">${moves}</b> ・ 目安 ${L.best}</span><a class="sbtn" href="#soko" style="min-height:38px;padding:0 12px">一覧</a></div>
-    <div id="skBd">${draw()}</div>
-    <p class="sk-hint" id="skH">${NZ().esc(hintMsg)}</p>
-    <div id="skClr">${clearHTML()}</div>
-    <div class="sk-pad" aria-label="操作ボタン"><span></span><button data-d="0" aria-label="上">↑</button><span></span><button data-d="2" aria-label="左">←</button><button data-d="1" aria-label="下">↓</button><button data-d="3" aria-label="右">→</button></div>
-    <div class="sk-acts"><button class="sbtn" id="skUn">1手もどす</button><button class="sbtn" id="skRe">やりなおし</button><button class="sbtn" id="skHint">ヒント${(r0()&&r0().s)?"(0pt)":"(1pt)"}</button></div>
-    <p class="msg" id="msg" style="text-align:center"></p>
-    <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`;
-    bind()};
-  const upd=()=>{NZ().$("#skBd").innerHTML=draw();NZ().$("#skM").textContent=moves;NZ().$("#skH").textContent=hintMsg;NZ().$("#skClr").innerHTML=clearHTML();const a=NZ().$("#skAgain");if(a)a.onclick=()=>{reset();view()}};
+    const best=r0();
+    NZ().app.innerHTML=`<section class="sec doc">
+    <div class="sk-top"><a class="sk-nav${n>1?"":" off"}" href="#soko-${n-1}" aria-label="前の面">‹</a><div class="ttl"><small>倉庫番</small><b>STAGE ${n}</b></div><a class="sk-nav${n<N?"":" off"}" href="#soko-${n+1}" aria-label="次の面">›</a></div>
+    <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="skM">0</b></div><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div><div class="sk-stat gold"><small>${best&&best.s?"ベスト":"★3の目安"}</small><b>${best&&best.s?best.b:star3(L.best)}手</b></div></div>
+    <div class="sk-frame"><div class="sk-stage" id="skSt" style="aspect-ratio:${W}/${H}">${bgSVG(M)}
+      ${bx.map((b,i)=>`<div class="sk-obj sk-box snap" data-i="${i}">${CRATE}${SPARK}</div>`).join("")}
+      <div class="sk-obj sk-moka snap" id="skMk"><div class="face" id="skFace"><div class="bob" id="skBob">${moka("normal")}</div></div></div>
+      <div class="sk-obj sk-arrow" id="skAr" hidden><i></i></div>
+    </div></div>
+    <div class="sk-say"><div class="mini" id="skMini">${moka("talk")}</div><p id="skSay" aria-live="polite"></p></div>
+    <div id="skClr"></div>
+    <div class="sk-ctl">
+      <div class="sk-pad" aria-label="操作ボタン"><span></span><button data-d="0" aria-label="上">↑</button><span></span><button data-d="2" aria-label="左">←</button><span class="mid"></span><button data-d="3" aria-label="右">→</button><span></span><button data-d="1" aria-label="下">↓</button><span></span></div>
+      <div class="sk-side"><button id="skUn">↶ 1手もどす</button><button id="skRe">⟲ やりなおし</button><button id="skHint" class="hint">💡 ヒント</button></div>
+    </div>
+    <p class="sk-help">盤面をスワイプしても動かせます</p>
+    <p style="text-align:center"><a class="sbtn" href="#soko">面の一覧</a></p></section>`;
+    bind();upd(true);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll(".sk-obj.snap").forEach(e=>e.classList.remove("snap"))))};
+  const setMood=m=>{if(m===mood)return;mood=m;const b=NZ().$("#skBob");if(b)b.innerHTML=moka(m)};
+  const flash=(cls,ms)=>{const e=NZ().$("#skMk");if(!e)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)};
+  const hintLabel=()=>`💡 ヒント${free()?"":"(1pt)"}`;
+  const upd=init=>{
+    const $=NZ().$;
+    document.querySelectorAll(".sk-box").forEach(el=>{const i=+el.dataset.i,c=bx[i];pos(el,c,10);const on=!!goal[c],was=el.classList.contains("on");el.classList.toggle("on",on);if(on&&!was&&!init){el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop")}});
+    pos($("#skMk"),p,11);
+    $("#skFace").className="face"+(face==="l"?" l":"");
+    const ar=$("#skAr");if(hintDir>=0){const x=p%W+DX[hintDir],y=Math.floor(p/W)+DY[hintDir];pos(ar,y*W+x,0);ar.style.zIndex=90;ar.querySelector("i").textContent=ARW[hintDir];ar.hidden=false}else ar.hidden=true;
+    $("#skM").textContent=moves;$("#skB").textContent=`${onCnt()}/${K}`;
+    $("#skSay").textContent=say;
+    const hb=$("#skHint");if(hb&&!hb.dataset.arm)hb.textContent=hintLabel();
+    $("#skUn").disabled=won||!hist.length;
+  };
+  const winFx=isNew=>{
+    const $=NZ().$,s=starsFor(moves,L.best),o=r0()||{};
+    setMood("happy");$("#skMk").classList.add("win");
+    const stg=$("#skSt"),w=document.createElement("div");w.className="sk-win";
+    w.innerHTML=`<div class="stars">${[1,2,3].map(k=>`<span class="${k<=s?"on":""}">★</span>`).join("")}</div><b>CLEAR!</b>`;stg.appendChild(w);
+    const cols=["#ffd34d","#ff5e3a","#7ff3ff","#6ccf9a","#ff8fb1","#fff"];
+    for(let k=0;k<36;k++){const c=document.createElement("i");c.className="sk-cf";c.style.left=Math.random()*100+"%";c.style.background=cols[k%cols.length];c.style.animationDuration=(1.4+Math.random()*1.4)+"s";c.style.animationDelay=Math.random()*.5+"s";stg.appendChild(c)}
+    const mini=$("#skMini");if(mini)mini.innerHTML=moka("happy");
+    say=isNew?"やったね!はじめてのクリアで1ポイントゲット!":s===3?"すごい!最短クラスの手数だよ!":"クリア!もっと少ない手数もねらってみてね。";
+    $("#skSay").textContent=say;
+    $("#skClr").innerHTML=`<div class="sk-clear" role="status"><p style="font-size:22px;color:#d99a00;letter-spacing:3px">${sk(s)}</p><p>${moves}手でクリア(★3は${star3(L.best)}手以内)</p>${o.b&&o.b<moves?`<p>ベスト:${o.b}手</p>`:""}
+      <div class="sk-acts">${n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#soko-${n+1}">つぎの面へ ›</a>`:""}<button class="sbtn" id="skAgain">もう一度</button><a class="sbtn" href="#soko">面の一覧</a></div></div>`;
+    $("#skAgain").onclick=()=>{reset();view()};
+    $("#skUn").disabled=true;
+    setTimeout(()=>{const c=$("#skClr");if(c)c.scrollIntoView({behavior:"smooth",block:"nearest"})},900)};
   const step=d=>{
     if(won)return false;
-    const x=p%W+DX[d],y=Math.floor(p/W)+DY[d];if(x<0||y<0||x>=W||y>=H)return false;
-    const q=y*W+x;if(wall[q])return false;
-    const snap={p,box:new Set(box)};
-    if(box.has(q)){const x2=x+DX[d],y2=y+DY[d];if(x2<0||y2<0||x2>=W||y2>=H)return false;const q2=y2*W+x2;if(wall[q2]||box.has(q2))return false;box.delete(q);box.add(q2)}
-    hist.push(snap);p=q;moves++;hintMsg="";hintDir=-1;
-    if(done()){const s=starsFor(moves,L.best),r=rec(),o=r[idx];let isNew=false;
+    if(d===2)face="l";else if(d===3)face="";
+    const x=p%W+DX[d],y=Math.floor(p/W)+DY[d];
+    const bump=()=>{upd();flash("bump",300);return false};
+    if(x<0||y<0||x>=W||y>=H)return bump();
+    const q=y*W+x;if(wall[q])return bump();
+    const bi=bx.indexOf(q);let pushed=false;
+    if(bi>=0){const x2=x+DX[d],y2=y+DY[d];if(x2<0||y2<0||x2>=W||y2>=H)return bump();const q2=y2*W+x2;if(wall[q2]||bx.includes(q2))return bump();
+      hist.push({p,bx:bx.slice(),face});bx[bi]=q2;pushed=true}
+    else hist.push({p,bx:bx.slice(),face});
+    p=q;moves++;hintDir=-1;
+    if(say!==SAY0&&!say.startsWith("つぎ"))say=SAY0;
+    if(say.startsWith("つぎ"))say=SAY0;
+    setMood("normal");
+    if(pushed)flash("push",180);
+    if(bx.every(b=>goal[b])){
+      const s=starsFor(moves,L.best),r=rec(),o=r[idx];let isNew=false;
       if(!o||!o.s){isNew=true;NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}
       if(!o||!o.s||moves<o.b)r[idx]={b:moves,s:Math.max(s,o&&o.s||0)};else if(s>o.s)o.s=s;
-      NZ().save();won=isNew?"new":"again"}
+      NZ().save();won=true;upd();setTimeout(()=>winFx(isNew),160);return true}
     upd();return true};
-  const undo=()=>{if(won||!hist.length)return;const h=hist.pop();p=h.p;box=h.box;moves--;hintMsg="";hintDir=-1;upd()};
+  const undo=()=>{if(won||!hist.length)return;const h=hist.pop();p=h.p;bx=h.bx;face=h.face;moves--;hintDir=-1;say=SAY0;setMood("normal");upd()};
   // ヒント:いまの盤面から最短の手順を探して、つぎの手を教える
   const solve=()=>{
     const key=(bs,pp)=>bs.join(",")+"|"+pp;
-    const s0=[...box].sort((a,b)=>a-b);
-    const S=[{b:s0,p,par:-1,d:-1}],seen=new Map([[key(s0,p),0]]);
+    const s0=bx.slice().sort((a,b)=>a-b);
+    const S=[{b:s0,p,par:-1,d:-1}],seen=new Set([key(s0,p)]);
     for(let h=0;h<S.length;h++){
       const c=S[h];
       if(c.b.every(b=>goal[b])){const path=[];for(let k=h;S[k].par>=0;k=S[k].par)path.push(S[k].d);return path.reverse()}
       for(let d=0;d<4;d++){const x=c.p%W+DX[d],y=Math.floor(c.p/W)+DY[d];if(x<0||y<0||x>=W||y>=H)continue;const q=y*W+x;if(wall[q])continue;
-        let nb=c.b;
-        const bi=c.b.indexOf(q);
+        let nb=c.b;const bi=c.b.indexOf(q);
         if(bi>=0){const x2=x+DX[d],y2=y+DY[d];if(x2<0||y2<0||x2>=W||y2>=H)continue;const q2=y2*W+x2;if(wall[q2]||c.b.includes(q2))continue;nb=c.b.slice();nb[bi]=q2;nb.sort((a,b)=>a-b)}
-        const k=key(nb,q);if(seen.has(k))continue;seen.set(k,S.length);S.push({b:nb,p:q,par:h,d});
+        const k=key(nb,q);if(seen.has(k))continue;seen.add(k);S.push({b:nb,p:q,par:h,d});
         if(S.length>900000)return null}}
     return null};
   const hint=()=>{
     if(won)return;
-    const free=!!(r0()&&r0().s),hb=NZ().$("#skHint"),m=NZ().$("#msg");
-    if(!free){
+    const $=NZ().$,hb=$("#skHint"),f=free();
+    if(!f){
       if((NZ().ST.pts||0)<1){NZ().askAd("ヒントを見るには1ポイント必要です");return}
-      if(!hb.dataset.arm){hb.dataset.arm="1";hb.textContent="もう一度押すと1ポイント使う";hb.classList.add("arm");m.textContent="";return}}
-    hb.disabled=true;NZ().$("#skH").textContent="考え中…";
+      if(!hb.dataset.arm){hb.dataset.arm="1";hb.textContent="もう一度で1pt使う";hb.classList.add("arm");say="ヒントを見る?1ポイント使うよ。";setMood("think");upd();return}}
+    delete hb.dataset.arm;hb.classList.remove("arm");hb.disabled=true;say="考え中…";setMood("think");upd();
     setTimeout(()=>{
       const path=solve();hb.disabled=false;
-      if(!path){hintMsg="この形からは、むずかしそう…。「1手もどす」か「やりなおし」を使ってみよう。";hintDir=-1;upd();hb.textContent=free?"ヒント(0pt)":"ヒント(1pt)";delete hb.dataset.arm;return}
-      if(!free){NZ().ST.pts--;NZ().save();NZ().showPts(true)}
-      hintDir=path[0];hintMsg=`つぎの手は ${path.slice(0,5).map(d=>ARW[d]).join(" ")} です(あと最短${path.length}手)`;
-      upd();const b2=NZ().$("#skHint");if(b2){b2.textContent=free?"ヒント(0pt)":"ヒント(1pt)"}},30)};
+      if(!path){say="この形からは解けないみたい…。「1手もどす」か「やりなおし」を使ってみよう。";setMood("puzzled");hintDir=-1;upd();return}
+      if(!f){NZ().ST.pts--;NZ().save();NZ().showPts(true)}
+      hintDir=path[0];say=`つぎは ${path.slice(0,5).map(d=>ARW[d]).join(" ")}(あと最短${path.length}手)`;setMood("wink");upd()},30)};
   const bind=()=>{
+    const $=NZ().$;
     document.querySelectorAll(".sk-pad button").forEach(b=>b.onclick=()=>step(+b.dataset.d));
-    NZ().$("#skUn").onclick=undo;NZ().$("#skRe").onclick=()=>{reset();view()};NZ().$("#skHint").onclick=hint;
-    const a=NZ().$("#skAgain");if(a)a.onclick=()=>{reset();view()};
-    const bd=NZ().$("#skBd");let sx,sy,act=false;
+    $("#skUn").onclick=undo;$("#skRe").onclick=()=>{reset();view()};$("#skHint").onclick=hint;
+    const bd=$("#skSt");let sx,sy,act=false;
     bd.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;act=true});
     bd.addEventListener("pointerup",e=>{if(!act)return;act=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
       step(Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?1:0))});
