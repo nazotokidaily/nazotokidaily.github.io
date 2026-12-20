@@ -1015,7 +1015,7 @@ function aboutHTML(){
   <li>正解するか「答えを見る」を選ぶと、モカの解説で考え方を確認できます。結果を画像にしてSNSでシェアもできます。</li>
   <li>新しい問題は毎日0時に公開されます。過去の問題は「過去問一覧」から、はじめての人向けの問題は「基礎問題」から、いつでも挑戦できます。</li></ul>
   <h3>ポイントについて</h3>
-  <p>はじめて遊ぶ時に3ポイントもらえます。問題に正解すると1ポイント(その問題で初めて正解した時だけ)。ヒントを1つ見るのに1ポイント使います。一度見たヒントと、一度解いた問題のヒントは無料です。ポイントが足りない時は、短い広告を見ると1ポイントもらえます(1日の回数に上限があります)。あきらめて答えを見る時は1ポイント使います(その問題で正解のポイントはもらえません。一度見た答えは、解き直す時は無料です)。</p>
+  <p>はじめて遊ぶ時に3ポイントもらえます。問題に正解すると1ポイント(その問題で初めて正解した時だけ)。毎日はじめて開くと1ポイント、3日連続で開くたびに+2ポイントもらえます(ログインボーナス)。ヒントを1つ見るのに1ポイント使います。一度見たヒントと、一度解いた問題のヒントは無料です。ポイントが足りない時は、短い広告を見ると1ポイントもらえます(1日の回数に上限があります)。あきらめて答えを見る時は1ポイント使います(その問題で正解のポイントはもらえません。一度見た答えは、解き直す時は無料です)。</p>
   <h3>難易度について</h3>
   <p>問題には★1〜★5の難易度がついています。★1はひらめけばすぐ解ける問題、★5は世界的に知られる難問です。過去問一覧では難易度でしぼりこめます。</p>
   <h3>モカについて</h3>
@@ -1096,7 +1096,7 @@ function pointsPage(){
     <div id="ptAd">${ad()}</div>
   </div>
   <h3>ポイントのもらい方</h3>
-  <ul><li>はじめて遊ぶ時に3ポイント</li><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
+  <ul><li>はじめて遊ぶ時に3ポイント</li><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>毎日はじめて開くと1ポイント(ログインボーナス)。3日連続で来るたびに、さらに+2ポイント</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
   ${S.shopOpen?`<h3>コイン</h3>
   <ul><li>正解すると、難易度の数だけコインがもらえます(★3なら3コイン)。モカのきせかえと交換できます。<a href="#shop">ごほうびを見る</a></li></ul>
   `:""}<h3>ポイントの使い方</h3>
@@ -1319,6 +1319,21 @@ let instEvt=null;
 const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const canInstall=()=>!isStandalone()&&(instEvt||isIOS());
+// ===== デイリーログインボーナス:1日1回ひらくと1ポイント、3日連続のたびに+2ポイント =====
+function loginBonus(){
+  if(typeof ST.pts!=="number")return;
+  const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,now=new Date(),k=key(now);
+  const L=ST.login||{};if(L.d===k)return;
+  const y=new Date(now);y.setDate(y.getDate()-1);
+  const n=L.d===key(y)?(L.n||0)+1:1,bonus=n%3===0?2:0,got=1+bonus;
+  ST.login={d:k,n};ST.pts+=got;save();showPts(true);
+  const left=3-n%3,d=document.createElement("div");d.className="modal";
+  d.innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-label="ログインボーナス"><div class="mcat">${CHARA("happy",1)}</div><h2>ログインボーナス!</h2>
+  <p><b style="font-size:22px">+${got}ポイント</b><br>${bonus?`3日連続ボーナスの+2ポイントも入ったよ!`:`毎日あそびに来てくれてありがとう!`}</p>
+  <p style="font-size:14px">いま${n}日連続${bonus?"":`。あと${left}日つづけて来ると、+2ポイント`}</p>
+  <div class="mrow"><button class="btn" data-x="close">やったー</button></div></div>`;
+  document.body.appendChild(d);d.addEventListener("click",e=>{if(e.target===d||e.target.closest('[data-x="close"]'))d.remove()});
+}
 function showInstBar(){
   const bar=$("#inst");if(!bar)return;
   const played=Object.values(ST).some(r=>r&&typeof r==="object"&&r.done);
@@ -1377,7 +1392,7 @@ async function previewCheck(){
   else if(S.previewHash&&crypto.subtle){const h=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("nazo-preview:"+k.trim())))).map(b=>b.toString(16).padStart(2,"0")).join("");if(h===S.previewHash)ST.preview=true}
   save();history.replaceState(null,"",location.pathname+location.hash);previewBar();route();
 }
-addEventListener("hashchange",route);route();showInstBar();previewBar();previewCheck();
+addEventListener("hashchange",route);route();showInstBar();previewBar();previewCheck();loginBonus();
 loadPacks().then(()=>{const h=location.hash.slice(1);if(h.startsWith("x-"))route();else renderPrem()});
 }
 </script>
