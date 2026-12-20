@@ -377,6 +377,7 @@ footer a{margin:0 8px}
 <script src="figs.js"></script>
 <script src="chara.js"></script>
 <script src="ads.js"></script>
+<script src="sokoban.js"></script>
 <script>
 {
 const S=window.SETTINGS,P=window.PUZZLES;
@@ -1030,6 +1031,7 @@ const ICON={
   archive:`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="6" width="32" height="38" rx="6" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M15 16h18M15 24h18M15 32h12" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><circle cx="36" cy="36" r="8" fill="#f2c14e" stroke="currentColor" stroke-width="3"/></svg>`,
   about:`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#fff" stroke="currentColor" stroke-width="3.5"/><circle cx="24" cy="15" r="2.8" fill="currentColor"/><path d="M24 22v13" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>`
 };
+ICON.games=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="6" width="36" height="36" rx="7" fill="#fff" stroke="currentColor" stroke-width="3.5"/><rect x="12" y="12" width="13" height="13" rx="3" fill="#f2c14e" stroke="currentColor" stroke-width="3"/><circle cx="33" cy="33" r="5" fill="none" stroke="currentColor" stroke-width="3.5"/><path d="M25 18h8v8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 ICON.shop=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="20" width="34" height="22" rx="5" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M24 20v22M7 28h34" stroke="currentColor" stroke-width="3.5"/><path d="M24 20c-4-10-13-10-11-4s11 4 11 4zM24 20c4-10 13-10 11-4s-11 4-11 4z" fill="#f2c14e" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/></svg>`;
 ICON.transfer=`<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="10" width="20" height="30" rx="4" fill="#fff" stroke="currentColor" stroke-width="3.5"/><rect x="29" y="16" width="15" height="24" rx="3.5" fill="#fff" stroke="currentColor" stroke-width="3.5"/><path d="M12 22h20m0 0-5-5m5 5-5 5" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const SNSICON={
@@ -1060,6 +1062,7 @@ function topPage(){
     ${item(R&&!preLaunch()?linkTo(R-1):"#today","today","今日の問題",p&&!preLaunch()?`${esc(p.no)}「${esc(p.title)}」 ${stars(p.level)} ・ ${cleared(s)?"正解済み":s?.done?"答えを見た":`<span class="st">未挑戦</span>`}`:`${launchText}公開`,false,mark,open?p.svg:QPIC)}
     ${item("#archive","archive","過去問一覧","毎日の問題に、いつでも挑戦できます",0,0,0,R>INTRO()?[P.slice(INTRO(),R).filter((q,i)=>attempted(ST[keyOf(INTRO()+i)])).length,R-INTRO()]:null)}
     ${INTRO()?item("#intro","intro","基礎問題",`はじめての人向けの${INTRO()}問`,0,0,0,[P.slice(0,INTRO()).filter((q,i)=>attempted(ST[i])).length,INTRO()]):""}
+    ${typeof GAMES!=="undefined"?item("#games","games","ミニゲーム","倉庫番など、パズルとは別の遊び"):""}
     ${S.shopOpen?item("#shop","shop","ごほうび",`コインでモカをきせかえ ・ ${ST.coins}コイン`):""}
     ${item("#about","about","サイトについて","遊び方・ポイント・モカのこと")}
     ${item("#transfer","transfer","データの引き継ぎ","スマホやパソコンの間で、ポイントや正解数をやり取りできます")}
@@ -1067,6 +1070,7 @@ function topPage(){
   ${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).length?`<section class="sns" aria-label="公式アカウント"><p>動画やSNSでも毎日出題中!</p><div class="snsrow">${[["youtube","YouTube",S.youtubeUrl,"yt"],["tiktok","TikTok",S.tiktokUrl,""],["instagram","Instagram",S.instagramUrl,""],["threads","Threads",S.threadsUrl,""],["x","X",S.xUrl,""]].filter(a=>a[2]).map(([k,n,u,c])=>`<a class="${c}" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${n}(新しいタブで開きます)"><i>${SNSICON[k]}</i>${n}</a>`).join("")}</div></section>`:""}
   <div class="ad" aria-label="広告">広告枠(AdSenseのコードをここに入れます)</div>`;
 }
+window.NAZO={get ST(){return ST},app,$,esc,save,showPts,askAd,ICON};
 const back="";
 function todayPage(){
   document.title="今日の問題 | 毎日ナゾ解き";
@@ -1096,11 +1100,11 @@ function pointsPage(){
     <div id="ptAd">${ad()}</div>
   </div>
   <h3>ポイントのもらい方</h3>
-  <ul><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>毎日はじめて開くと1ポイント(ログインボーナス)。3日連続で来るたびに、さらに+2ポイント</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
+  <ul><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>毎日はじめて開くと1ポイント(ログインボーナス)。3日連続で来るたびに、さらに+2ポイント</li><li>ミニゲームを、はじめてクリアすると1ポイント(面ごとに1回)</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
   ${S.shopOpen?`<h3>コイン</h3>
   <ul><li>正解すると、難易度の数だけコインがもらえます(★3なら3コイン)。モカのきせかえと交換できます。<a href="#shop">ごほうびを見る</a></li></ul>
   `:""}<h3>ポイントの使い方</h3>
-  <ul><li>ヒントを1つ見る:1ポイント</li><li>あきらめて答えを見る:1ポイント</li><li>一度見たヒント、一度解いた問題のヒントと答えは0ポイント</li></ul>
+  <ul><li>ヒントを1つ見る:1ポイント(ミニゲームのヒントも1ポイント)</li><li>あきらめて答えを見る:1ポイント</li><li>一度見たヒント、一度解いた問題のヒントと答えは0ポイント</li></ul>
   <p class="sample" style="text-align:center">スマホやパソコンの間でデータをやり取りするには<a href="#transfer">データの引き継ぎ</a>へ。</p>
   <p style="text-align:center;margin-top:18px"><button class="btn" id="ptBack">もとの画面にもどる</button></p></section>`;
   $("#ptBack").onclick=()=>{if(history.length>1)history.back();else location.hash="#top"};
@@ -1375,6 +1379,7 @@ function route(){
   if(h=="points")return pointsPage();
   if(h=="transfer")return transferPage();
   if(h=="reorder"&&ST.preview)return reorderPage();
+  if(typeof gamesPage==="function"){if(h=="games")return gamesPage();if(h=="soko")return sokoListPage();if(h.startsWith("soko-"))return sokoPlay(parseInt(h.slice(5)))}
   if(h=="shop"&&S.shopOpen)return shopPage();
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
