@@ -1,9 +1,14 @@
 window.RINGLV=[
-{"n": 8, "rings": [[0, 0, 1, 1, 0, 0, 0, 1]], "emit": [2, 3, 4, 6], "target": [2, 3], "start": [5], "link": 0, "best": 3},
-{"n": 8, "rings": [[1, 1, 0, 1, 1, 1, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]], "emit": [0, 1, 2, 3], "target": [0, 1, 3], "start": [6, 5], "link": 0, "best": 5},
-{"n": 8, "rings": [[1, 0, 0, 0, 0, 1, 0, 1], [1, 0, 0, 0, 1, 1, 0, 1], [0, 0, 0, 0, 0, 1, 1, 1]], "emit": [3, 4, 5, 7], "target": [5, 7], "start": [5, 6, 2], "link": 0, "best": 7},
-{"n": 8, "rings": [[1, 1, 1, 1, 0, 3, 0, 0], [1, 2, 0, 1, 0, 0, 0, 0], [1, 1, 0, 3, 0, 1, 1, 1]], "emit": [0, 3, 5], "target": [0, 2], "start": [1, 5, 4], "link": 0, "best": 8},
-{"n": 8, "rings": [[0, 0, 0, 3, 0, 1, 2, 0], [0, 1, 0, 1, 0, 1, 0, 2], [1, 2, 0, 0, 0, 1, 1, 0]], "emit": [0, 4, 5, 6], "target": [0, 5], "start": [5, 0, 5], "link": 1, "best": 9}
+{"n": 8, "rings": [[0, 0, 1, 1, 0, 0, 0, 1]], "emit": [2, 3, 4, 6], "target": [2, 3], "start": [5], "best": 3, "stop": []},
+{"n": 8, "rings": [[1, 1, 0, 1, 1, 1, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]], "emit": [0, 1, 2, 3], "target": [0, 1, 3], "start": [6, 5], "best": 5, "stop": []},
+{"n": 8, "rings": [[1, 0, 0, 0, 0, 1, 0, 1], [1, 0, 0, 0, 1, 1, 0, 1], [0, 0, 0, 0, 0, 1, 1, 1]], "emit": [3, 4, 5, 7], "target": [5, 7], "start": [5, 6, 2], "best": 7, "stop": []},
+{"n": 8, "rings": [[1, 1, 1, 1, 0, 3, 0, 0], [1, 2, 0, 1, 0, 0, 0, 0], [1, 1, 0, 3, 0, 1, 1, 1]], "emit": [0, 3, 5], "target": [0, 2], "start": [1, 5, 4], "best": 8, "stop": []},
+{"n": 8, "rings": [[3, 0, 1, 0, 0, 1, 1, 0], [0, 1, 0, 0, 1, 1, 2, 0], [0, 0, 3, 1, 1, 1, 0, 2]], "emit": [0, 5, 6], "target": [0, 5], "start": [5, 6, 3], "stop": [[0, 3], [2, 6]], "best": 8},
+{"n": 8, "rings": [[0, 1, 1, 0, 0, 0, 1, 2], [1, 0, 3, 0, 1, 1, 1, 0], [3, 1, 1, 1, 1, 0, 0, 0], [1, 1, 1, 0, 1, 1, 0, 3]], "emit": [2, 7], "target": [1, 6], "start": [5, 6, 2, 7], "stop": [[0, 3], [1, 7]], "best": 8},
+{"n": 8, "rings": [[0, 3, 1, 1, 0, 1, 1, 0], [1, 0, 1, 1, 0, 3, 0, 1], [1, 1, 1, 2, 0, 1, 0, 1], [1, 0, 1, 0, 2, 0, 1, 1]], "emit": [1, 2, 3, 5], "target": [0, 2, 5], "start": [2, 1, 4, 6], "stop": [[1, 4], [1, 6], [3, 7]], "best": 9},
+{"n": 8, "rings": [[0, 3, 1, 0, 1, 1, 0, 3], [1, 1, 2, 0, 0, 1, 0, 0], [3, 1, 1, 1, 0, 1, 0, 0], [0, 0, 0, 3, 1, 1, 0, 3]], "emit": [1, 5, 7], "target": [5, 6], "start": [3, 6, 6, 5], "stop": [[0, 3], [0, 6], [0, 7], [1, 4]], "best": 10},
+{"n": 8, "rings": [[1, 1, 1, 2, 0, 0, 3, 1], [3, 1, 0, 0, 1, 1, 0, 0], [0, 2, 0, 0, 0, 3, 1, 1], [0, 1, 0, 1, 1, 0, 0, 2]], "emit": [0, 2, 6], "target": [0, 4], "start": [7, 3, 5, 4], "stop": [[0, 1], [1, 1], [1, 2], [2, 2], [3, 5]], "best": 11},
+{"n": 8, "rings": [[0, 0, 0, 2, 0, 0, 3, 1], [0, 1, 1, 0, 1, 1, 0, 2], [2, 0, 0, 3, 1, 0, 1, 0], [0, 1, 0, 0, 3, 1, 2, 0]], "emit": [2, 3, 4, 7], "target": [1, 3], "start": [4, 0, 4, 4], "stop": [[1, 3], [1, 5], [1, 6], [2, 3], [2, 6], [3, 0]], "best": 12}
 ];
 /* ミニゲーム:光のリングパズル(sokoban.js の後に読み込む。CSSの一部も sokoban.js のものを使う) */
 (function(){
@@ -34,29 +39,33 @@ const LV=window.RINGLV,N=LV.length;
 const rec=()=>{const S=NZ().ST;if(!S.ring||typeof S.ring!=="object")S.ring={};return S.ring};
 const cleared=()=>Object.keys(rec()).filter(k=>rec()[k]&&rec()[k].s).length;
 const moka=m=>window.CHARA?window.CHARA(m,1):"";
-const RIN=[52,96,140],RW=36,CX=200,CY=200,RIM=186;
-const NAMES=["内側","まんなか","外側"];
+const CX=200,CY=200,RIM=186;
+const GEO=L=>L.rings.length>=4?{RIN:[46,79,112,145],RW:27}:{RIN:[52,96,140],RW:36};
+const NAMESOF=L=>L.rings.length>=4?["リング1(内)","リング2","リング3","リング4(外)"]:L.rings.length===3?["内側","まんなか","外側"]:L.rings.length===2?["内側","外側"]:["リング"];
+const isStop=(L,r,s)=>(L.stop||[]).some(x=>x[0]===r&&x[1]===s);
+// 曲がる通り道(￣|_ の形):内側の端→まんなか→リングにそって となりの線へ→外側の端
+const bendD=(ri,ro,rm,s,s2,n)=>{const a=P(ri,s,n),b=P(rm,s,n),c=P(rm,s2,n),d=P(ro,s2,n),sw=((s2-s+n)%n)===1?1:0;return`M${f(a[0])} ${f(a[1])}L${f(b[0])} ${f(b[1])}A${rm} ${rm} 0 0 ${sw} ${f(c[0])} ${f(c[1])}L${f(d[0])} ${f(d[1])}`};
 const P=(r,s,n)=>{const a=(-90+s*360/n)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
 const f=v=>v.toFixed(1);
 // 光の計算:当たった的の集合と、描く線
-const trace=(L,rot)=>{const n=L.n,hit=new Set(),lines=[],stops=[];
+const trace=(L,rot)=>{const n=L.n,hit=new Set(),lines=[],stops=[],{RIN,RW}=GEO(L);
   for(const s0 of L.emit){let s=s0,r0=40,ok=true;
     for(let r=0;r<L.rings.length;r++){const ri=RIN[r],ro=ri+RW,t=L.rings[r][((s-rot[r])%n+n)%n];
       lines.push(`M${f(P(r0,s,n)[0])} ${f(P(r0,s,n)[1])}L${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}`);
-      if(t===0){ok=false;stops.push(P(ri,s,n));break}
+      if(t===0||isStop(L,r,s)){ok=false;stops.push(P(ri,s,n));break}
       const s2=t===2?(s+1)%n:t===3?(s-1+n)%n:s;
       if(s2===s)lines.push(`M${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}L${f(P(ro,s,n)[0])} ${f(P(ro,s,n)[1])}`);
-      else{const c=P(ri+RW/2,s+(t===2?.5:-.5),n);lines.push(`M${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}Q${f(c[0])} ${f(c[1])} ${f(P(ro,s2,n)[0])} ${f(P(ro,s2,n)[1])}`)}
+      else{if(isStop(L,r,s2)){const b=P(ri+RW/2,s,n);lines.push(`M${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}L${f(b[0])} ${f(b[1])}`);stops.push(P(ri+RW/2,s2,n));ok=false;break}lines.push(bendD(ri,ro,ri+RW/2,s,s2,n))}
       s=s2;r0=ro}
     if(ok){lines.push(`M${f(P(r0,s,n)[0])} ${f(P(r0,s,n)[1])}L${f(P(RIM-8,s,n)[0])} ${f(P(RIM-8,s,n)[1])}`);hit.add(s)}}
   return{hit,lines,stops}};
 const solved=(L,rot)=>{const h=trace(L,rot).hit;return h.size===L.target.length&&L.target.every(t=>h.has(t))};
-const ringSVG=(L,r)=>{const n=L.n,ri=RIN[r],ro=ri+RW,rm=ri+RW/2;let s=`<circle class="band" cx="${CX}" cy="${CY}" r="${rm}" fill="none" stroke="#5b7ea3" stroke-width="${RW}"/><circle cx="${CX}" cy="${CY}" r="${ri+1.5}" fill="none" stroke="#2c4763" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="${ro-1.5}" fill="none" stroke="#8fb3d6" stroke-width="2"/>`;
+const ringSVG=(L,r)=>{const n=L.n,{RIN,RW}=GEO(L),ri=RIN[r],ro=ri+RW,rm=ri+RW/2;let s=`<circle class="band" cx="${CX}" cy="${CY}" r="${rm}" fill="none" stroke="#5b7ea3" stroke-width="${RW}"/><circle cx="${CX}" cy="${CY}" r="${ri+1.5}" fill="none" stroke="#2c4763" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="${ro-1.5}" fill="none" stroke="#8fb3d6" stroke-width="2"/>`;
   for(let i=0;i<n;i++){const t=L.rings[r][i];
     if(t===0){const a=P(rm,i,n);s+=`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="3" fill="#2c4763" opacity=".6"/>`;continue}
     if(t===1){const deg=-90+i*360/n,a=P(rm,i,n);s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="${-RW/2+1}" y="-8" width="${RW-2}" height="16" rx="4" fill="#f2c14e" stroke="#7a5200" stroke-width="2.5"/><rect x="${-RW/2+5}" y="-3" width="${RW-10}" height="6" rx="3" fill="#3a2a00"/></g>`}
-    else{const i2=t===2?i+1:i-1,a=P(ri+2,i,n),b=P(ro-2,i2,n),c=P(rm,i+(t===2?.5:-.5),n);
-      s+=`<path d="M${f(a[0])} ${f(a[1])}Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}" fill="none" stroke="#7a5200" stroke-width="16" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])}Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}" fill="none" stroke="#f2c14e" stroke-width="11" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])}Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}" fill="none" stroke="#3a2a00" stroke-width="4" stroke-linecap="round"/>`}}
+    else{const i2=((t===2?i+1:i-1)+n)%n,dd=bendD(ri+2,ro-2,rm,i,i2,n);
+      s+=`<path d="${dd}" fill="none" stroke="#7a5200" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#f2c14e" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#3a2a00" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`}}
   return s};
 const baseSVG=(L)=>{const n=L.n;let s=`<circle cx="${CX}" cy="${CY}" r="198" fill="#1f3a56"/><circle cx="${CX}" cy="${CY}" r="${RIM+10}" fill="none" stroke="#7fa8cf" stroke-width="6"/><circle cx="${CX}" cy="${CY}" r="${RIM-10}" fill="#163049"/>`;
   for(let i=0;i<n;i++){const a=P(RIM,i,n),deg=-90+i*360/n;s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="-9" y="-13" width="18" height="26" rx="5" fill="#0e2236" stroke="#7fa8cf" stroke-width="2.5"/></g>`}
@@ -64,9 +73,10 @@ const baseSVG=(L)=>{const n=L.n;let s=`<circle cx="${CX}" cy="${CY}" r="198" fil
 const coreSVG=L=>{let s=`<g class="rg-core"><circle cx="${CX}" cy="${CY}" r="40" fill="#0e2236" stroke="#7fa8cf" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="18" fill="#6cff8a"/><circle cx="${CX}" cy="${CY}" r="28" fill="none" stroke="#6cff8a" stroke-width="3" opacity=".5"/></g>`;
   for(const e of L.emit){const a=P(34,e,L.n),deg=-90+e*360/L.n;s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="-6" y="-6" width="12" height="12" rx="3" fill="#f2c14e" stroke="#7a5200" stroke-width="2"/></g>`}
   return s};
+const stopSVG=L=>{const{RIN,RW}=GEO(L);return(L.stop||[]).map(([r,i])=>{const a=P(RIN[r]+RW/2,i,L.n),deg=-90+i*360/L.n;return`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg+90})"><path d="M-11 ${-RW/2+3}H11V${RW/2-3}H-11Z" fill="#c9d3dd" stroke="#4b5563" stroke-width="2.5"/><path d="M-11 -3H11M-11 3H11" stroke="#ef4444" stroke-width="2.5"/></g>`}).join("")};
 const socketsSVG=(L,hit)=>{let s="";for(let i=0;i<L.n;i++){const tg=L.target.includes(i),h=hit.has(i);if(!tg&&!h)continue;const a=P(RIM,i,L.n),deg=-90+i*360/L.n;
   s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="-7" y="-11" width="14" height="22" rx="4" fill="${h?(tg?"#6cff8a":"#ff5e3a"):"none"}" stroke="${tg?"#6cff8a":"#ff5e3a"}" stroke-width="3"/></g>`}return s};
-const thumb=L=>`<svg viewBox="0 0 400 400" aria-hidden="true">${baseSVG(L)}${L.rings.map((_,r)=>`<g transform="rotate(${L.start[r]*360/L.n} 200 200)">${ringSVG(L,r)}</g>`).join("")}${coreSVG(L)}${socketsSVG(L,new Set())}</svg>`;
+const thumb=L=>`<svg viewBox="0 0 400 400" aria-hidden="true">${baseSVG(L)}${L.rings.map((_,r)=>`<g transform="rotate(${L.start[r]*360/L.n} 200 200)">${ringSVG(L,r)}</g>`).join("")}${stopSVG(L)}${coreSVG(L)}${socketsSVG(L,new Set())}</svg>`;
 
 window.GAMES=window.GAMES||[];
 window.GAMES.push({id:"ring",href:"#ring",title:"光のリングパズル",sub:"リングを回して、光を的まで届けよう",count:()=>[cleared(),N]});
@@ -77,15 +87,15 @@ window.ringListPage=function(){
   <p class="pnote">リングを回して、まんなかから出る光を、外側の緑の的に全部届けるパズルです。クリアした面にはチェックがつきます。</p>
   <div class="sk-grid">${LV.map((l,i)=>`<a class="sk-lv${r[i]&&r[i].s?" done":""}" href="#ring-${i+1}">${thumb(l)}<span class="no">${i+1}</span></a>`).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>緑の的に全部光が届き、ほかの場所(赤)には届いていなければクリアです。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
+  <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>銀色のストッパーは回らずに、光を止めます。</li><li>緑の的に全部光が届き、ほかの場所(赤)には届いていなければクリアです。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`};
 
 window.ringPlay=function(n){
   const idx=n-1;if(!(idx>=0&&idx<N))return location.replace("#ring");
   document.title=`光のリングパズル ${n} | 毎日ナゾ解き`;
-  const L=LV[idx],R=L.rings.length,deg=360/L.n;
+  const L=LV[idx],R=L.rings.length,deg=360/L.n,{RIN,RW}=GEO(L),NAMES=NAMESOF(L);
   let rot,deg3,moves,won,hist,say,mood,hintR=-1;
-  const SAY0=L.link?"この面は、内側のリングを回すと、まんなかのリングも一緒に回るよ!":"リングを回して、緑の的に全部光を届けよう!";
+  const SAY0=(L.stop||[]).length?"銀色のストッパーは回らないよ。光を止めるから、よけて通そう!":"リングを回して、緑の的に全部光を届けよう!";
   const reset=()=>{rot=L.start.slice();deg3=rot.map(x=>x*deg);moves=0;won=false;hist=[];say=SAY0;mood="normal";hintR=-1};reset();
   const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
   const view=()=>{
@@ -95,10 +105,10 @@ window.ringPlay=function(n){
     <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="rgM">0</b></div><div class="sk-stat"><small>光が届いた的</small><b id="rgT">0/${L.target.length}</b></div></div>
     <div class="rg-wrap" id="rgW"><svg viewBox="0 0 400 400" id="rgSvg" role="img" aria-label="リングの盤面">${baseSVG(L)}
       ${L.rings.map((_,r)=>`<g class="rg-ring" data-r="${r}" style="transform:rotate(${deg3[r]}deg)">${ringSVG(L,r)}</g>`).join("")}
-      <g id="rgSock"></g><g class="rg-beam" id="rgBeam"></g>${coreSVG(L)}</svg></div>
+      <g id="rgSock"></g><g class="rg-beam" id="rgBeam"></g>${stopSVG(L)}${coreSVG(L)}</svg></div>
     <div class="sk-say"><div class="mini" id="rgMini">${moka("talk")}</div><p id="rgSay" aria-live="polite"></p></div>
     <div id="rgClr"></div>
-    <div class="rg-ctl">${L.rings.map((_,r)=>`<button data-r="${r}" data-d="-1" aria-label="${NAMES[r]}を左回り">⟲</button><div class="lb">${NAMES[r]}${L.link&&r===0?"<small>まんなかも一緒に回る</small>":""}</div><button data-r="${r}" data-d="1" aria-label="${NAMES[r]}を右回り">⟳</button>`).join("")}</div>
+    <div class="rg-ctl">${L.rings.map((_,r)=>`<button data-r="${r}" data-d="-1" aria-label="${NAMES[r]}を左回り">⟲</button><div class="lb">${NAMES[r]}</div><button data-r="${r}" data-d="1" aria-label="${NAMES[r]}を右回り">⟳</button>`).join("")}</div>
     <div class="rg-acts"><button id="rgUn">↶ 1手もどす</button><button id="rgRe">⟲ やりなおし</button><button id="rgHint" class="hint">💡 ヒント</button></div>
     ${NZ().ST.preview?`<p style="text-align:center"><button class="sbtn" id="rgAuto">▶ 最短手数で自動で解く(プレビュー)</button></p>`:""}
     <p class="sk-help">リングはドラッグで回せます(タップすると右回りに1目盛り)</p>
@@ -111,7 +121,7 @@ window.ringPlay=function(n){
   const upd=()=>{const $=NZ().$;document.querySelectorAll(".rg-ring").forEach(g=>{const r=+g.dataset.r;g.style.transform=`rotate(${deg3[r]}deg)`;g.classList.toggle("hl",r===hintR)});
     $("#rgM").textContent=moves;$("#rgSay").textContent=say;const hb=$("#rgHint");if(hb&&!hb.dataset.arm)hb.textContent=`💡 ヒント${free()?"":"(1pt)"}`;$("#rgUn").disabled=won||!hist.length};
   let tmr=null;
-  const turn=(r,d)=>{if(won)return;hist.push(rot.slice());const rs=L.link&&r===0&&R>1?[0,1]:[r];
+  const turn=(r,d)=>{if(won)return;hist.push(rot.slice());const rs=[r];
     for(const x of rs){rot[x]=((rot[x]+d)%L.n+L.n)%L.n;deg3[x]+=d*deg}
     moves++;hintR=-1;say=SAY0;setMood("normal");const b=NZ().$("#rgBeam");b.classList.add("off");upd();
     clearTimeout(tmr);tmr=setTimeout(()=>{drawBeam();b.classList.remove("off");check()},260)};
@@ -127,7 +137,7 @@ window.ringPlay=function(n){
   // 最短手順(全部の回し方を幅優先で調べる)
   const solve=from=>{const key=a=>a.join(","),start=key(from),par=new Map([[start,null]]),q=[from];
     for(let h=0;h<q.length;h++){const u=q[h];if(solved(L,u)){const out=[];for(let k=key(u);par.get(k);k=par.get(k)[0])out.unshift(par.get(k)[1]);return out}
-      for(let r=0;r<R;r++)for(const d of[1,-1]){const v=u.slice();const rs=L.link&&r===0&&R>1?[0,1]:[r];for(const x of rs)v[x]=((v[x]+d)%L.n+L.n)%L.n;const k=key(v);if(par.has(k))continue;par.set(k,[key(u),[r,d]]);q.push(v)}}
+      for(let r=0;r<R;r++)for(const d of[1,-1]){const v=u.slice();const rs=[r];for(const x of rs)v[x]=((v[x]+d)%L.n+L.n)%L.n;const k=key(v);if(par.has(k))continue;par.set(k,[key(u),[r,d]]);q.push(v)}}
     return null};
   const hint=()=>{if(won)return;const $=NZ().$,hb=$("#rgHint"),fr=free();
     if(!fr){if((NZ().ST.pts||0)<1){NZ().askAd("ヒントを見るには1ポイント必要です");return}
@@ -143,7 +153,7 @@ window.ringPlay=function(n){
     $("#rgUn").onclick=undo;$("#rgRe").onclick=()=>{reset();view()};$("#rgHint").onclick=hint;{const a=$("#rgAuto");if(a)a.onclick=auto}
     const sv=$("#rgSvg");let dg=null;
     const loc=e=>{const bb=sv.getBoundingClientRect(),x=(e.clientX-bb.left)*400/bb.width-CX,y=(e.clientY-bb.top)*400/bb.height-CY;return{d:Math.hypot(x,y),a:Math.atan2(y,x)*180/Math.PI}};
-    const rsOf=r=>L.link&&r===0&&R>1?[0,1]:[r];
+    const rsOf=r=>[r];
     sv.addEventListener("pointerdown",e=>{if(won)return;const p=loc(e);let r=-1;for(let i=0;i<R;i++)if(p.d>=RIN[i]-6&&p.d<=RIN[i]+RW+6)r=i;if(r<0)return;
       e.preventDefault();sv.setPointerCapture(e.pointerId);dg={r,a0:p.a,last:p.a,acc:0,base:deg3.slice()};
       rsOf(r).forEach(x=>{const g=document.querySelector(`.rg-ring[data-r="${x}"]`);if(g)g.style.transition="none"})});
