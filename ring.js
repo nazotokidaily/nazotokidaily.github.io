@@ -11,7 +11,7 @@ const NZ=()=>window.NAZO;
 const st=document.createElement("style");
 st.textContent=`
 .rg-wrap{position:relative;max-width:360px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.rg-wrap svg{width:100%;height:auto;display:block}
+.rg-wrap svg{width:100%;height:auto;display:block;touch-action:none}
 .rg-ring{transition:transform .25s ease-out;transform-origin:200px 200px;cursor:pointer}
 .rg-beam{transition:opacity .15s}
 .rg-beam.off{opacity:0}
@@ -77,7 +77,7 @@ window.ringListPage=function(){
   <p class="pnote">リングを回して、まんなかから出る光を、外側の緑の的に全部届けるパズルです。クリアした面にはチェックがつきます。</p>
   <div class="sk-grid">${LV.map((l,i)=>`<a class="sk-lv${r[i]&&r[i].s?" done":""}" href="#ring-${i+1}">${thumb(l)}<span class="no">${i+1}</span></a>`).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>リングをタップするか、下のボタンで回します(1回で1目盛り)。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>緑の的に全部光が届き、ほかの場所(赤)には届いていなければクリアです。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
+  <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>緑の的に全部光が届き、ほかの場所(赤)には届いていなければクリアです。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`};
 
 window.ringPlay=function(n){
@@ -101,7 +101,7 @@ window.ringPlay=function(n){
     <div class="rg-ctl">${L.rings.map((_,r)=>`<button data-r="${r}" data-d="-1" aria-label="${NAMES[r]}を左回り">⟲</button><div class="lb">${NAMES[r]}${L.link&&r===0?"<small>まんなかも一緒に回る</small>":""}</div><button data-r="${r}" data-d="1" aria-label="${NAMES[r]}を右回り">⟳</button>`).join("")}</div>
     <div class="rg-acts"><button id="rgUn">↶ 1手もどす</button><button id="rgRe">⟲ やりなおし</button><button id="rgHint" class="hint">💡 ヒント</button></div>
     ${NZ().ST.preview?`<p style="text-align:center"><button class="sbtn" id="rgAuto">▶ 最短手数で自動で解く(プレビュー)</button></p>`:""}
-    <p class="sk-help">リングをタップすると右回りに回ります</p>
+    <p class="sk-help">リングはドラッグで回せます(タップすると右回りに1目盛り)</p>
     <p style="text-align:center"><a class="sbtn" href="#ring">光のリングパズル一覧</a></p></section>`;
     bind();upd()};
   const setMood=m=>{if(m===mood)return;mood=m;const e=NZ().$("#rgMini");if(e)e.innerHTML=moka(m)};
@@ -141,8 +141,24 @@ window.ringPlay=function(n){
   const bind=()=>{const $=NZ().$;
     document.querySelectorAll(".rg-ctl button").forEach(b=>b.onclick=()=>turn(+b.dataset.r,+b.dataset.d));
     $("#rgUn").onclick=undo;$("#rgRe").onclick=()=>{reset();view()};$("#rgHint").onclick=hint;{const a=$("#rgAuto");if(a)a.onclick=auto}
-    $("#rgSvg").addEventListener("click",e=>{const sv=$("#rgSvg"),bb=sv.getBoundingClientRect(),x=(e.clientX-bb.left)*400/bb.width-CX,y=(e.clientY-bb.top)*400/bb.height-CY,d=Math.hypot(x,y);
-      for(let r=0;r<R;r++)if(d>=RIN[r]-4&&d<=RIN[r]+RW+4){turn(r,1);return}})};
+    const sv=$("#rgSvg");let dg=null;
+    const loc=e=>{const bb=sv.getBoundingClientRect(),x=(e.clientX-bb.left)*400/bb.width-CX,y=(e.clientY-bb.top)*400/bb.height-CY;return{d:Math.hypot(x,y),a:Math.atan2(y,x)*180/Math.PI}};
+    const rsOf=r=>L.link&&r===0&&R>1?[0,1]:[r];
+    sv.addEventListener("pointerdown",e=>{if(won)return;const p=loc(e);let r=-1;for(let i=0;i<R;i++)if(p.d>=RIN[i]-6&&p.d<=RIN[i]+RW+6)r=i;if(r<0)return;
+      e.preventDefault();sv.setPointerCapture(e.pointerId);dg={r,a0:p.a,last:p.a,acc:0,base:deg3.slice()};
+      rsOf(r).forEach(x=>{const g=document.querySelector(`.rg-ring[data-r="${x}"]`);if(g)g.style.transition="none"})});
+    sv.addEventListener("pointermove",e=>{if(!dg)return;const p=loc(e);let d=p.a-dg.last;if(d>180)d-=360;if(d<-180)d+=360;dg.acc+=d;dg.last=p.a;
+      if(Math.abs(dg.acc)>3){NZ().$("#rgBeam").classList.add("off");hintR=-1}
+      rsOf(dg.r).forEach(x=>{const g=document.querySelector(`.rg-ring[data-r="${x}"]`);if(g)g.style.transform=`rotate(${dg.base[x]+dg.acc}deg)`})});
+    const end=e=>{if(!dg)return;const D=dg;dg=null;
+      rsOf(D.r).forEach(x=>{const g=document.querySelector(`.rg-ring[data-r="${x}"]`);if(g)g.style.transition=""});
+      if(Math.abs(D.acc)<=3){if(e.type==="pointerup")turn(D.r,1);else upd();return}
+      const k=Math.round(D.acc/deg);
+      if(k===0){upd();setTimeout(()=>{drawBeam();NZ().$("#rgBeam").classList.remove("off")},260);return}
+      hist.push(rot.slice());for(const x of rsOf(D.r)){rot[x]=((rot[x]+k)%L.n+L.n)%L.n;deg3[x]=D.base[x]+k*deg}
+      moves+=Math.abs(k);say=SAY0;setMood("normal");upd();
+      clearTimeout(tmr);tmr=setTimeout(()=>{drawBeam();NZ().$("#rgBeam").classList.remove("off");check()},260)};
+    sv.addEventListener("pointerup",end);sv.addEventListener("pointercancel",end)};
   view();drawBeam();
 };
 })();
