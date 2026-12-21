@@ -4,16 +4,16 @@ window.SOKO=[
 {"g": ["#######", "#     #", "# $# .#", "#  *$.#", "#@    #", "#######"], "best": 38},
 {"g": ["######", "#    #", "# #$+#", "#   .#", "# $* #", "#  ###", "######"], "best": 50},
 {"g": ["##########", "##.##   ##", "## ##* # #", "#        #", "# $# #$  #", "#   .# # #", "###  #@ ##", "#     # ##", "##########"], "best": 50},
-{"g": ["########", "#  .   #", "##$#  ##", "#  >   #", "# $  # #", "# #v#  #", "#.     #", "#@   ###", "########"], "best": 61},
-{"g": ["########", "# #@  ##", "# #$  ##", "#  v# .#", "#  $ # #", "# #  # #", "#   .  #", "##     #", "########"], "best": 74},
-{"g": ["#########", "#   .  ##", "#  # $# #", "## $>   #", "#     v #", "#     + #", "###   # #", "#########"], "best": 65},
-{"g": ["#########", "#      ##", "###$#  ##", "# $ #.. #", "#   #   #", "#  $ ^  #", "#.  @   #", "#      ##", "#########"], "best": 53},
-{"g": ["##########", "#     .# #", "# .    # #", "##    <  #", "#   #@$  #", "##  ## $ #", "#  .  #  #", "##$    # #", "#    #   #", "##########"], "best": 64},
-{"g": ["########", "#@# a###", "#  #   #", "# . #  #", "#    $ #", "#. ##$##", "#   a  #", "########"], "best": 49},
-{"g": ["#########", "## @  # #", "# $  #  #", "# #$ .# #", "# #     #", "#  #   .#", "##a ##a #", "#########"], "best": 67},
-{"g": ["########", "# a#. ##", "#   $@##", "# #  $ #", "##  #  #", "#    # #", "#.   #a#", "########"], "best": 58},
-{"g": ["#########", "#    ## #", "# #$#   #", "#  $@$ a#", "#a ##   #", "# ## #  #", "#  #..  #", "#   #  .#", "#  #    #", "#########"], "best": 55},
-{"g": ["#########", "# #    a#", "#  #$## #", "#     ###", "# a $ $ #", "#  #  # #", "# @     #", "#  # .  #", "#. . # ##", "#########"], "best": 56},
+{"g": ["#########", "#   $.# #", "#  #    #", "##   #  #", "#  #  ###", "##  <<$.#", "#  @    #", "#       #", "#########"], "best": 40},
+{"g": ["########", "#.@ >  #", "##$v   #", "##   # #", "#  #  ##", "##  $ ##", "#.<    #", "########"], "best": 48},
+{"g": ["########", "#  .v  #", "# > v@ #", "#  #v# #", "# $#   #", "# $ .# #", "#  ##  #", "########"], "best": 54},
+{"g": ["#########", "#.      #", "#  ^v # #", "#@   ^> #", "##$ #   #", "##.  <$##", "####   ##", "#########"], "best": 61},
+{"g": ["########", "#   v ##", "#      #", "#>  # ^#", "#. ^  @#", "#^$ #$##", "#^ .   #", "########"], "best": 72},
+{"g": ["#########", "#   #.$ #", "#  @  #.#", "#       #", "# a   # #", "##   #  #", "#      ##", "#  # $a #", "#########"], "best": 40},
+{"g": ["########", "#..  a #", "##   # #", "# ## @ #", "#a# $ ##", "#$  #  #", "#      #", "########"], "best": 50},
+{"g": ["########", "#      #", "# ## # #", "# a # $#", "#   # a#", "#      #", "#  #  $#", "#.     #", "#. @ # #", "########"], "best": 56},
+{"g": ["##########", "#   #    #", "#     # .#", "#   a  # #", "# #      #", "#    #@ .#", "# #   ## #", "#  #$    #", "# a    $ #", "##########"], "best": 65},
+{"g": ["#########", "#. $.   #", "#  # $  #", "#   #   #", "## @#   #", "# a  #  #", "#    # ##", "#  #$.  #", "#a      #", "#########"], "best": 76},
 {"g": ["########", "# ##   #", "#___$# #", "#  _.  #", "# #_  ##", "#_#__B##", "#  g# @#", "########"], "best": 53},
 {"g": ["#########", "##_#_# ##", "# _ _ . #", "#@_ ### #", "# _ # $ #", "# _#_  .#", "#_____$ #", "#  #_  _#", "#########"], "best": 61},
 {"g": ["#########", "## @#   #", "##  ## ##", "# $$ #_.#", "#__#_ _ #", "#__ #._ #", "#     # #", "#   # __#", "#########"], "best": 66},
@@ -24,11 +24,11 @@ window.SOKO=[
 {"g": ["########", "## D..##", "# #@  ##", "# ##$# #", "# #    #", "#D  s  #", "# $ #  #", "##    ##", "########"], "best": 63},
 {"g": ["##########", "## @#    #", "#    .   #", "#  #   #.#", "# $  s$  #", "##   ##$##", "#   .  D #", "##########"], "best": 74},
 {"g": ["#########", "#. .  # #", "#   #$$D#", "# #   # #", "# #     #", "#.   @  #", "#   $ s #", "#   #   #", "#########"], "best": 63},
-{"g": ["##########", "#    #  _#", "#  #    _#", "#    __B##", "#@    #  #", "## ###.# #", "#_.__#   #", "##__B  #_#", "#a #   a_#", "##########"], "best": 63},
-{"g": ["#########", "###  aD #", "# D$  $##", "##@ ##  #", "#     s #", "# #  ## #", "#a .#   #", "#  .   ##", "#########"], "best": 68},
-{"g": ["##########", "#  ### a #", "# ##  #  #", "#   #a $ #", "#  .  #  #", "#  #@  $##", "#     # ##", "#   #    #", "#.     > #", "##########"], "best": 69},
+{"g": ["##########", "#@   ## ##", "# s    D##", "#    $   #", "#   # # ##", "#   $ #. #", "#  ##>>>.#", "##########"], "best": 48},
+{"g": ["########", "##  . .#", "#a    ##", "#^ <#$ #", "# #^  ##", "# $    #", "#  @a  #", "#      #", "########"], "best": 49},
 {"g": ["##########", "#__   __ #", "#   .    #", "#  g     #", "#  ___   #", "#  _## s #", "#__# # # #", "# B$D    #", "# _#  #@ #", "##########"], "best": 67},
-{"g": ["##########", "#__>  . ##", "#     <  #", "#   .#   #", "##_@#___ #", "#   #$#  #", "# ##__ $##", "#____#   #", "##########"], "best": 61}
+{"g": ["########", "#  _  g#", "#_ _#B_#", "#_#_ @ #", "#_g_####", "#a_    #", "#$_# a #", "# _# __#", "########"], "best": 70},
+{"g": ["##########", "#____ v_ #", "#_B___v_ #", "#_   @ _ #", "#__ <# g #", "# #_$  # #", "## g___# #", "#  #    ##", "#        #", "##########"], "best": 81}
 ];
 /* ミニゲーム:倉庫番(index.html の window.NAZO 経由で ST / app / save などを使う) */
 (function(){
@@ -111,6 +111,8 @@ st.textContent=`
 .sk-pad{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(3,50px);gap:4px}
 .sk-pad button{border-radius:14px;border:0;background:var(--ink);color:var(--card);font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 0 #0b395466;touch-action:manipulation}
 .sk-pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b395466}
+.sk-pad .wait{font-size:15px;background:var(--acc);color:#0b3954}
+.sk-box.wpin svg{animation:skWarp .35s}
 .sk-pad .mid{border-radius:50%;background:var(--card);border:3px solid var(--line);box-shadow:none;align-self:center;justify-self:center;width:30px;height:30px}
 .sk-side{display:flex;flex-direction:column;gap:8px}
 .sk-side button{min-width:104px;min-height:44px;border-radius:14px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:900;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;touch-action:manipulation}
@@ -135,7 +137,7 @@ st.textContent=`
 document.head.appendChild(st);
 
 const LV=window.SOKO,N=LV.length;
-const rec=()=>{const S=NZ().ST;delete S.soko;delete S.sk;delete S.sk2;if(!S.sk3||typeof S.sk3!=="object")S.sk3={};return S.sk3};
+const rec=()=>{const S=NZ().ST;delete S.soko;delete S.sk;delete S.sk2;delete S.sk3;if(!S.sk4||typeof S.sk4!=="object")S.sk4={};return S.sk4};
 const star3=best=>Math.ceil(best*1.1),star2=best=>Math.ceil(best*1.6);
 const starsFor=(m,best)=>m<=star3(best)?3:m<=star2(best)?2:1;
 const sk=n=>"★".repeat(n)+"☆".repeat(3-n);
@@ -154,13 +156,62 @@ const parse=L=>{const rows=L.g,H=rows.length,W=rows[0].length,N2=W*H,wall=new Ui
 const NB=(M,c,d)=>{const x=c%M.W+DX[d],y=Math.floor(c/M.W)+DY[d];return x<0||y<0||x>=M.W||y>=M.H?-1:y*M.W+x};
 // 1回の入力:c から d へ。氷ではすべる。{t:1 移動 / 2 押す, np, pb, pb2, wf(入ったワープ床), n(進んだマス数)} だめなら null
 const isOpen=(M,occ)=>M.sws.some(s=>occ[s]);
-const act=(M,c,d,occ)=>{let cur=c,n=0,wf=-1;const open=isOpen(M,occ);
-  for(;;){const x=NB(M,cur,d);if(x<0||M.wall[x])break;if(M.dr[x]&&!open)break;
-    if((M.ow[cur]>=0&&M.ow[cur]!==d)||(M.ow[x]>=0&&M.ow[x]!==d))break;
-    if(occ[x]){const b2=NB(M,x,d);if(b2>=0&&!M.wall[b2]&&!M.dr[b2]&&!occ[b2]&&M.por[b2]<0&&!(M.ow[b2]>=0&&M.ow[b2]!==d))return{t:2,np:x,pb:x,pb2:b2,n:n+1,wf};break}
-    n++;if(M.por[x]>=0){wf=x;cur=M.por[x];break}
-    cur=x;if(!M.ice[cur])break}
-  return n?{t:1,np:cur,n,wf}:null};
+// 1ターン:a=0〜3は移動、4は待つ。そのあと、矢印(コンベア)→ワープの順に仕掛けが動く
+const turnJS=(M,b0,p0,a)=>{const bx=b0.slice();let p=p0;const N2=M.W*M.H,occ=new Int16Array(N2).fill(-1);bx.forEach((b,i)=>occ[b]=i);occ[p]=100;
+  const ord=bx.map((b,i)=>i).sort((x,y)=>b0[x]-b0[y]);
+  const open=()=>M.sws.some(s=>occ[s]>=0&&occ[s]<100);
+  const frames=[];let pushed=false,n=0;
+  if(a<4){const d=a,op=open();let cur=p,moved=false,why="";
+    for(;;){const x=NB(M,cur,d);if(x<0||M.wall[x]){why="wall";break}
+      if(M.dr[x]&&!op){why="door";break}
+      if(M.ow[x]>=0&&M.ow[x]===(d^1)){why="arrow";break}
+      const o=occ[x];
+      if(o>=0&&o<100){const b2=NB(M,x,d);if(b2>=0&&!M.wall[b2]&&!M.dr[b2]&&occ[b2]===-1&&!(M.ow[b2]>=0&&M.ow[b2]===(d^1))){occ[x]=-1;occ[b2]=o;bx[o]=b2;cur=x;moved=true;pushed=true;n++}
+        else why=b2>=0&&M.dr[b2]?"boxdoor":b2>=0&&M.ow[b2]>=0&&M.ow[b2]===(d^1)?"boxarrow":"box";break}
+      cur=x;moved=true;n++;if(!M.ice[cur])break}
+    if(!moved)return{fail:why};
+    occ[p]=-1;p=cur;occ[p]=100;frames.push({bx:bx.slice(),p,n,warp:[]})}
+  else frames.push({bx:bx.slice(),p,n:0,warp:[]});
+  if(M.hasA){const mv=new Uint8Array(bx.length+1);let ch=true,any=false;const seq=[...ord,-1];
+    while(ch){ch=false;for(const o of seq){const k=o<0?bx.length:o;if(mv[k])continue;const isB=o>=0,c=isB?bx[o]:p,d=M.ow[c];if(d<0)continue;const t=NB(M,c,d);
+      if(t<0||M.wall[t]||occ[t]!==-1)continue;if(M.dr[t]&&(isB||!open()))continue;if(M.ow[t]>=0&&M.ow[t]===(d^1))continue;
+      occ[c]=-1;if(isB){bx[o]=t;occ[t]=o}else{p=t;occ[t]=100}mv[k]=1;ch=true;any=true}}
+    if(any)frames.push({bx:bx.slice(),p,n:1,warp:[]})}
+  if(M.hasP){const warp=[];for(let A=0;A<N2;A++){const B=M.por[A];if(B<0||B<A)continue;const oa=occ[A],ob=occ[B];if(oa===-1&&ob===-1)continue;
+      occ[A]=-1;occ[B]=-1;const put=(o,c)=>{if(o===100)p=c;else bx[o]=c;occ[c]=o;warp.push(o)};if(oa!==-1)put(oa,B);if(ob!==-1)put(ob,A)}
+    if(warp.length)frames.push({bx:bx.slice(),p,n:0,warp})}
+  return{bx,p,frames,pushed,n}};
+// 最短手数の手順(幅優先探索)。見つからなければ null
+const solveBFS=(M,b0,p0,cap)=>{const goal=M.goal,W=M.W,acts=(M.hasA||M.hasP)?5:4;
+  const key=(bs,pp)=>{const s=bs.slice().sort((a,b)=>a-b);let k=0;for(const x of s)k=k*128+x;return k*128+pp};
+  const ax=(a,c)=>M.wall[a]||M.wall[c]||(M.dr[a]&&M.dr[c]),dead=b=>!goal[b]&&M.ow[b]<0&&M.por[b]<0&&ax(b-W,b+W)&&ax(b-1,b+1);
+  const k0=key(b0,p0),par=new Map([[k0,null]]);let QB=[b0.slice()],QP=[p0],QK=[k0];
+  for(let h=0;h<QK.length;h++){const b=QB[h],p=QP[h];
+    if(b.every(x=>goal[x])){const out=[];for(let k=QK[h];par.get(k);k=par.get(k)[0])out.unshift(par.get(k)[1]);return out}
+    for(let a=0;a<acts;a++){const r=turnJS(M,b,p,a);if(r.fail!==undefined)continue;if(r.bx.some(dead))continue;const k=key(r.bx,r.p);if(par.has(k))continue;par.set(k,[QK[h],a]);QB.push(r.bx);QP.push(r.p);QK.push(k)}
+    QB[h]=null;if(QK.length>(cap||1500000))return null}
+  return null};
+const ARW5=["↑","↓","←","→","待"];
+// 矢印・ワープがない面は、荷物を押す前後の状態でダイクストラ(速い・手数は最短)
+const solvePush=(M,b0,p0,cap)=>{const goal=M.goal,W=M.W,N2=M.W*M.H;
+  const ax=(a,c)=>M.wall[a]||M.wall[c]||(M.dr[a]&&M.dr[c]),dead=b=>!goal[b]&&ax(b-W,b+W)&&ax(b-1,b+1);
+  const key=(bs,pp)=>{let k=0;for(const x of bs)k=k*128+x;return k*128+pp};
+  const HP=[];const hpush=e=>{HP.push(e);let i=HP.length-1;while(i){const j=(i-1)>>1;if(HP[j][0]<=HP[i][0])break;[HP[i],HP[j]]=[HP[j],HP[i]];i=j}};
+  const hpop=()=>{const t=HP[0],e=HP.pop();if(HP.length){HP[0]=e;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<HP.length&&HP[l][0]<HP[m][0])m=l;if(r<HP.length&&HP[r][0]<HP[m][0])m=r;if(m===i)break;[HP[i],HP[m]]=[HP[m],HP[i]];i=m}}return t};
+  const s0=b0.slice().sort((a,b)=>a-b),k0=key(s0,p0),info=new Map([[k0,{c:0,b:s0,p:p0,par:null,seq:null}]]);hpush([0,k0]);let cnt=0;
+  while(HP.length){const [c,k]=hpop(),nd=info.get(k);if(nd.c<c)continue;
+    if(nd.b.every(b=>goal[b])){const out=[];for(let x=nd;x.par!==null;x=info.get(x.par))out.unshift(...x.seq);return out}
+    if(++cnt>(cap||300000))return null;
+    const par=new Int32Array(N2).fill(-2),pd=new Int8Array(N2),dist=new Int32Array(N2);par[nd.p]=-1;const q=[nd.p];
+    for(let h=0;h<q.length;h++){const u=q[h];
+      for(let d=0;d<4;d++){const r=turnJS(M,nd.b,u,d);if(r.fail!==undefined)continue;
+        if(!r.pushed){if(par[r.p]===-2){par[r.p]=u;pd[r.p]=d;dist[r.p]=dist[u]+1;q.push(r.p)}continue}
+        if(r.bx.some(dead))continue;const nb=r.bx.slice().sort((x,y)=>x-y),nk=key(nb,r.p),nc=c+dist[u]+1,o=info.get(nk);
+        if(o&&o.c<=nc)continue;const seq=[];for(let x=u;x!==nd.p;x=par[x])seq.unshift(pd[x]);seq.push(d);
+        info.set(nk,{c:nc,b:nb,p:r.p,par:k,seq});hpush([nc,nk])}}}
+  return null};
+const solveAny=(M,b,p)=>(M.hasA||M.hasP)?solveBFS(M,b,p):solvePush(M,b,p);
+
 const PCOL=[["#a35cff","#e3ccff"],["#14b8a6","#c8f5ee"],["#ff5e9a","#ffd0e2"]];
 // 床・かべ・目印(動かないもの)の絵
 const C=40;
@@ -217,7 +268,7 @@ window.sokoListPage=function(){
   <p class="pnote">荷物を押して、光る目印の上に全部のせるパズルです。クリアした面にはチェックがつきます。</p>
   <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${(()=>{const M=parse(l);return thumbSVG(M);void((M.hasA+M.hasP+M.hasI>1)?`<span class="tag" style="background:#ff5e3a">ミックス</span>`:M.hasI?`<span class="tag" style="background:#0ea5e9">氷</span>`:M.hasA?`<span class="tag" style="background:#3b82f6">一方通行</span>`:M.hasP?`<span class="tag" style="background:#a35cff">ワープ</span>`:"")})()}<span class="no">${i+1}</span></a>`}).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>一方通行の床</b>(青い矢印):矢印の向きにしか進めません。荷物も同じです。</li><li><b>ワープ床</b>(うずまき):のると、同じ色のワープ床に飛びます。荷物はワープできません。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li><li><b>スイッチと扉</b>:赤いスイッチの上に荷物があるあいだだけ、灰色の扉が開いて通れます。荷物は扉を通れません。</li></ul>
+  <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>矢印の床</b>(青い矢印):1手ごとに、上にのっているモカや荷物を矢印の向きに1マス運びます。矢印と反対側からは乗れません。</li><li><b>ワープ床</b>(うずまき):1手ごとに、上にのっているモカや荷物を、同じ色のもう片方のワープ床へ移します。荷物もワープできます。</li><li>矢印やワープのある面では「待つ」ボタン(何もしないで1手すすめる)も使えます。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li><li><b>スイッチと扉</b>:赤いスイッチの上に荷物があるあいだだけ、灰色の扉が開いて通れます。荷物は扉を通れません。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`;
 };
 
@@ -226,8 +277,9 @@ window.sokoPlay=function(n){
   document.title=`倉庫番パズル ${n} | 毎日ナゾ解き`;
   const L=LV[idx],M=parse(L),{W,H,wall,goal}=M,K=M.box.length;let showAt=-1;
   let bx,p,hist,moves,won,face,mood,hintDir,say;
-  const SAY0=(M.hasA+M.hasP+M.hasI+M.hasD>1)?`${[M.hasA&&"一方通行",M.hasP&&"ワープ",M.hasI&&"氷",M.hasD&&"スイッチ扉"].filter(Boolean).join("と")}、両方あるよ。よく考えて進もう!`:M.hasD?"赤いスイッチに荷物をのせている間だけ、扉が開くよ。荷物は扉を通れないよ。":M.hasI?"氷の上ではすべって、かべや荷物にぶつかるか、氷が終わるまで止まらないよ。ぶつかった荷物は1マス押せるよ。":M.hasA?"青い矢印の床は、矢印の向きにしか進めないよ。荷物も同じ!":M.hasP?"うずまきのワープ床にのると、同じ色のワープ床に飛ぶよ。荷物はワープできないよ。":"荷物を押して、光る目印の上に全部のせよう!";
-  const reset=()=>{bx=M.box.slice();p=M.p;hist=[];moves=0;won=false;face="";mood="normal";hintDir=-1;say=SAY0};reset();
+  const SAY0=(M.hasA+M.hasP+M.hasI+M.hasD>1)?`${[M.hasA&&"矢印",M.hasP&&"ワープ",M.hasI&&"氷",M.hasD&&"スイッチ扉"].filter(Boolean).join("と")}、両方あるよ。よく考えて進もう!`:M.hasD?"赤いスイッチに荷物をのせている間だけ、扉が開くよ。荷物は扉を通れないよ。":M.hasI?"氷の上ではすべって、かべや荷物にぶつかるか、氷が終わるまで止まらないよ。ぶつかった荷物は1マス押せるよ。":M.hasA?"矢印の床は、1手ごとにのっているものを1マス運ぶよ。矢印と反対側からは乗れないよ。「待つ」も使ってみてね。":M.hasP?"ワープ床は、1手ごとにのっているものを、同じ色のもう片方へ移すよ。荷物もワープできるよ!":"荷物を押して、光る目印の上に全部のせよう!";
+  let busy=false,inq=[];
+  const reset=()=>{inq=[];busy=false;bx=M.box.slice();p=M.p;hist=[];moves=0;won=false;face="";mood="normal";hintDir=-1;say=SAY0};reset();
   const onCnt=()=>bx.filter(b=>goal[b]).length;
   const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
   const pos=(el,c,z)=>{el.style.left=(c%W)*100/W+"%";el.style.top=Math.floor(c/W)*100/H+"%";el.style.width=100/W+"%";el.style.height=100/H+"%";el.style.zIndex=z+Math.floor(c/W)*2};
@@ -246,7 +298,7 @@ window.sokoPlay=function(n){
     <div class="sk-say"><div class="mini" id="skMini">${moka("talk")}</div><p id="skSay" aria-live="polite"></p></div>
     <div id="skClr"></div>
     <div class="sk-ctl">
-      <div class="sk-pad" aria-label="操作ボタン"><span></span><button data-d="0" aria-label="上">↑</button><span></span><button data-d="2" aria-label="左">←</button><span class="mid"></span><button data-d="3" aria-label="右">→</button><span></span><button data-d="1" aria-label="下">↓</button><span></span></div>
+      <div class="sk-pad" aria-label="操作ボタン"><span></span><button data-d="0" aria-label="上">↑</button><span></span><button data-d="2" aria-label="左">←</button>${(M.hasA||M.hasP)?`<button data-d="4" class="wait" aria-label="待つ">待つ</button>`:`<span class="mid"></span>`}<button data-d="3" aria-label="右">→</button><span></span><button data-d="1" aria-label="下">↓</button><span></span></div>
       <div class="sk-side"><button id="skUn">↶ 1手もどす</button><button id="skRe">⟲ やりなおし</button><button id="skHint" class="hint">💡 ヒント</button></div>
     </div>
     <p class="sk-help">盤面をスワイプしても動かせます</p>
@@ -263,7 +315,7 @@ window.sokoPlay=function(n){
     {const o=new Uint8Array(W*H);for(const b of bx)o[b]=1;const op=isOpen(M,o);document.querySelectorAll(".sk-door").forEach(e=>e.classList.toggle("open",op))}
     pos($("#skMk"),showAt>=0?showAt:p,11);
     $("#skFace").className="face"+(face==="l"?" l":"");
-    const ar=$("#skAr");if(hintDir>=0){const x=p%W+DX[hintDir],y=Math.floor(p/W)+DY[hintDir];pos(ar,y*W+x,0);ar.style.zIndex=90;ar.querySelector("i").textContent=ARW[hintDir];ar.hidden=false}else ar.hidden=true;
+    const ar=$("#skAr");if(hintDir>=0){const c=hintDir===4?p:(()=>{const x=p%W+DX[hintDir],y=Math.floor(p/W)+DY[hintDir];return x<0||y<0||x>=W||y>=H?p:y*W+x})();pos(ar,c,0);ar.style.zIndex=90;ar.querySelector("i").textContent=ARW5[hintDir];ar.hidden=false}else ar.hidden=true;
     $("#skM").textContent=moves;$("#skB").textContent=`${onCnt()}/${K}`;
     $("#skSay").textContent=say;
     const hb=$("#skHint");if(hb&&!hb.dataset.arm)hb.textContent=hintLabel();
@@ -284,94 +336,53 @@ window.sokoPlay=function(n){
     $("#skAgain").onclick=()=>{reset();view()};
     $("#skUn").disabled=true;
     setTimeout(()=>{const c=$("#skClr");if(c)c.scrollIntoView({behavior:"smooth",block:"nearest"})},900)};
-  const step=d=>{
-    if(won)return false;
-    if(d===2)face="l";else if(d===3)face="";
-    const occ=new Uint8Array(W*H);for(const b of bx)occ[b]=1;
-    const bump=msg=>{if(msg){say=msg;setMood("puzzled")}upd();flash("bump",300);return false};
-    const r=act(M,p,d,occ);
-    if(!r){const n=NB(M,p,d);
-      if(n<0||wall[n])return bump();
-      if(M.dr[n])return bump("扉は、スイッチに荷物をのせている間だけ開くよ。");
-      {const x=NB(M,n,d);if(occ[n]&&x>=0&&M.dr[x])return bump("荷物は扉を通れないよ。")}
-      if((M.ow[p]>=0&&M.ow[p]!==d)||(M.ow[n]>=0&&M.ow[n]!==d))return bump("矢印の床は、矢印の向きにしか進めないよ!");
-      const x=NB(M,n,d);return bump(occ[n]&&x>=0&&M.por[x]>=0?"荷物はワープ床にはのせられないよ。":occ[n]&&x>=0&&M.ow[x]>=0&&M.ow[x]!==d?"荷物も、矢印の向きにしか進めないよ。":"")}
-    hist.push({p,bx:bx.slice(),face});
-    let pushed=false;
-    if(r.t===2){bx[bx.indexOf(r.pb)]=r.pb2;pushed=true}
-    p=r.np;moves++;hintDir=-1;say=SAY0;setMood("normal");
-    const mk=NZ().$("#skMk");mk.style.transitionDuration=(r.n>1?Math.min(.5,.06+.07*r.n):.13)+"s";
-    if(pushed)flash("push",180);
-    const finish=()=>{
+  const step=a=>{
+    if(won)return 0;
+    if(busy){if(inq.length<4)inq.push(a);return 0}
+    if(a===2)face="l";else if(a===3)face="";
+    const bump=msg=>{if(msg){say=msg;setMood("puzzled")}upd();flash("bump",300);return 0};
+    const r=turnJS(M,bx,p,a);
+    if(r.fail!==undefined)return bump({door:"扉は、スイッチに荷物をのせている間だけ開くよ。",boxdoor:"荷物は扉を通れないよ。",arrow:"矢印の床には、矢印と反対側からは乗れないよ!",boxarrow:"荷物も、矢印と反対側からは矢印の床にのせられないよ。"}[r.fail]||"");
+    hist.push({p,bx:bx.slice(),face});moves++;hintDir=-1;say=SAY0;setMood("normal");
+    const mk=NZ().$("#skMk");busy=true;let t=0;
+    r.frames.forEach((f,i)=>{const run=()=>{if(!mk.isConnected)return;
+        const warped=f.warp;
+        if(warped.length){warped.forEach(o=>{const el=o===100?mk:document.querySelector(`.sk-box[data-i="${o}"]`);if(el)el.classList.add("snap")})}
+        mk.style.transitionDuration=(f.n>1?Math.min(.5,.06+.07*f.n):.13)+"s";
+        bx=f.bx;p=f.p;if(i===0&&r.pushed)flash("push",180);upd();
+        if(warped.length){warped.forEach(o=>{const el=o===100?mk:document.querySelector(`.sk-box[data-i="${o}"]`);if(!el)return;void el.offsetWidth;el.classList.remove("snap");if(o===100)flash("warp",350);else{el.classList.remove("wpin");void el.offsetWidth;el.classList.add("wpin")}})}};
+      if(i===0)run();else setTimeout(run,t);
+      t+=i===0?Math.max(150,f.n*70+20):170});
+    setTimeout(()=>{busy=false;bx=r.bx;p=r.p;
       if(bx.every(b=>goal[b])){
-        const s=starsFor(moves,L.best),rc=rec(),o=rc[idx];let isNew=false;
+        const rc=rec(),o=rc[idx];let isNew=false;
         if(!o||!o.s){isNew=true;NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}
-        if(!o||!o.s||moves<o.b)rc[idx]={b:moves,s:Math.max(s,o&&o.s||0)};else if(s>o.s)o.s=s;
-        NZ().save();won=true;upd();setTimeout(()=>winFx(isNew),160+r.n*60);return true}
-      upd();return true};
-    if(r.wf>=0){showAt=r.wf;upd();
-      setTimeout(()=>{showAt=-1;if(!mk.isConnected)return;mk.classList.add("snap");upd();void mk.offsetWidth;mk.classList.remove("snap");flash("warp",350)},Math.max(140,r.n*70));
-      return finish()}
-    return finish()};
-  const undo=()=>{if(won||!hist.length)return;showAt=-1;const h=hist.pop();p=h.p;bx=h.bx;face=h.face;moves--;hintDir=-1;say=SAY0;setMood("normal");upd()};
-  // ヒント:荷物を押す回数が最短になる手順を探し、つぎの押す場所までの道順と押す向きを教える
-  const walkAll=(from,occ)=>{const par=new Int32Array(W*H).fill(-2),pd=new Int8Array(W*H);par[from]=-1;const q=[from];
-    for(let h=0;h<q.length;h++){const c=q[h];for(let d=0;d<4;d++){const r=act(M,c,d,occ);if(!r||r.t!==1||par[r.np]!==-2)continue;par[r.np]=c;pd[r.np]=d;q.push(r.np)}}
-    return{par,pd,list:q}};
-  const isDead=b=>!goal[b]&&(wall[b-W]||wall[b+W])&&(wall[b-1]||wall[b+1]);
-  const solve=()=>{
-    const s0=bx.slice().sort((a,b)=>a-b);
-    const sig=(bs,w)=>bs.join(",")+"|"+w.list.slice().sort((a,b)=>a-b).join(",");
-    const o0=new Uint8Array(W*H);for(const x of s0)o0[x]=1;
-    const S=[{b:s0,p,par:-1,pu:-1,d:-1}],seen=new Set([sig(s0,walkAll(p,o0))]);
-    for(let h=0;h<S.length;h++){
-      const c=S[h];
-      if(c.b.every(b=>goal[b])){const path=[];for(let k=h;S[k].par>=0;k=S[k].par)path.push(S[k]);return path.reverse()}
-      const occ=new Uint8Array(W*H);for(const x of c.b)occ[x]=1;const w=walkAll(c.p,occ);
-      for(const u of w.list)for(let d=0;d<4;d++){const r=act(M,u,d,occ);if(!r||r.t!==2||isDead(r.pb2))continue;
-        const nb=c.b.slice();nb[nb.indexOf(r.pb)]=r.pb2;nb.sort((x,y)=>x-y);
-        const o2=new Uint8Array(W*H);for(const x of nb)o2[x]=1;const k=sig(nb,walkAll(r.np,o2));if(seen.has(k))continue;seen.add(k);
-        S.push({b:nb,p:r.np,par:h,pu:u,d});if(S.length>150000)return null}}
-    return null};
-  const firstMoves=path=>{const f=path[0],occ=new Uint8Array(W*H);for(const x of bx)occ[x]=1;const w=walkAll(p,occ);const ds=[];
-    for(let c=f.pu;c!==p;c=w.par[c])ds.push(w.pd[c]);ds.reverse();ds.push(f.d);return ds};
-  // 手数が最短になる手順(プレビューの自動プレイ用)。荷物を押す前後の状態でダイクストラ
-  const solveOpt=(b0,p0)=>{
-    const key=(bs,pp)=>bs.join(",")+"|"+pp;
-    const H2=[];const push=e=>{H2.push(e);let i=H2.length-1;while(i){const j=(i-1)>>1;if(H2[j][0]<=H2[i][0])break;[H2[i],H2[j]]=[H2[j],H2[i]];i=j}};
-    const pop=()=>{const t=H2[0],e=H2.pop();if(H2.length){H2[0]=e;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<H2.length&&H2[l][0]<H2[m][0])m=l;if(r<H2.length&&H2[r][0]<H2[m][0])m=r;if(m===i)break;[H2[i],H2[m]]=[H2[m],H2[i]];i=m}}return t};
-    const s0=b0.slice().sort((a,b)=>a-b),k0=key(s0,p0),info=new Map([[k0,{c:0,b:s0,p:p0,par:null,seq:null}]]);push([0,k0]);let cnt=0;
-    while(H2.length){const [c,k]=pop(),nd=info.get(k);if(nd.c<c)continue;
-      if(nd.b.every(b=>goal[b])){const out=[];for(let x=nd;x.par;x=info.get(x.par))out.unshift(...x.seq);return out}
-      if(++cnt>300000)return null;
-      const occ=new Uint8Array(W*H);for(const x of nd.b)occ[x]=1;const w=walkAll(nd.p,occ);const dist=new Map([[nd.p,0]]);
-      for(const u of w.list){if(u!==nd.p)dist.set(u,dist.get(w.par[u])+1);
-        for(let d=0;d<4;d++){const r=act(M,u,d,occ);if(!r||r.t!==2||isDead(r.pb2))continue;
-          const nb=nd.b.slice();nb[nb.indexOf(r.pb)]=r.pb2;nb.sort((x,y)=>x-y);const nk=key(nb,r.np),nc=c+dist.get(u)+1,o=info.get(nk);
-          if(o&&o.c<=nc)continue;const seq=[];for(let x=u;x!==nd.p;x=w.par[x])seq.unshift(w.pd[x]);seq.push(d);
-          info.set(nk,{c:nc,b:nb,p:r.np,par:k,seq});push([nc,nk])}}}
-    return null};
+        if(!o||!o.s||moves<o.b)rc[idx]={b:moves,s:1};
+        NZ().save();won=true;inq=[];upd();setTimeout(()=>winFx(isNew),120)}
+      else if(inq.length)step(inq.shift())},Math.max(0,t-150));
+    return t};
+  const undo=()=>{inq=[];if(won||busy||!hist.length)return;showAt=-1;const h=hist.pop();p=h.p;bx=h.bx;face=h.face;moves--;hintDir=-1;say=SAY0;setMood("normal");upd()};
   let autoT=null;
   const auto=()=>{
     if(autoT){clearTimeout(autoT);autoT=null}
     reset();view();const $=NZ().$;say="最短手数の手順を探しているよ…";setMood("think");upd();
-    setTimeout(()=>{const seq=solveOpt(M.box,M.p);if(!seq){say="手順が見つからなかった…";setMood("puzzled");upd();return}
-      say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();const b=$("#skAuto");if(b)b.textContent="■ 止める";if(b)b.onclick=()=>{clearTimeout(autoT);autoT=null;reset();view()};
+    setTimeout(()=>{const seq=solveAny(M,M.box,M.p);if(!seq){say="手順が見つからなかった…";setMood("puzzled");upd();return}
+      say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();const b=$("#skAuto");if(b){b.textContent="■ 止める";b.onclick=()=>{clearTimeout(autoT);autoT=null;reset();view()}}
       let i=0;const go=()=>{if(!location.hash.startsWith("#soko-")||won||i>=seq.length){autoT=null;const b2=$("#skAuto");if(b2){b2.textContent="▶ 最短手数で自動で解く(プレビュー)";b2.onclick=auto}return}
-        const pp=p;step(seq[i++]);const n=Math.abs(p%W-pp%W)+Math.abs(Math.floor(p/W)-Math.floor(pp/W));autoT=setTimeout(go,Math.max(170,n*75+90))};
+        if(busy){autoT=setTimeout(go,40);return}const t=step(seq[i++]);autoT=setTimeout(go,Math.max(170,t+40))};
       autoT=setTimeout(go,500)},30)};
   const hint=()=>{
-    if(won)return;
+    if(won)return;if(busy||inq.length){setTimeout(hint,80);return}
     const $=NZ().$,hb=$("#skHint"),f=free();
     if(!f){
       if((NZ().ST.pts||0)<1){NZ().askAd("ヒントを見るには1ポイント必要です");return}
       if(!hb.dataset.arm){hb.dataset.arm="1";hb.textContent="もう一度で1pt使う";hb.classList.add("arm");say="ヒントを見る?1ポイント使うよ。";setMood("think");upd();return}}
     delete hb.dataset.arm;hb.classList.remove("arm");hb.disabled=true;say="考え中…";setMood("think");upd();
     setTimeout(()=>{
-      const path=solve();hb.disabled=false;
+      const path=solveAny(M,bx,p);hb.disabled=false;
       if(!path){say="この形からは解けないみたい…。「1手もどす」か「やりなおし」を使ってみよう。";setMood("puzzled");hintDir=-1;upd();return}
       if(!f){NZ().ST.pts--;NZ().save();NZ().showPts(true)}
-      const ds=firstMoves(path);hintDir=ds[0];say=`つぎは ${ds.slice(0,6).map(d=>ARW[d]).join(" ")}${ds.length>6?" …":""}(あと荷物を${path.length}回押せばクリア)`;setMood("wink");upd()},30)};
+      hintDir=path[0];say=`つぎは ${path.slice(0,6).map(d=>ARW5[d]).join(" ")}${path.length>6?" …":""}(あと最短${path.length}手)`;setMood("wink");upd()},30)};
   const bind=()=>{
     const $=NZ().$;
     document.querySelectorAll(".sk-pad button").forEach(b=>b.onclick=()=>step(+b.dataset.d));
@@ -381,7 +392,7 @@ window.sokoPlay=function(n){
     bd.addEventListener("pointerup",e=>{if(!act)return;act=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
       step(Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?1:0))});
     bd.addEventListener("pointercancel",()=>{act=false})};
-  window.sokoKey=e=>{if(!location.hash.startsWith("#soko-"))return;const d={ArrowUp:0,ArrowDown:1,ArrowLeft:2,ArrowRight:3}[e.key];if(d!==undefined){e.preventDefault();step(d)}else if(e.key==="z"||e.key==="Z")undo()};
+  window.sokoKey=e=>{if(!location.hash.startsWith("#soko-"))return;const d={ArrowUp:0,ArrowDown:1,ArrowLeft:2,ArrowRight:3," ":(M.hasA||M.hasP)?4:undefined,".":(M.hasA||M.hasP)?4:undefined}[e.key];if(d!==undefined){e.preventDefault();step(d)}else if(e.key==="z"||e.key==="Z")undo()};
   view();
 };
 document.addEventListener("keydown",e=>{if(window.sokoKey)window.sokoKey(e)});
