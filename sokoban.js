@@ -301,7 +301,7 @@ window.sokoPlay=function(n){
       <div class="sk-pad" aria-label="操作ボタン"><span></span><button data-d="0" aria-label="上">↑</button><span></span><button data-d="2" aria-label="左">←</button>${(M.hasA||M.hasP)?`<button data-d="4" class="wait" aria-label="待つ">待つ</button>`:`<span class="mid"></span>`}<button data-d="3" aria-label="右">→</button><span></span><button data-d="1" aria-label="下">↓</button><span></span></div>
       <div class="sk-side"><button id="skUn">↶ 1手もどす</button><button id="skRe">⟲ やりなおし</button><button id="skHint" class="hint">💡 ヒント</button></div>
     </div>
-    <p class="sk-help">盤面をスワイプしても動かせます</p>
+    <p class="sk-help">盤面をスワイプしても動かせます${(M.hasA||M.hasP)?"。盤面をタップすると「待つ」になります":""}</p>
     ${NZ().ST.preview?`<p style="text-align:center"><button class="sbtn" id="skAuto">▶ 最短手数で自動で解く(プレビュー)</button></p>`:""}
     <p style="text-align:center"><a class="sbtn" href="#soko">倉庫番パズル一覧</a></p></section>`;
     bind();upd(true);
@@ -388,8 +388,8 @@ window.sokoPlay=function(n){
     document.querySelectorAll(".sk-pad button").forEach(b=>b.onclick=()=>step(+b.dataset.d));
     $("#skUn").onclick=undo;{const a=$("#skAuto");if(a)a.onclick=auto}$("#skRe").onclick=()=>{reset();view()};$("#skHint").onclick=hint;
     const bd=$("#skSt");let sx,sy,act=false;
-    bd.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;act=true});
-    bd.addEventListener("pointerup",e=>{if(!act)return;act=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+    let st0=0;bd.addEventListener("pointerdown",e=>{sx=e.clientX;sy=e.clientY;act=true;st0=Date.now()});
+    bd.addEventListener("pointerup",e=>{if(!act)return;act=false;const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<18){if((M.hasA||M.hasP)&&Date.now()-st0<350)step(4);return}
       step(Math.abs(dx)>Math.abs(dy)?(dx>0?3:2):(dy>0?1:0))});
     bd.addEventListener("pointercancel",()=>{act=false})};
   window.sokoKey=e=>{if(!location.hash.startsWith("#soko-"))return;const d={ArrowUp:0,ArrowDown:1,ArrowLeft:2,ArrowRight:3," ":(M.hasA||M.hasP)?4:undefined,".":(M.hasA||M.hasP)?4:undefined}[e.key];if(d!==undefined){e.preventDefault();step(d)}else if(e.key==="z"||e.key==="Z")undo()};
