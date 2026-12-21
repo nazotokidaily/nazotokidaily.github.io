@@ -1,14 +1,16 @@
 window.RINGLV=[
-{"n": 8, "rings": [[0, 0, 1, 1, 0, 0, 0, 1]], "emit": [[2, 0], [3, 0], [4, 0], [6, 0]], "target": [[2, 0], [3, 0]], "start": [5], "best": 3},
-{"n": 8, "rings": [[1, 1, 0, 1, 1, 1, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]], "emit": [[0, 0], [1, 0], [2, 0], [3, 0]], "target": [[0, 0], [1, 0], [3, 0]], "start": [6, 5], "best": 5},
-{"n": 8, "rings": [[1, 0, 0, 0, 0, 1, 0, 1], [1, 0, 0, 0, 1, 1, 0, 1], [0, 0, 0, 0, 0, 1, 1, 1]], "emit": [[3, 0], [4, 0], [5, 0], [7, 0]], "target": [[5, 0], [7, 0]], "start": [5, 6, 2], "best": 7},
-{"n": 8, "rings": [[1, 1, 1, 1, 0, 3, 0, 0], [1, 2, 0, 1, 0, 0, 0, 0], [1, 1, 0, 3, 0, 1, 1, 1]], "emit": [[0, 0], [3, 0], [5, 0]], "target": [[0, 0], [2, 0]], "start": [1, 5, 4], "best": 8},
-{"n": 8, "rings": [[1, 1, 1, 0, 0, 3, 0, 0], [2, 0, 1, 1, 0, 1, 0, 1], [0, 1, 2, 0, 0, 0, 2, 0]], "emit": [[0, 0], [2, 0], [6, 0], [7, 0]], "target": [[1, 0], [3, 0]], "start": [7, 3, 4], "best": 8},
-{"n": 8, "rings": [[0, 1, 0, 0, 1, 2, 0, 1], [0, 0, 0, 0, 1, 0, 3, 0], [0, 0, 1, 0, 1, 2, 0, 0], [1, 1, 1, 0, 3, 1, 1, 1]], "emit": [[1, 0], [4, 0], [5, 0]], "target": [[3, 0], [6, 0]], "start": [2, 2, 4, 7], "best": 9},
-{"n": 8, "rings": [[1, 1, 0, 0, 0, 3, 0, 3], [0, 0, 1, 0, 1, 1, 2, 0], [0, 0, 1, 0, 3, 0, 1, 1]], "emit": [[5, 0], [6, 0], [7, 1]], "target": [[3, 0], [7, 1]], "start": [5, 4, 7], "best": 8},
-{"n": 8, "rings": [[1, 0, 1, 0, 1, 2, 0, 0], [0, 0, 3, 0, 0, 0, 1, 0], [1, 1, 1, 2, 0, 0, 1, 0], [0, 3, 0, 1, 1, 0, 1, 0]], "emit": [[0, 0], [2, 1], [5, 0]], "target": [[0, 1], [6, 0]], "start": [2, 3, 3, 7], "best": 9},
-{"n": 8, "rings": [[0, 1, 0, 2, 0, 3, 1, 1], [2, 0, 0, 0, 1, 0, 0, 1], [1, 0, 0, 3, 1, 0, 0, 1], [0, 0, 1, 1, 2, 0, 0, 3]], "emit": [[0, 0], [3, 0], [4, 1], [7, 1]], "target": [[5, 0], [6, 1]], "start": [1, 6, 4, 5], "best": 10},
-{"n": 8, "rings": [[0, 1, 1, 2, 0, 1, 1, 0], [0, 3, 2, 0, 1, 1, 0, 1], [0, 0, 3, 1, 2, 0, 0, 0], [1, 1, 0, 3, 0, 1, 1, 1]], "emit": [[2, 0], [3, 1], [5, 0], [6, 1]], "target": [[2, 0], [5, 1]], "start": [4, 1, 5, 4], "best": 12}
+{"n": 8, "rings": [[1, 0, 0, 1, 1, 1, 0, 0]], "emit": [[0, 0], [3, 0], [5, 0], [6, 0]], "target": [[0, 0], [3, 0], [5, 0]], "start": [3], "best": 3},
+{"n": 8, "rings": [[0, 1, 0, 0, 1, 0, 0, 0], [0, 1, 1, 1, 1, 0, 0, 0]], "emit": [[1, 0], [3, 0], [4, 0], [7, 0]], "target": [[1, 0], [4, 0]], "start": [3, 2], "best": 5},
+{"n": 8, "rings": [[0, 1, 0, 1, 1, 0, 0, 1], [0, 0, 0, 1, 1, 0, 0, 1], [0, 0, 0, 1, 1, 1, 0, 1]], "emit": [[2, 0], [3, 0], [4, 0], [7, 0]], "target": [[3, 0], [4, 0], [7, 0]], "start": [5, 2, 6], "best": 7},
+{"n": 8, "rings": [[1, 0, 1, 0, 1, 0, 0, 3], [0, 0, 2, 0, 1, 0, 1, 0], [0, 1, 1, 0, 3, 1, 1, 0]], "emit": [[1, 0], [3, 0], [4, 0], [7, 0]], "target": [[3, 0], [6, 0]], "start": [6, 5, 3], "best": 8},
+{"n": 8, "rings": [[0, 1, 0, 0, 1, 0, 3, 1], [1, 2, 0, 0, 1, 1, 1, 1], [0, 1, 1, 0, 3, 2, 0, 0]], "emit": [[1, 0], [4, 0], [6, 0]], "target": [[2, 0], [3, 0], [6, 0]], "start": [6, 4, 3], "best": 9},
+{"n": 8, "rings": [[1, 0, 0, 3, 1, 1, 1, 0], [0, 0, 1, 1, 1, 1, 0, 2], [0, 0, 1, 1, 0, 3, 1, 0], [0, 0, 1, 0, 3, 1, 1, 1]], "emit": [[3, 0], [5, 0], [6, 0], [7, 0]], "target": [[2, 0], [3, 0]], "start": [3, 4, 0, 5], "best": 10},
+{"n": 8, "rings": [[0, 1, 1, 1, 2, 0, 0, 2], [1, 1, 0, 0, 0, 3, 0, 1], [1, 0, 0, 0, 2, 0, 1, 0]], "emit": [[0, 0], [4, 0], [7, 1]], "target": [[0, 1], [5, 0]], "start": [6, 5, 5], "best": 8},
+{"n": 8, "rings": [[1, 0, 0, 1, 0, 3, 1, 0], [1, 1, 0, 0, 3, 1, 0, 1], [1, 1, 0, 1, 0, 0, 0, 1], [1, 0, 1, 1, 0, 0, 0, 0]], "emit": [[0, 1], [1, 0], [4, 1], [5, 0]], "target": [[0, 1], [3, 0]], "start": [3, 5, 5, 0], "best": 9},
+{"n": 8, "rings": [[2, 0, 1, 0, 1, 1, 2, 0], [1, 0, 3, 0, 2, 0, 0, 0], [0, 3, 1, 0, 1, 1, 0, 0], [1, 1, 0, 2, 0, 1, 2, 0]], "emit": [[1, 1], [2, 1], [4, 0], [5, 0]], "target": [[0, 1], [5, 0]], "start": [4, 5, 0, 5], "best": 10},
+{"n": 8, "rings": [[1, 1, 0, 0, 0, 2, 0, 1], [2, 0, 1, 0, 0, 3, 1, 1], [0, 3, 2, 0, 0, 0, 1, 0], [2, 0, 0, 1, 1, 0, 3, 1]], "emit": [[0, 1], [4, 0], [5, 0], [6, 1]], "target": [[1, 1], [5, 0]], "start": [4, 7, 3, 5], "best": 11},
+{"n": 8, "rings": [[1, 1, 2, 0, 2, 0, 0, 1], [1, 1, 0, 3, 0, 1, 1, 1], [1, 0, 1, 1, 0, 3, 0, 3], [3, 1, 1, 1, 2, 0, 1, 0]], "emit": [[0, 1], [1, 0], [2, 0], [4, 2]], "target": [[2, 0], [5, 2], [7, 1]], "start": [3, 6, 4, 6], "best": 11},
+{"n": 8, "rings": [[1, 0, 1, 0, 1, 1, 2, 0], [1, 0, 2, 0, 0, 2, 0, 0], [1, 0, 1, 1, 1, 0, 3, 0], [2, 0, 0, 2, 0, 1, 1, 1]], "emit": [[0, 1], [2, 0], [3, 1], [4, 0], [5, 2]], "target": [[1, 1], [4, 0], [5, 2]], "start": [5, 3, 3, 4], "best": 13}
 ];
 /* ミニゲーム:光のリングパズル(sokoban.js の後に読み込む。CSSの一部も sokoban.js のものを使う) */
 (function(){
@@ -44,7 +46,7 @@ const moka=m=>window.CHARA?window.CHARA(m,1):"";
 const CX=200,CY=200,RIM=186;
 const GEO=L=>L.rings.length>=4?{RIN:[46,79,112,145],RW:27}:{RIN:[52,96,140],RW:36};
 const NAMESOF=L=>L.rings.length>=4?["リング1(内)","リング2","リング3","リング4(外)"]:L.rings.length===3?["内側","まんなか","外側"]:L.rings.length===2?["内側","外側"]:["リング"];
-const COL=["#6cff8a","#5cc8ff"],COLW=["#e6ffe9","#e3f6ff"],CNAME=["緑","青"];
+const COL=["#6cff8a","#2f6bff","#ff4d4d"],COLW=["#e6ffe9","#4f7dff","#ffd6d6"],CNAME=["緑","青","赤"];
 const multi=L=>L.emit.some(e=>e[1]>0);
 const isStop=(L,r,s)=>(L.stop||[]).some(x=>x[0]===r&&x[1]===s);
 // 曲がる通り道(￣|_ の形):内側の端→まんなか→リングにそって となりの線へ→外側の端
@@ -65,7 +67,7 @@ const trace=(L,rot)=>{const n=L.n,hit=new Map(),lines=[],stops=[],{RIN,RW}=GEO(L
     ln.forEach(d=>lines.push([d,col]))}
   return{hit,lines,stops}};
 const okCount=(L,h)=>L.target.filter(([k,c])=>h.has(k)&&h.get(k).size===1&&h.get(k).has(c)).length;
-const solved=(L,rot)=>{const h=trace(L,rot).hit;return h.size===L.target.length&&okCount(L,h)===L.target.length};
+const solved=(L,rot)=>okCount(L,trace(L,rot).hit)===L.target.length;
 const ringSVG=(L,r)=>{const n=L.n,{RIN,RW}=GEO(L),ri=RIN[r],ro=ri+RW,rm=ri+RW/2;let s=`<circle class="band" cx="${CX}" cy="${CY}" r="${rm}" fill="none" stroke="#5b7ea3" stroke-width="${RW}"/><circle cx="${CX}" cy="${CY}" r="${ri+1.5}" fill="none" stroke="#2c4763" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="${ro-1.5}" fill="none" stroke="#8fb3d6" stroke-width="2"/>`;
   for(let i=0;i<n;i++){const t=L.rings[r][i];
     if(t===0){const a=P(rm,i,n);s+=`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="3" fill="#2c4763" opacity=".6"/>`;continue}
@@ -82,8 +84,8 @@ const coreSVG=L=>{let s=`<g class="rg-core"><circle cx="${CX}" cy="${CY}" r="40"
 const stopSVG=L=>{const{RIN,RW}=GEO(L);return(L.stop||[]).map(([r,i])=>{const a=P(RIN[r]+RW/2,i,L.n),deg=-90+i*360/L.n;return`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg+90})"><path d="M-11 ${-RW/2+3}H11V${RW/2-3}H-11Z" fill="#c9d3dd" stroke="#4b5563" stroke-width="2.5"/><path d="M-11 -3H11M-11 3H11" stroke="#ef4444" stroke-width="2.5"/></g>`}).join("")};
 const socketsSVG=(L,hit)=>{let s="";for(let i=0;i<L.n;i++){const tg=L.target.find(t=>t[0]===i),h=hit.get?hit.get(i):null;if(!tg&&!h)continue;const a=P(RIM,i,L.n),deg=-90+i*360/L.n;
   if(tg){const c=COL[tg[1]],ok=h&&h.size===1&&h.has(tg[1]),bad=h&&!ok;
-    s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><circle r="19" fill="${c}" opacity="${ok?.55:.22}" class="${ok?"":"rg-tgp"}"/><rect x="-10" y="-15" width="20" height="30" rx="5" fill="${ok?c:bad?"#ff5e3a":"#0e2236"}" stroke="${c}" stroke-width="4"/>${ok?"":`<path d="M0 -7V7M-7 0H7" stroke="${c}" stroke-width="3" stroke-linecap="round" transform="rotate(45)"/>`}</g>`}
-  else s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="-8" y="-12" width="16" height="24" rx="4" fill="#ff5e3a" stroke="#ff5e3a" stroke-width="3"/></g>`}return s};
+    s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><circle r="19" fill="${c}" opacity="${ok?.55:.22}" class="${ok?"":"rg-tgp"}"/><rect x="-10" y="-15" width="20" height="30" rx="5" fill="${ok?c:"#0e2236"}" stroke="${c}" stroke-width="4"/>${ok?"":`<path d="M0 -7V7M-7 0H7" stroke="${c}" stroke-width="3" stroke-linecap="round" transform="rotate(45)"/>`}</g>`}
+  }return s};
 const thumb=L=>`<svg viewBox="0 0 400 400" aria-hidden="true">${baseSVG(L)}${L.rings.map((_,r)=>`<g transform="rotate(${L.start[r]*360/L.n} 200 200)">${ringSVG(L,r)}</g>`).join("")}${stopSVG(L)}${coreSVG(L)}${socketsSVG(L,new Map())}</svg>`;
 
 window.GAMES=window.GAMES||[];
@@ -95,7 +97,7 @@ window.ringListPage=function(){
   <p class="pnote">リングを回して、まんなかから出る光を、外側の光る的に全部届けるパズルです。クリアした面にはチェックがつきます。</p>
   <div class="sk-grid">${LV.map((l,i)=>`<a class="sk-lv${r[i]&&r[i].s?" done":""}" href="#ring-${i+1}">${thumb(l)}<span class="no">${i+1}</span></a>`).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>光の色が2色ある面では、緑の光は緑の的に、青の光は青の的に届けます。ちがう色が当たった的は赤くなります。</li><li>光る的に全部光が届き、ほかの場所(赤)には届いていなければクリアです。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
+  <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>光の色が何色かある面では、それぞれの光を同じ色の的に届けます。ちがう色が当たった的は光りません。</li><li>光る的の全部に、同じ色の光が届けばクリアです。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`};
 
 window.ringPlay=function(n){
@@ -103,7 +105,7 @@ window.ringPlay=function(n){
   document.title=`光のリングパズル ${n} | 毎日ナゾ解き`;
   const L=LV[idx],R=L.rings.length,deg=360/L.n,{RIN,RW}=GEO(L),NAMES=NAMESOF(L);
   let rot,deg3,moves,won,hist,say,mood,hintR=-1;
-  const SAY0=multi(L)?"緑の光は緑の的に、青の光は青の的に届けよう!ちがう色が当たるとダメだよ。":"リングを回して、光る的に全部光を届けよう!";
+  const SAY0=multi(L)?`${[...new Set(L.emit.map(e=>e[1]))].sort().map(c=>CNAME[c]).join("・")}の光を、それぞれ同じ色の的に届けよう!`:"リングを回して、光る的に全部光を届けよう!";
   const reset=()=>{rot=L.start.slice();deg3=rot.map(x=>x*deg);moves=0;won=false;hist=[];say=SAY0;mood="normal";hintR=-1};reset();
   const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
   const view=()=>{
@@ -124,7 +126,7 @@ window.ringPlay=function(n){
     bind();upd()};
   const setMood=m=>{if(m===mood)return;mood=m;const e=NZ().$("#rgMini");if(e)e.innerHTML=moka(m)};
   const drawBeam=()=>{const $=NZ().$,t=trace(L,rot);
-    $("#rgBeam").innerHTML=t.lines.map(([d,c])=>`<path d="${d}" fill="none" stroke="${COL[c]}" stroke-width="14" opacity=".45" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${COLW[c]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join("")+t.stops.map(p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="#ff5e3a"/>`).join("");
+    $("#rgBeam").innerHTML=t.lines.map(([d,c])=>`<path d="${d}" fill="none" stroke="${COL[c]}" stroke-width="14" opacity=".45" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${COLW[c]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join("")+t.stops.map(p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4" fill="#c9d6e3"/>`).join("");
     $("#rgSock").innerHTML=socketsSVG(L,t.hit);$("#rgT").textContent=`${okCount(L,t.hit)}/${L.target.length}`};
   const upd=()=>{const $=NZ().$;document.querySelectorAll(".rg-ring").forEach(g=>{const r=+g.dataset.r;g.style.transform=`rotate(${deg3[r]}deg)`;g.classList.toggle("hl",r===hintR)});
     $("#rgM").textContent=moves;$("#rgSay").textContent=say;const hb=$("#rgHint");if(hb&&!hb.dataset.arm)hb.textContent=`💡 ヒント${free()?"":"(1pt)"}`;$("#rgUn").disabled=won||!hist.length};
