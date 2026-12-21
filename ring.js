@@ -18,7 +18,8 @@ window.RINGLV=[
 {"n": 12, "rings": [[1, 1, 1, 1, 1, 1, 2, 0, 1, 1, 1, 0], [3, 1, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0], [0, 3, 1, 1, 1, 1, 1, 1, 0, 0, 3, 1], [1, 0, 1, 1, 1, 1, 1, 1, 0, 3, 1, 1]], "emit": [[1, 2], [5, 0], [6, 1], [10, 0]], "target": [[0, 2], [5, 0], [7, 1], [8, 0]], "start": [7, 5, 6, 1], "best": 17},
 {"n": 12, "rings": [[1, 1, 0, 0, 3, 1, 1, 0, 3, 1, 1, 0], [2, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], [1, 1, 1, 1, 1, 0, 1, 2, 0, 2, 0, 1], [0, 1, 1, 1, 1, 1, 0, 1, 2, 0, 2, 0]], "emit": [[0, 0], [4, 2], [8, 1], [9, 0]], "target": [[1, 0], [3, 2], [9, 1], [11, 0]], "start": [6, 8, 2, 6], "best": 18},
 {"n": 12, "rings": [[1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 1, 1], [1, 2, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1], [0, 3, 2, 0, 1, 1, 1, 1, 1, 1, 1, 1], [1, 2, 0, 1, 0, 3, 1, 1, 1, 1, 1, 1]], "emit": [[1, 0], [5, 0], [6, 1], [9, 2]], "target": [[3, 0], [4, 0], [6, 1], [8, 2]], "start": [8, 8, 8, 6], "best": 18},
-{"n": 12, "rings": [[1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 1, 1], [1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 2, 0, 0, 1, 2, 0, 1, 1, 1, 1], [1, 0, 1, 1, 0, 3, 1, 1, 1, 0, 1, 1]], "emit": [[1, 2], [5, 0], [6, 1], [9, 0]], "target": [[3, 2], [4, 0], [7, 1], [8, 0]], "start": [7, 5, 6, 3], "best": 19}
+{"n": 12, "rings": [[1, 1, 1, 1, 0, 1, 1, 1, 0, 3, 1, 1], [1, 2, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0], [1, 1, 2, 0, 0, 1, 2, 0, 1, 1, 1, 1], [1, 0, 1, 1, 0, 3, 1, 1, 1, 0, 1, 1]], "emit": [[1, 2], [5, 0], [6, 1], [9, 0]], "target": [[3, 2], [4, 0], [7, 1], [8, 0]], "start": [7, 5, 6, 3], "best": 19},
+{"type": "spy", "n": 12, "rings": [[0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4], [0, 0, 5, 0, 0, 0, 4, 5, 0, 0, 0, 0], [0, 0, 5, 4, 0, 0, 5, 0, 0, 0, 4, 0]], "emit": [], "target": [[0, 0], [4, 0], [5, 0], [9, 0]], "start": [10, 3, 6], "best": 11}
 ];
 /* ミニゲーム:光のリングパズル(sokoban.js の後に読み込む。CSSの一部も sokoban.js のものを使う) */
 (function(){
@@ -62,7 +63,16 @@ const bendD=(ri,ro,rm,s,s2,n)=>{const a=P(ri,s,n),b=P(rm,s,n),c=P(rm,s2,n),d=P(r
 const P=(r,s,n)=>{const a=(-90+s*360/n)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
 const f=v=>v.toFixed(1);
 // 光の計算:当たった的の集合と、描く線
-const trace=(L,rot)=>{const n=L.n,hit=new Map(),lines=[],stops=[],{RIN,RW}=GEO(L);
+const traceSpy=(L,rot)=>{const n=L.n,{RIN,RW}=GEO(L),R=L.rings.length,occ=new Map(),hit=new Map(),lines=[],stops=[];
+  L.rings.forEach((ring,r)=>ring.forEach((t,i)=>{if(t)occ.set(r*100+(i+rot[r])%n,t)}));
+  for(const [k,t] of occ){if(t!==4)continue;const r=Math.floor(k/100),s=k%100,a=P(RIN[r]+RW/2-9,s,n);let d=`M${f(a[0])} ${f(a[1])}`,ok=true;
+    for(let j=r-1;j>=0;j--)if(occ.has(j*100+s)){const b=P(RIN[j]+RW/2+9,s,n);d+=`L${f(b[0])} ${f(b[1])}`;stops.push(b);ok=false;break}
+    if(ok){d+=`L${CX} ${CY}`;const s2=(s+n/2)%n;
+      for(let j=0;j<R;j++)if(occ.has(j*100+s2)){const b=P(RIN[j]+RW/2-9,s2,n);d+=`L${f(b[0])} ${f(b[1])}`;stops.push(b);ok=false;break}
+      if(ok){const b=P(RIM-8,s2,n);d+=`L${f(b[0])} ${f(b[1])}`;if(!hit.has(s2))hit.set(s2,new Set());hit.get(s2).add(0)}}
+    lines.push([d,0])}
+  return{hit,lines,stops}};
+const trace=(L,rot)=>{if(L.type==="spy")return traceSpy(L,rot);const n=L.n,hit=new Map(),lines=[],stops=[],{RIN,RW}=GEO(L);
   for(const [s0,col] of L.emit){let s=s0,r0=40,ok=true;const ln=[];
     for(let r=0;r<L.rings.length;r++){const ri=RIN[r],ro=ri+RW,t=L.rings[r][((s-rot[r])%n+n)%n];
       ln.push(`M${f(P(r0,s,n)[0])} ${f(P(r0,s,n)[1])}L${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}`);
@@ -79,6 +89,8 @@ const solved=(L,rot)=>okCount(L,trace(L,rot).hit)===L.target.length;
 const ringSVG=(L,r)=>{const n=L.n,{RIN,RW}=GEO(L),ri=RIN[r],ro=ri+RW,rm=ri+RW/2;let s=`<circle class="band" cx="${CX}" cy="${CY}" r="${rm}" fill="none" stroke="#5b7ea3" stroke-width="${RW}"/><circle cx="${CX}" cy="${CY}" r="${ri+1.5}" fill="none" stroke="#2c4763" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="${ro-1.5}" fill="none" stroke="#8fb3d6" stroke-width="2"/>`;
   for(let i=0;i<n;i++){const t=L.rings[r][i];
     if(t===0){const a=P(rm,i,n);s+=`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="3" fill="#2c4763" opacity=".6"/>`;continue}
+    if(t===4){const deg=-90+i*360/n,a=P(rm,i,n);s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="${-RW/2+3}" y="-11" width="${RW-6}" height="22" rx="5" fill="#f2c14e" stroke="#7a5200" stroke-width="2.5"/><circle cx="${-RW/2+7}" cy="0" r="5" fill="#6cff8a" stroke="#1f6b35" stroke-width="2"/></g>`;continue}
+    if(t===5){const deg=-90+i*360/n,a=P(rm,i,n);s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><path d="M${-RW/2+3} -12H${RW/2-3}V-4H${-RW/2+11}V4H${RW/2-3}V12H${-RW/2+3}Z" fill="#d5dde6" stroke="#4b5563" stroke-width="2.5" stroke-linejoin="round"/></g>`;continue}
     if(t===1){const deg=-90+i*360/n,a=P(rm,i,n);s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="${-RW/2+1}" y="-8" width="${RW-2}" height="16" rx="4" fill="#f2c14e" stroke="#7a5200" stroke-width="2.5"/><rect x="${-RW/2+5}" y="-3" width="${RW-10}" height="6" rx="3" fill="#3a2a00"/></g>`}
     else{const i2=((t===2?i+1:i-1)+n)%n,dd=bendD(ri+2,ro-2,rm,i,i2,n);
       s+=`<path d="${dd}" fill="none" stroke="#7a5200" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#f2c14e" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/><path d="${dd}" fill="none" stroke="#3a2a00" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`}}
@@ -105,7 +117,7 @@ window.ringListPage=function(){
   <p class="pnote">リングを回して、まんなかから出る光を、外側の光る的に全部届けるパズルです。クリアした面にはチェックがつきます。</p>
   <div class="sk-grid">${LV.map((l,i)=>`<a class="sk-lv${r[i]&&r[i].s?" done":""}" href="#ring-${i+1}">${thumb(l)}<span class="no">${i+1}</span></a>`).join("")}</div>
   <h3>あそびかた</h3>
-  <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>光の色が何色かある面では、それぞれの光を同じ色の的に届けます。ちがう色が当たった的は光りません。</li><li>光る的の全部に、同じ色の光が届けばクリアです。</li><li>3問目からは、光の本数と的の数が同じです。1本もむだにせず、全部の光をどこかの的に届ける必要があります。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
+  <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>光の色が何色かある面では、それぞれの光を同じ色の的に届けます。ちがう色が当たった的は光りません。</li><li>光る的の全部に、同じ色の光が届けばクリアです。</li><li>21問目(試作)は別ルールです。リングにのった金色の発射台が、まんなかを通って反対側へ光を飛ばします。銀色のブロックや、ほかの発射台に当たると光は止まります。全部の的を光らせればクリアです。</li><li>3問目からは、光の本数と的の数が同じです。1本もむだにせず、全部の光をどこかの的に届ける必要があります。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`};
 
 window.ringPlay=function(n){
@@ -113,7 +125,7 @@ window.ringPlay=function(n){
   document.title=`光のリングパズル ${n} | 毎日ナゾ解き`;
   const L=LV[idx],R=L.rings.length,deg=360/L.n,{RIN,RW}=GEO(L),NAMES=NAMESOF(L);
   let rot,deg3,moves,won,hist,say,mood,hintR=-1;
-  const SAY0=multi(L)?`${[...new Set(L.emit.map(e=>e[1]))].sort().map(c=>CNAME[c]).join("・")}の光を、それぞれ同じ色の的に届けよう!`:"リングを回して、光る的に全部光を届けよう!";
+  const SAY0=L.type==="spy"?"金色の発射台は、まんなかを通って反対側へ光を飛ばすよ。銀色のブロックに当たると止まるよ。全部の的を光らせよう!":multi(L)?`${[...new Set(L.emit.map(e=>e[1]))].sort().map(c=>CNAME[c]).join("・")}の光を、それぞれ同じ色の的に届けよう!`:"リングを回して、光る的に全部光を届けよう!";
   const reset=()=>{rot=L.start.slice();deg3=rot.map(x=>x*deg);moves=0;won=false;hist=[];say=SAY0;mood="normal";hintR=-1};reset();
   const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
   const view=()=>{
