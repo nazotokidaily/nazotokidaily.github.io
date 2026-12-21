@@ -12,7 +12,7 @@ window.ADS_CONFIG = {
   dailyLimit: 5,
   demoSeconds: 5,
   // ページ内のバナー広告(Google AdSense)。2つとも入れると表示される。空のあいだは広告枠ごと非表示
-  adsenseClient: "ca-pub-7450960817394711",   // AdSense のサイト運営者ID
+  adsenseClient: "ca-pub-5531363308706727",   // AdSense のサイト運営者ID
   adsenseSlot: ""      // 例 "1234567890"(AdSense で作ったディスプレイ広告ユニットのID)
 };
 
