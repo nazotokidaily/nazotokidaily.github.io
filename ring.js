@@ -1,0 +1,148 @@
+window.RINGLV=[
+{"n": 8, "rings": [[0, 0, 1, 1, 0, 0, 0, 1]], "emit": [2, 3, 4, 6], "target": [2, 3], "start": [5], "link": 0, "best": 3},
+{"n": 8, "rings": [[1, 1, 0, 1, 1, 1, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0]], "emit": [0, 1, 2, 3], "target": [0, 1, 3], "start": [6, 5], "link": 0, "best": 5},
+{"n": 8, "rings": [[1, 0, 0, 0, 0, 1, 0, 1], [1, 0, 0, 0, 1, 1, 0, 1], [0, 0, 0, 0, 0, 1, 1, 1]], "emit": [3, 4, 5, 7], "target": [5, 7], "start": [5, 6, 2], "link": 0, "best": 7},
+{"n": 8, "rings": [[1, 1, 1, 1, 0, 3, 0, 0], [1, 2, 0, 1, 0, 0, 0, 0], [1, 1, 0, 3, 0, 1, 1, 1]], "emit": [0, 3, 5], "target": [0, 2], "start": [1, 5, 4], "link": 0, "best": 8},
+{"n": 8, "rings": [[0, 0, 0, 3, 0, 1, 2, 0], [0, 1, 0, 1, 0, 1, 0, 2], [1, 2, 0, 0, 0, 1, 1, 0]], "emit": [0, 4, 5, 6], "target": [0, 5], "start": [5, 0, 5], "link": 1, "best": 9}
+];
+/* ミニゲーム:光のリングパズル(sokoban.js の後に読み込む。CSSの一部も sokoban.js のものを使う) */
+(function(){
+const NZ=()=>window.NAZO;
+const st=document.createElement("style");
+st.textContent=`
+.rg-wrap{position:relative;max-width:360px;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.rg-wrap svg{width:100%;height:auto;display:block}
+.rg-ring{transition:transform .25s ease-out;transform-origin:200px 200px;cursor:pointer}
+.rg-beam{transition:opacity .15s}
+.rg-beam.off{opacity:0}
+.rg-core{animation:rgPulse 1.6s ease-in-out infinite;transform-origin:200px 200px}
+@keyframes rgPulse{50%{transform:scale(1.06)}}
+.rg-ctl{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;max-width:360px;margin:14px auto 6px}
+.rg-ctl .lb{text-align:center;font-weight:900;font-size:14px}
+.rg-ctl .lb small{display:block;font-size:11px;color:var(--sub);font-weight:800}
+.rg-ctl button{width:64px;height:46px;border-radius:14px;border:0;background:var(--ink);color:var(--card);font-size:22px;font-weight:900;box-shadow:0 4px 0 #0b395466;cursor:pointer;touch-action:manipulation}
+.rg-ctl button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b395466}
+.rg-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.rg-acts button{min-height:44px;padding:0 14px;border-radius:14px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font:inherit;font-weight:900;font-size:14px;cursor:pointer}
+.rg-acts button.hint{border-color:#e0a000;background:#fff5d6;color:#6b4a00}
+.rg-acts button.arm{background:var(--hot);border-color:var(--hot);color:#fff}
+.rg-acts button:disabled{opacity:.4}
+.rg-ring.hl .band{stroke:#ffd34d}
+`;
+document.head.appendChild(st);
+const LV=window.RINGLV,N=LV.length;
+const rec=()=>{const S=NZ().ST;if(!S.ring||typeof S.ring!=="object")S.ring={};return S.ring};
+const cleared=()=>Object.keys(rec()).filter(k=>rec()[k]&&rec()[k].s).length;
+const moka=m=>window.CHARA?window.CHARA(m,1):"";
+const RIN=[52,96,140],RW=36,CX=200,CY=200,RIM=186;
+const NAMES=["内側","まんなか","外側"];
+const P=(r,s,n)=>{const a=(-90+s*360/n)*Math.PI/180;return[CX+r*Math.cos(a),CY+r*Math.sin(a)]};
+const f=v=>v.toFixed(1);
+// 光の計算:当たった的の集合と、描く線
+const trace=(L,rot)=>{const n=L.n,hit=new Set(),lines=[],stops=[];
+  for(const s0 of L.emit){let s=s0,r0=40,ok=true;
+    for(let r=0;r<L.rings.length;r++){const ri=RIN[r],ro=ri+RW,t=L.rings[r][((s-rot[r])%n+n)%n];
+      lines.push(`M${f(P(r0,s,n)[0])} ${f(P(r0,s,n)[1])}L${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}`);
+      if(t===0){ok=false;stops.push(P(ri,s,n));break}
+      const s2=t===2?(s+1)%n:t===3?(s-1+n)%n:s;
+      if(s2===s)lines.push(`M${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}L${f(P(ro,s,n)[0])} ${f(P(ro,s,n)[1])}`);
+      else{const c=P(ri+RW/2,s+(t===2?.5:-.5),n);lines.push(`M${f(P(ri,s,n)[0])} ${f(P(ri,s,n)[1])}Q${f(c[0])} ${f(c[1])} ${f(P(ro,s2,n)[0])} ${f(P(ro,s2,n)[1])}`)}
+      s=s2;r0=ro}
+    if(ok){lines.push(`M${f(P(r0,s,n)[0])} ${f(P(r0,s,n)[1])}L${f(P(RIM-8,s,n)[0])} ${f(P(RIM-8,s,n)[1])}`);hit.add(s)}}
+  return{hit,lines,stops}};
+const solved=(L,rot)=>{const h=trace(L,rot).hit;return h.size===L.target.length&&L.target.every(t=>h.has(t))};
+const ringSVG=(L,r)=>{const n=L.n,ri=RIN[r],ro=ri+RW,rm=ri+RW/2;let s=`<circle class="band" cx="${CX}" cy="${CY}" r="${rm}" fill="none" stroke="#5b7ea3" stroke-width="${RW}"/><circle cx="${CX}" cy="${CY}" r="${ri+1.5}" fill="none" stroke="#2c4763" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="${ro-1.5}" fill="none" stroke="#8fb3d6" stroke-width="2"/>`;
+  for(let i=0;i<n;i++){const t=L.rings[r][i];
+    if(t===0){const a=P(rm,i,n);s+=`<circle cx="${f(a[0])}" cy="${f(a[1])}" r="3" fill="#2c4763" opacity=".6"/>`;continue}
+    if(t===1){const deg=-90+i*360/n,a=P(rm,i,n);s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="${-RW/2+1}" y="-8" width="${RW-2}" height="16" rx="4" fill="#f2c14e" stroke="#7a5200" stroke-width="2.5"/><rect x="${-RW/2+5}" y="-3" width="${RW-10}" height="6" rx="3" fill="#3a2a00"/></g>`}
+    else{const i2=t===2?i+1:i-1,a=P(ri+2,i,n),b=P(ro-2,i2,n),c=P(rm,i+(t===2?.5:-.5),n);
+      s+=`<path d="M${f(a[0])} ${f(a[1])}Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}" fill="none" stroke="#7a5200" stroke-width="16" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])}Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}" fill="none" stroke="#f2c14e" stroke-width="11" stroke-linecap="round"/><path d="M${f(a[0])} ${f(a[1])}Q${f(c[0])} ${f(c[1])} ${f(b[0])} ${f(b[1])}" fill="none" stroke="#3a2a00" stroke-width="4" stroke-linecap="round"/>`}}
+  return s};
+const baseSVG=(L)=>{const n=L.n;let s=`<circle cx="${CX}" cy="${CY}" r="198" fill="#1f3a56"/><circle cx="${CX}" cy="${CY}" r="${RIM+10}" fill="none" stroke="#7fa8cf" stroke-width="6"/><circle cx="${CX}" cy="${CY}" r="${RIM-10}" fill="#163049"/>`;
+  for(let i=0;i<n;i++){const a=P(RIM,i,n),deg=-90+i*360/n;s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="-9" y="-13" width="18" height="26" rx="5" fill="#0e2236" stroke="#7fa8cf" stroke-width="2.5"/></g>`}
+  return s};
+const coreSVG=L=>{let s=`<g class="rg-core"><circle cx="${CX}" cy="${CY}" r="40" fill="#0e2236" stroke="#7fa8cf" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="18" fill="#6cff8a"/><circle cx="${CX}" cy="${CY}" r="28" fill="none" stroke="#6cff8a" stroke-width="3" opacity=".5"/></g>`;
+  for(const e of L.emit){const a=P(34,e,L.n),deg=-90+e*360/L.n;s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="-6" y="-6" width="12" height="12" rx="3" fill="#f2c14e" stroke="#7a5200" stroke-width="2"/></g>`}
+  return s};
+const socketsSVG=(L,hit)=>{let s="";for(let i=0;i<L.n;i++){const tg=L.target.includes(i),h=hit.has(i);if(!tg&&!h)continue;const a=P(RIM,i,L.n),deg=-90+i*360/L.n;
+  s+=`<g transform="translate(${f(a[0])} ${f(a[1])}) rotate(${deg})"><rect x="-7" y="-11" width="14" height="22" rx="4" fill="${h?(tg?"#6cff8a":"#ff5e3a"):"none"}" stroke="${tg?"#6cff8a":"#ff5e3a"}" stroke-width="3"/></g>`}return s};
+const thumb=L=>`<svg viewBox="0 0 400 400" aria-hidden="true">${baseSVG(L)}${L.rings.map((_,r)=>`<g transform="rotate(${L.start[r]*360/L.n} 200 200)">${ringSVG(L,r)}</g>`).join("")}${coreSVG(L)}${socketsSVG(L,new Set())}</svg>`;
+
+window.GAMES=window.GAMES||[];
+window.GAMES.push({id:"ring",href:"#ring",title:"光のリングパズル",sub:"リングを回して、光を的まで届けよう",count:()=>[cleared(),N]});
+
+window.ringListPage=function(){
+  document.title="光のリングパズル | 毎日ナゾ解き";const r=rec();
+  NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1 hc">光のリングパズル<span class="cnt"><b>${cleared()}</b>/${N}</span></h1>
+  <p class="pnote">リングを回して、まんなかから出る光を、外側の緑の的に全部届けるパズルです。クリアした面にはチェックがつきます。</p>
+  <div class="sk-grid">${LV.map((l,i)=>`<a class="sk-lv${r[i]&&r[i].s?" done":""}" href="#ring-${i+1}">${thumb(l)}<span class="no">${i+1}</span></a>`).join("")}</div>
+  <h3>あそびかた</h3>
+  <ul><li>リングをタップするか、下のボタンで回します(1回で1目盛り)。</li><li>光は金色の通り道だけを通れます。曲がった通り道では、となりの線に曲がります。</li><li>緑の的に全部光が届き、ほかの場所(赤)には届いていなければクリアです。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
+  <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`};
+
+window.ringPlay=function(n){
+  const idx=n-1;if(!(idx>=0&&idx<N))return location.replace("#ring");
+  document.title=`光のリングパズル ${n} | 毎日ナゾ解き`;
+  const L=LV[idx],R=L.rings.length,deg=360/L.n;
+  let rot,deg3,moves,won,hist,say,mood,hintR=-1;
+  const SAY0=L.link?"この面は、内側のリングを回すと、まんなかのリングも一緒に回るよ!":"リングを回して、緑の的に全部光を届けよう!";
+  const reset=()=>{rot=L.start.slice();deg3=rot.map(x=>x*deg);moves=0;won=false;hist=[];say=SAY0;mood="normal";hintR=-1};reset();
+  const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
+  const view=()=>{
+    NZ().app.innerHTML=`<section class="sec doc">
+    <nav class="pager top sk-pg">${n>1?`<a class="sbtn" href="#ring-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#ring">光のリングパズル一覧</a>${n<N?`<a class="sbtn" href="#ring-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
+    <h1 class="ph1 hc">ステージ ${n}${free()?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
+    <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="rgM">0</b></div><div class="sk-stat"><small>光が届いた的</small><b id="rgT">0/${L.target.length}</b></div></div>
+    <div class="rg-wrap" id="rgW"><svg viewBox="0 0 400 400" id="rgSvg" role="img" aria-label="リングの盤面">${baseSVG(L)}
+      ${L.rings.map((_,r)=>`<g class="rg-ring" data-r="${r}" style="transform:rotate(${deg3[r]}deg)">${ringSVG(L,r)}</g>`).join("")}
+      <g id="rgSock"></g><g class="rg-beam" id="rgBeam"></g>${coreSVG(L)}</svg></div>
+    <div class="sk-say"><div class="mini" id="rgMini">${moka("talk")}</div><p id="rgSay" aria-live="polite"></p></div>
+    <div id="rgClr"></div>
+    <div class="rg-ctl">${L.rings.map((_,r)=>`<button data-r="${r}" data-d="-1" aria-label="${NAMES[r]}を左回り">⟲</button><div class="lb">${NAMES[r]}${L.link&&r===0?"<small>まんなかも一緒に回る</small>":""}</div><button data-r="${r}" data-d="1" aria-label="${NAMES[r]}を右回り">⟳</button>`).join("")}</div>
+    <div class="rg-acts"><button id="rgUn">↶ 1手もどす</button><button id="rgRe">⟲ やりなおし</button><button id="rgHint" class="hint">💡 ヒント</button></div>
+    ${NZ().ST.preview?`<p style="text-align:center"><button class="sbtn" id="rgAuto">▶ 最短手数で自動で解く(プレビュー)</button></p>`:""}
+    <p class="sk-help">リングをタップすると右回りに回ります</p>
+    <p style="text-align:center"><a class="sbtn" href="#ring">光のリングパズル一覧</a></p></section>`;
+    bind();upd()};
+  const setMood=m=>{if(m===mood)return;mood=m;const e=NZ().$("#rgMini");if(e)e.innerHTML=moka(m)};
+  const drawBeam=()=>{const $=NZ().$,t=trace(L,rot);
+    $("#rgBeam").innerHTML=t.lines.map(d=>`<path d="${d}" fill="none" stroke="#6cff8a" stroke-width="14" opacity=".45" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#e6ffe9" stroke-width="5" stroke-linecap="round"/>`).join("")+t.stops.map(p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="#ff5e3a"/>`).join("");
+    $("#rgSock").innerHTML=socketsSVG(L,t.hit);$("#rgT").textContent=`${L.target.filter(x=>t.hit.has(x)).length}/${L.target.length}`};
+  const upd=()=>{const $=NZ().$;document.querySelectorAll(".rg-ring").forEach(g=>{const r=+g.dataset.r;g.style.transform=`rotate(${deg3[r]}deg)`;g.classList.toggle("hl",r===hintR)});
+    $("#rgM").textContent=moves;$("#rgSay").textContent=say;const hb=$("#rgHint");if(hb&&!hb.dataset.arm)hb.textContent=`💡 ヒント${free()?"":"(1pt)"}`;$("#rgUn").disabled=won||!hist.length};
+  let tmr=null;
+  const turn=(r,d)=>{if(won)return;hist.push(rot.slice());const rs=L.link&&r===0&&R>1?[0,1]:[r];
+    for(const x of rs){rot[x]=((rot[x]+d)%L.n+L.n)%L.n;deg3[x]+=d*deg}
+    moves++;hintR=-1;say=SAY0;setMood("normal");const b=NZ().$("#rgBeam");b.classList.add("off");upd();
+    clearTimeout(tmr);tmr=setTimeout(()=>{drawBeam();b.classList.remove("off");check()},260)};
+  const check=()=>{if(won||!solved(L,rot))return;won=true;const rc=rec(),o=rc[idx];let isNew=false;
+    if(!o||!o.s){isNew=true;NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}
+    if(!o||!o.s||moves<o.b)rc[idx]={b:moves,s:1};NZ().save();setMood("happy");
+    const w=document.createElement("div");w.className="sk-win";w.style.borderRadius="50%";w.innerHTML="<b>CLEAR!</b>";NZ().$("#rgW").appendChild(w);
+    say=isNew?"やったね!はじめてのクリアで1ポイントゲット!":moves<=L.best?"すごい!最短手数でクリアだよ!":"クリア!よくできたね!";upd();
+    NZ().$("#rgClr").innerHTML=`<div class="sk-clear" role="status"><p style="font-size:20px;color:var(--ok)">クリア!</p><p>${moves}手でクリア(最短は${L.best}手)</p>
+      <div class="sk-acts">${n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#ring-${n+1}">つぎの面へ ›</a>`:""}<button class="sbtn" id="rgAgain">もう一度</button><a class="sbtn" href="#ring">面の一覧</a></div></div>`;
+    NZ().$("#rgAgain").onclick=()=>{reset();view()}};
+  const undo=()=>{if(won||!hist.length)return;const prev=hist.pop();for(let r=0;r<R;r++){let d=((prev[r]-rot[r])%L.n+L.n)%L.n;if(d>L.n/2)d-=L.n;deg3[r]+=d*deg}rot=prev;moves--;say=SAY0;hintR=-1;upd();drawBeam()};
+  // 最短手順(全部の回し方を幅優先で調べる)
+  const solve=from=>{const key=a=>a.join(","),start=key(from),par=new Map([[start,null]]),q=[from];
+    for(let h=0;h<q.length;h++){const u=q[h];if(solved(L,u)){const out=[];for(let k=key(u);par.get(k);k=par.get(k)[0])out.unshift(par.get(k)[1]);return out}
+      for(let r=0;r<R;r++)for(const d of[1,-1]){const v=u.slice();const rs=L.link&&r===0&&R>1?[0,1]:[r];for(const x of rs)v[x]=((v[x]+d)%L.n+L.n)%L.n;const k=key(v);if(par.has(k))continue;par.set(k,[key(u),[r,d]]);q.push(v)}}
+    return null};
+  const hint=()=>{if(won)return;const $=NZ().$,hb=$("#rgHint"),fr=free();
+    if(!fr){if((NZ().ST.pts||0)<1){NZ().askAd("ヒントを見るには1ポイント必要です");return}
+      if(!hb.dataset.arm){hb.dataset.arm="1";hb.textContent="もう一度で1pt使う";hb.classList.add("arm");say="ヒントを見る?1ポイント使うよ。";setMood("think");upd();return}}
+    delete hb.dataset.arm;hb.classList.remove("arm");const path=solve(rot);if(!path)return;
+    if(!fr){NZ().ST.pts--;NZ().save();NZ().showPts(true)}
+    const [r,d]=path[0];hintR=r;say=`つぎは「${NAMES[r]}」を${d>0?"右回り ⟳":"左回り ⟲"}に回そう(あと最短${path.length}手)`;setMood("wink");upd()};
+  let autoT=null;
+  const auto=()=>{clearTimeout(autoT);reset();view();const seq=solve(rot);if(!seq)return;say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();let i=0;
+    const go=()=>{if(!location.hash.startsWith("#ring-")||won||i>=seq.length)return;const [r,d]=seq[i++];turn(r,d);autoT=setTimeout(go,520)};autoT=setTimeout(go,600)};
+  const bind=()=>{const $=NZ().$;
+    document.querySelectorAll(".rg-ctl button").forEach(b=>b.onclick=()=>turn(+b.dataset.r,+b.dataset.d));
+    $("#rgUn").onclick=undo;$("#rgRe").onclick=()=>{reset();view()};$("#rgHint").onclick=hint;{const a=$("#rgAuto");if(a)a.onclick=auto}
+    $("#rgSvg").addEventListener("click",e=>{const sv=$("#rgSvg"),bb=sv.getBoundingClientRect(),x=(e.clientX-bb.left)*400/bb.width-CX,y=(e.clientY-bb.top)*400/bb.height-CY,d=Math.hypot(x,y);
+      for(let r=0;r<R;r++)if(d>=RIN[r]-4&&d<=RIN[r]+RW+4){turn(r,1);return}})};
+  view();drawBeam();
+};
+})();

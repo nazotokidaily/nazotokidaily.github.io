@@ -378,6 +378,7 @@ footer a{margin:0 8px}
 <script src="chara.js"></script>
 <script src="ads.js"></script>
 <script src="sokoban.js"></script>
+<script src="ring.js"></script>
 <script>
 {
 const S=window.SETTINGS,P=window.PUZZLES;
@@ -1379,7 +1380,7 @@ function route(){
   if(h=="points")return pointsPage();
   if(h=="transfer")return transferPage();
   if(h=="reorder"&&ST.preview)return reorderPage();
-  if(typeof gamesPage==="function"){if(h=="games")return gamesPage();if(h=="soko")return sokoListPage();if(h.startsWith("soko-"))return sokoPlay(parseInt(h.slice(5)))}
+  if(typeof gamesPage==="function"){if(h=="games")return gamesPage();if(h=="soko")return sokoListPage();if(h.startsWith("soko-"))return sokoPlay(parseInt(h.slice(5)));if(typeof ringPlay==="function"){if(h=="ring")return ringListPage();if(h.startsWith("ring-"))return ringPlay(parseInt(h.slice(5)))}}
   if(h=="shop"&&S.shopOpen)return shopPage();
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}
