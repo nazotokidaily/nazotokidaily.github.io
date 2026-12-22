@@ -168,7 +168,7 @@ window.ringPlay=function(n){
     const [r,d]=path[0];hintR=r;say=`つぎは「${NAMES[r]}」を${d>0?"右回り ⟳":"左回り ⟲"}に回そう(あと最短${path.length}手)`;setMood("wink");upd()};
   let autoT=null;
   const auto=()=>{clearTimeout(autoT);reset();view();const seq=solve(rot);if(!seq)return;say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();let i=0;
-    const go=()=>{if(!location.hash.startsWith("#ring-")||won||i>=seq.length)return;const [r,d]=seq[i++];turn(r,d);autoT=setTimeout(go,520)};autoT=setTimeout(go,600)};
+    const go=()=>{if(location.hash!=="#ring-"+n||won||i>=seq.length)return;const [r,d]=seq[i++];turn(r,d);autoT=setTimeout(go,520)};autoT=setTimeout(go,600)};
   const bind=()=>{const $=NZ().$;
     document.querySelectorAll(".rg-ctl button").forEach(b=>b.onclick=()=>turn(+b.dataset.r,+b.dataset.d));
     $("#rgUn").onclick=undo;$("#rgRe").onclick=()=>{reset();view()};$("#rgHint").onclick=hint;{const a=$("#rgAuto");if(a)a.onclick=auto}
