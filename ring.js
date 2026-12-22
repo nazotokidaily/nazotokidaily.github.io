@@ -124,7 +124,7 @@ window.ringPlay=function(n){
     NZ().app.innerHTML=`<section class="sec doc">
     <nav class="pager top sk-pg">${n>1?`<a class="sbtn" href="#ring-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#ring">問題一覧</a>${n<N?`<a class="sbtn" href="#ring-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
     <h1 class="ph1 hc">ステージ ${n}${free()?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
-    <div class="sk-stats"><div class="sk-stat"><small>手数</small><b id="rgM">0</b></div><div class="sk-stat"><small>光が届いた的</small><b id="rgT">0/${L.target.length}</b></div></div>
+    <div class="sk-stats"><div class="sk-stat"><small>光が届いた的</small><b id="rgT">0/${L.target.length}</b></div></div>
     <div class="rg-wrap" id="rgW"><svg viewBox="0 0 400 400" id="rgSvg" role="img" aria-label="リングの盤面">${baseSVG(L)}
       ${ringsSVG(L,(r,g)=>`<g class="rg-ring" data-r="${r}" style="transform:rotate(${deg3[r]}deg)">${g}</g>`)}
       ${coreSVG(L)}<g class="rg-beam" id="rgBeam"></g><g id="rgSock"></g></svg></div>
@@ -141,7 +141,7 @@ window.ringPlay=function(n){
     $("#rgBeam").innerHTML=t.lines.map(([d,c])=>`<path d="${d}" fill="none" stroke="${COL[c]}" stroke-width="13" opacity=".85" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${COLW[c]}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`).join("")+t.stops.map(p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4" fill="#c9d6e3"/>`).join("");
     $("#rgSock").innerHTML=socketsSVG(L,t.hit);$("#rgT").textContent=`${okCount(L,t.hit)}/${L.target.length}`};
   const upd=()=>{const $=NZ().$;document.querySelectorAll(".rg-ring").forEach(g=>{const r=+g.dataset.r;g.style.transform=`rotate(${deg3[r]}deg)`;g.classList.toggle("hl",r===hintR)});
-    $("#rgM").textContent=moves;$("#rgSay").textContent=say;const hb=$("#rgHint");if(hb&&!hb.dataset.arm)hb.textContent=`💡 ヒント${free()?"":"(1pt)"}`;$("#rgUn").disabled=won||!hist.length};
+    $("#rgSay").textContent=say;const hb=$("#rgHint");if(hb&&!hb.dataset.arm)hb.textContent=`💡 ヒント${free()?"":"(1pt)"}`;$("#rgUn").disabled=won||!hist.length};
   let tmr=null;
   const turn=(r,d)=>{if(won)return;hist.push(rot.slice());const rs=[r];
     for(const x of rs){rot[x]=((rot[x]+d)%L.n+L.n)%L.n;deg3[x]+=d*deg}
