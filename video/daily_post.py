@@ -1,11 +1,11 @@
 """毎日朝8時に、その日の問題を投稿する(GitHub Actions から実行)。
-  X・Threads は「問題の画像」(答えなし。make_post_image.py)、Instagram・TikTok は動画(make_videos.py)。
+  X・Threads は「問題の画像」(答えなし。make_post_image.py)、Instagram・YouTube は動画(make_videos.py)。
   夜(20時)は --answer で、昼の X・Threads の投稿に「答え」を返信する(昼の投稿の番号は、ブランチ post-log に記録)。
 使い方:
   python daily_post.py                 今日(日本時間)の問題を投稿
   python daily_post.py --number 21     番号(1から数えた順番。Q.1 は 21)を指定
   python daily_post.py --dry-run       投稿せず、画像・動画と文章だけ作って表示
-  python daily_post.py --only x        X だけ(instagram / threads / tiktok も指定できる)
+  python daily_post.py --only x        X だけ(instagram / threads / youtube も指定できる)
   python daily_post.py --answer        昼の投稿に、答えを返信する(X・Threads)
 必要な鍵は環境変数(GitHub の Secrets)で渡す。入っていない SNS は、飛ばす。
   X:         X_CLIENT_ID X_CLIENT_SECRET X_REFRESH_TOKEN(OAuth 2.0。使うたびに新しくなるので、GH_PAT が必要)
@@ -13,9 +13,8 @@
              (Facebook ページ方式のときだけ、IG_USER_ID も必要)
   Threads:   THREADS_ACCESS_TOKEN(画像は GitHub のリリース「media」に置いて、そのURLを渡す。GITHUB_TOKEN を使う)
              GH_PAT があれば、更新されたトークンを Secrets に自動で書き戻す(なくても動く)
-  TikTok:    TIKTOK_CLIENT_KEY TIKTOK_CLIENT_SECRET TIKTOK_REFRESH_TOKEN(審査前のアプリなので「自分だけ」に公開で投稿)
 """
-import argparse, shutil, datetime as dt, json, os, re, subprocess, sys, time
+import argparse, datetime as dt, json, os, re, subprocess, sys, time
 from pathlib import Path
 import requests
 
@@ -29,7 +28,6 @@ RUPLOAD = "https://rupload.facebook.com/ig-api-upload/v21.0"
 THREADS = "https://graph.threads.net/v1.0"
 MEDIA_TAG = "media"   # Threads 用の画像を置く GitHub のリリース名
 LOG_BRANCH = "post-log"   # 昼の投稿の番号を記録するブランチ(夜の答えの返信で使う)
-TIKTOK = "https://open.tiktokapis.com/v2"
 
 VOICE_CREDIT = "音声:VOICEVOX:ずんだもん"   # 動画の声のクレジット(voice.py の CREDIT と合わせる)
 BASE = ["#毎日ナゾ解き", "#謎解き", "#脳トレ", "#クイズ"]
@@ -265,7 +263,6 @@ def post_instagram(video, caption):
     return mid
 
 
-# ---------- TikTok(審査に通らなかったので、手動で投稿。動画と説明文をリリースに置く) ----------
 def youtube_title(q):
     return f"【謎解き】{q['title']}|毎日ナゾ解き {q['no']} #Shorts"[:100]
 
@@ -315,52 +312,6 @@ def set_secret(name, value):
     env = {**os.environ, "GH_TOKEN": os.environ["GH_PAT"]}
     return subprocess.run(["gh", "secret", "set", name, "-R", os.environ["GITHUB_REPOSITORY"], "--body", value],
                           env=env, capture_output=True).returncode == 0
-
-
-def tiktok_token():
-    """リフレッシュトークンから、その場で使うアクセストークンを作る(リフレッシュトークンが変わったら書き戻す)"""
-    r = requests.post(f"{TIKTOK}/oauth/token/", headers={"Content-Type": "application/x-www-form-urlencoded"},
-                      data={"client_key": os.environ["TIKTOK_CLIENT_KEY"], "client_secret": os.environ["TIKTOK_CLIENT_SECRET"],
-                            "grant_type": "refresh_token", "refresh_token": os.environ["TIKTOK_REFRESH_TOKEN"]}, timeout=60)
-    j = r.json()
-    if "access_token" not in j:
-        sys.exit(f"TikTok のトークン更新に失敗しました: {j}")
-    if j.get("refresh_token") and j["refresh_token"] != os.environ["TIKTOK_REFRESH_TOKEN"]:
-        print("[tiktok] リフレッシュトークンを更新して書き戻しました" if set_secret("TIKTOK_REFRESH_TOKEN", j["refresh_token"])
-              else "[tiktok] リフレッシュトークンが新しくなりました。GH_PAT を登録すると、自動で書き戻せます")
-    return j["access_token"]
-
-
-def tiktok_caption(q):
-    stars = "★" * q["level"] + "☆" * (5 - q["level"])
-    tags = " ".join(BASE + BY_GENRE.get(q["genre"], []))
-    return f"【{q['no']}】{q['title']} {stars}\n20秒で解けるかな?ヒント・解説はプロフィールのサイトで!\n\n{answer_block(q)}\n\n{tags}\n{VOICE_CREDIT}"
-
-
-def post_tiktok(video, caption):
-    """TikTok は審査に通らなかったので、自動では投稿しません。
-    かわりに、今日の動画と説明文を GitHub のリリース「tiktok-daily」に置きます(毎日、中身が入れかわります)。
-    スマホで開いて、動画を保存 → 説明文をコピー → TikTok で投稿してください。"""
-    repo = os.environ["GITHUB_REPOSITORY"]
-    env = {**os.environ, "GH_TOKEN": os.environ["GITHUB_TOKEN"]}
-    gh = lambda *a, **k: subprocess.run(["gh", *a, "-R", repo], env=env, text=True, capture_output=True, **k)
-    tag = "tiktok-daily"
-    title = caption.splitlines()[0]
-    notes = ("動画を保存して、下の説明文をコピーして、TikTok で投稿してください。\n\n"
-             "---- 説明文(ここから) ----\n" + caption + "\n---- 説明文(ここまで) ----")
-    if gh("release", "view", tag).returncode != 0:
-        r = gh("release", "create", tag, "--title", title, "--notes", notes)
-        if r.returncode: sys.exit("リリースを作れませんでした: " + r.stderr)
-    else:
-        r = gh("release", "edit", tag, "--title", title, "--notes", notes)
-        if r.returncode: sys.exit("リリースを更新できませんでした: " + r.stderr)
-    for old in json.loads(gh("release", "view", tag, "--json", "assets").stdout)["assets"]:
-        gh("release", "delete-asset", tag, old["name"], "-y")
-    dst = Path(video).with_name("tiktok_today.mp4")
-    shutil.copyfile(video, dst)
-    r = gh("release", "upload", tag, str(dst), "--clobber")
-    if r.returncode: sys.exit("動画を置けませんでした: " + r.stderr)
-    print(f"[tiktok] 今日の動画と説明文を置きました → https://github.com/{repo}/releases/tag/{tag}")
 
 
 def _git(*a, cwd=None, check=True):
@@ -454,7 +405,7 @@ def run_answer(a, data):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--number", type=int); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--only", choices=["x", "instagram", "threads", "tiktok", "youtube"]); ap.add_argument("--answer", action="store_true")
+    ap.add_argument("--number", type=int); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--only", choices=["x", "instagram", "threads", "youtube"]); ap.add_argument("--answer", action="store_true")
     a = ap.parse_args()
     data = load_puzzles()
     if a.answer:
@@ -465,13 +416,13 @@ def main():
     q = data[n - 1]
     if not q["no"].startswith("Q."):
         sys.exit(f"{n}番目は毎日の問題ではありません({q['no']})")
-    targets = [t for t in ("x", "instagram", "threads", "tiktok", "youtube") if not a.only or a.only == t]
+    targets = [t for t in ("x", "instagram", "threads", "youtube") if not a.only or a.only == t]
     image = video = None
     if a.dry_run or "x" in targets or "threads" in targets:
         from make_post_image import make
         image = make([n])[0]
         print(f"■ {q['no']} {q['title']} / 画像 {image.name} ({image.stat().st_size // 1024} KB)")
-    if a.dry_run or "instagram" in targets or "tiktok" in targets or "youtube" in targets:
+    if a.dry_run or "instagram" in targets or "youtube" in targets:
         video = OUT / f"nazo_{n:02d}.mp4"
         if not video.exists():
             subprocess.run([sys.executable, str(HERE / "make_videos.py"), str(n)], check=True, cwd=HERE)
@@ -480,16 +431,13 @@ def main():
     print("\n--- X の文章・画像(幅", weight(xt.replace(SITE, "x" * 23)), "/ 280) ---\n" + xt)
     print("\n--- Instagram の説明文・動画(", len(ic), "文字) ---\n" + ic)
     print("\n--- Threads の文章・画像(", len(tt), "/ 500文字) ---\n" + tt)
-    kt = tiktok_caption(q)
     print("\n--- YouTube のタイトル・説明文・動画 ---\n" + youtube_title(q) + "\n\n" + youtube_description(q))
-    print("\n--- TikTok の説明文・動画(手動で投稿。リリースに置く) ---\n" + kt)
     if a.dry_run:
         print("\n(dry-run: 投稿はしていません)"); return
     failed, posted = [], {}
     for name, keys, fn, media, text in (("x", ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN"), post_x, image, xt),
                                         ("instagram", ("IG_ACCESS_TOKEN",), post_instagram, video, ic),
                                         ("threads", ("THREADS_ACCESS_TOKEN", "GITHUB_TOKEN"), post_threads, image, tt),
-                                        ("tiktok", ("GITHUB_TOKEN",), post_tiktok, video, kt),
                                         ("youtube", ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"), post_youtube, video, q)):
         if name not in targets:
             continue
