@@ -15,7 +15,6 @@ window.SETTINGS = {
   threadsUrl: "https://www.threads.com/@nazotoki_daily",       // ThreadsアカウントのURL(ユーザー名はInstagramと同じ)。トップページと「サイトについて」に表示
   xUrl: "https://x.com/nazotoki_daily",                    // XアカウントのURL。「サイトについて」のお問い合わせに表示
   youtubeUrl: "https://www.youtube.com/@nazotokidaily",   // YouTubeチャンネルのURL
-  tiktokUrl: "https://www.tiktok.com/@mainichinazotoki",   // TikTokアカウントのURL
   email: "mainichinazotoki@gmail.com",   // お問い合わせ用のメールアドレス
   character: "ロボットのモカ",
   showAnswer: false,  // ショート動画で答えを見せるか。false なら答えを出さず「答えは説明欄で!」で終わる(答えは説明文に書く)
