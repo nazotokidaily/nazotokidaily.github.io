@@ -119,7 +119,23 @@ window.NAZO = (() => {
     const len = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / len, uy = (y2 - y1) / len, h = Math.min(13, len * 0.62), w = h * 0.58, bx = x2 - ux * h, by = y2 - uy * h, f = n => +n.toFixed(2);
     return `<line x1="${x1}" y1="${y1}" x2="${f(bx + ux)}" y2="${f(by + uy)}" stroke="currentColor" stroke-width="4"/><path d="M${x2} ${y2} L${f(bx - uy * w)} ${f(by + ux * w)} L${f(bx + uy * w)} ${f(by - ux * w)}Z" fill="currentColor"/>`;
   }
-  return { arrow, bubble, cells, geom, stick, matchSvg, decode, valid, GAP, NUM, clockSvg, clockCheck, cardsSvg };
+  // 川渡り(オオカミとヤギとキャベツ):side=[農夫,オオカミ,ヤギ,キャベツ]がいる岸(0=左,1=右)、cargo=舟にのせた物(1〜3。0はなし)、boat=舟の位置(0〜1)、hot=タップできる物
+  const RV = {
+    farmer: `<path d="M-15 22Q-15 4 0 4Q15 4 15 22Z" fill="#4d8dff" stroke="#22324a" stroke-width="2.5"/><circle cy="-6" r="12" fill="#ffdcb8" stroke="#22324a" stroke-width="2.5"/><path d="M-20 -11Q0 -18 20 -11Q17 -14 11 -14Q10 -26 0 -26Q-10 -26 -11 -14Q-17 -14 -20 -11Z" fill="#f2c14e" stroke="#22324a" stroke-width="2.5" stroke-linejoin="round"/><circle cx="-4" cy="-5" r="1.8" fill="#22324a"/><circle cx="4" cy="-5" r="1.8" fill="#22324a"/><path d="M-3 0Q0 3 3 0" fill="none" stroke="#22324a" stroke-width="2" stroke-linecap="round"/>`,
+    wolf: `<path d="M-17 -20L-13 -2M17 -20L13 -2" stroke="none"/><path d="M-18 -22L-6 -13H6L18 -22L19 0Q17 12 7 15L0 22L-7 15Q-17 12 -19 0Z" fill="#8a94a6" stroke="#22324a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9 6L0 2L9 6L6 14L0 19L-6 14Z" fill="#e8ecf2"/><path d="M-11 -4L-4 -1M11 -4L4 -1" stroke="#22324a" stroke-width="2.5" stroke-linecap="round"/><circle cx="-7" cy="1" r="2" fill="#22324a"/><circle cx="7" cy="1" r="2" fill="#22324a"/><path d="M-3.5 11H3.5L0 15Z" fill="#22324a"/>`,
+    goat: `<path d="M-7 -12Q-10 -26 -19 -24M7 -12Q10 -26 19 -24" fill="none" stroke="#a98455" stroke-width="5" stroke-linecap="round"/><path d="M-12 -6L-23 -2L-13 3M12 -6L23 -2L13 3" fill="#fff" stroke="#22324a" stroke-width="2.5" stroke-linejoin="round"/><path d="M-13 -8Q0 -18 13 -8Q14 6 7 14H-7Q-14 6 -13 -8Z" fill="#fff" stroke="#22324a" stroke-width="2.5"/><path d="M-4 14L0 24L4 14Z" fill="#fff" stroke="#22324a" stroke-width="2.2" stroke-linejoin="round"/><circle cx="-6" cy="-3" r="2" fill="#22324a"/><circle cx="6" cy="-3" r="2" fill="#22324a"/><path d="M-3 8Q0 11 3 8" fill="none" stroke="#22324a" stroke-width="2" stroke-linecap="round"/>`,
+    cabbage: `<circle r="18" fill="#8fd07a" stroke="#22324a" stroke-width="2.5"/><path d="M-17 5Q-21 -14 -4 -17Q-14 -3 -5 16M17 5Q21 -14 4 -17Q14 -3 5 16" fill="#b6e6a0" stroke="#3f8f45" stroke-width="2"/><path d="M0 -11V15M0 -2L-6 -8M0 4L6 -3" stroke="#3f8f45" stroke-width="2" stroke-linecap="round" fill="none"/>` };
+  const RVK = ["farmer", "wolf", "goat", "cabbage"], RVN = ["農夫", "オオカミ", "ヤギ", "キャベツ"];
+  function riverSvg({ side = [0, 0, 0, 0], cargo = 0, boat = 0, hot = [] } = {}) {
+    const bx = 128 + boat * 84, by = 118, item = (k, x, y, inBoat) => `<g ${hot.includes(k) ? `class="rvi" data-k="${k}" role="button" tabindex="0" aria-label="${RVN[k]}"` : ""} transform="translate(${x} ${y})">${hot.includes(k) ? `<circle r="29" fill="${inBoat ? "#f2c14e66" : "#ffffff88"}" stroke="#f2c14e" stroke-width="2.5" stroke-dasharray="${inBoat ? "0" : "5 4"}"/>` : ""}${RV[RVK[k]]}</g>`;
+    let s = `<rect width="340" height="216" rx="14" fill="#8fd0f5"/><path d="M0 14Q0 0 14 0H78Q88 40 78 80T82 160T76 216H14Q0 216 0 202Z" fill="#a9dd8c"/><path d="M340 14Q340 0 326 0H262Q252 40 262 80T258 160T264 216H326Q340 216 340 202Z" fill="#a9dd8c"/>` +
+      [[108, 30], [200, 52], [140, 190], [226, 176], [176, 24]].map(([x, y]) => `<path d="M${x} ${y}q6 -6 12 0t12 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`).join("");
+    [1, 2, 3].forEach(k => { if (k !== cargo) s += item(k, side[k] ? 299 : 41, 40 + (k - 1) * 66); });
+    s += item(0, bx + (cargo ? -19 : 0), by - 14) + (cargo ? item(cargo, bx + 21, by - 14, true) : "");
+    s += `<path d="M${bx - 46} ${by + 4}H${bx + 46}Q${bx + 40} ${by + 28} ${bx + 24} ${by + 28}H${bx - 24}Q${bx - 40} ${by + 28} ${bx - 46} ${by + 4}Z" fill="#b8742e" stroke="#5a3a1e" stroke-width="3" stroke-linejoin="round" pointer-events="none"/><path d="M${bx - 40} ${by + 14}H${bx + 40}" stroke="#8a5420" stroke-width="2.5" pointer-events="none"/>`;
+    return `<svg viewBox="0 0 340 216">${s}</svg>`;
+  }
+  return { riverSvg, arrow, bubble, cells, geom, stick, matchSvg, decode, valid, GAP, NUM, clockSvg, clockCheck, cardsSvg };
 })();
 
 {
@@ -2372,13 +2388,13 @@ Q("暗号",5,"理科室の暗号",
  "",
  pic(["1・8・7 = ほん","19・53・7・8・19・8","= ?"],24)),
 Q("論理",3,"オオカミとヤギとキャベツ",
- "農夫が、オオカミ・ヤギ・キャベツを連れて川を渡ります。小さな舟には、農夫のほかに1つしかのせられません。\n農夫がいないと、オオカミはヤギを、ヤギはキャベツを食べてしまいます。\n全部を無事に向こう岸へ運ぶには、最少で何回川を渡る?(もどるのも1回と数えます)",
+ "農夫が、オオカミ・ヤギ・キャベツを連れて川を渡ります。小さな舟には、農夫のほかに1つしかのせられません。\n農夫がいないと、オオカミはヤギを、ヤギはキャベツを食べてしまいます。\n全部を無事に向こう岸へ運ぶには、最少で何回川を渡る?(もどるのも1回と数えます)\n(のせるものをタップして、「渡る」で舟を動かしてみよう)",
  ["最初に運べるのは、1つしかないよ。","オオカミとキャベツは、いっしょに残しても大丈夫。","一度運んだものを、連れてもどってもいいんだ。"],
  ["7","7回","七回"],"7回",
  "ヤギを運ぶ→もどる→オオカミを運ぶ→ヤギを連れてもどる→キャベツを運ぶ→もどる→ヤギを運ぶ、の7回です。",
  ["まずヤギを運んで、1人でもどる。(2回)","オオカミを運び、帰りにヤギを連れてもどる。ヤギをおろしてキャベツを運ぶ。(5回)","1人でもどって、最後にヤギを運ぶ。全部で「7回」!"],
  "1200年以上前のヨーロッパの問題集にのっている、とても古いパズルです。",
- pic(["オオカミ・ヤギ・キャベツ","舟には 農夫と1つだけ"])),
+ N.riverSvg(),{type:"river",best:7}),
 MT(1,"マッチ棒パズル③","8-1=9",1,"9-1=8",["数字を2つ変えるよ。記号はそのまま。","「8」から1本取ると、別の数字になるよ。","左の「8」の左下の1本に注目!"],"左の「8」の左下の1本を、右の「9」の左下に動かすと、9−1=8になります。",["「8」は、1本取ると「0」「6」「9」のどれかになる。","左下の1本を取ると「9」。","その1本を右の「9」の左下に置くと「8」。9−1=8!"]),
 Q("暗号",2,"消えたローマ字",
  "「HRSHM」は「広島」を表す暗号です。\nでは、「NGSK」が表す県はどこ?",

@@ -175,6 +175,7 @@ input[type=text]:focus{border-color:var(--ink);outline:none}
 .lampbox{margin-top:8px;display:flex;flex-direction:column;align-items:center}.brg .lmp{width:30px!important;height:30px!important;max-width:30px}.lampbox small{font-size:11px}
 .bridge{position:relative;align-self:center;height:110px}.brg .bridge svg{width:100%!important;height:110px!important;display:block}
 .walker{position:absolute;top:30px;transform:translateX(-50%);background:#f2c14e;border:2px solid currentColor;border-radius:10px;padding:2px 5px;font-size:11px;font-weight:800;white-space:nowrap;z-index:2}
+.rvw svg{width:100%;height:auto;display:block}.rvw .rvi{cursor:pointer}.rvw .rvi:focus-visible{outline:3px solid #ff5e3a;border-radius:50%}
 .blog{margin:8px 0 0;padding-left:1.4em;font-size:13px;line-height:1.6}
 #chk:disabled{opacity:.5}
 .lv{color:#e0a100;letter-spacing:1px}
@@ -615,6 +616,31 @@ function setupPlay(i,onSolved,onWrong){
     $("#chk").onclick=cross;
     const u=$("#undo");u.textContent="やり直す";u.onclick=again;
     u.insertAdjacentHTML("beforebegin",`<button class="sbtn" id="back1">1つ戻る</button>`);$("#back1").onclick=back;
+    draw();return;
+  }
+  if(p.type=="river"){
+    // 川渡り:のせる物をタップして「渡る」。食べられたら「1つ戻る」でやり直せる
+    const NM=["農夫","オオカミ","ヤギ","キャベツ"],best=p.best,fresh=()=>({side:[0,0,0,0],n:0,log:[],bad:""});
+    let st=fresh(),hist=[],cargo=0,busy=false,raf=0;
+    const eaten=d=>d[1]===d[2]&&d[1]!==d[0]?"オオカミがヤギを食べてしまった!":d[2]===d[3]&&d[2]!==d[0]?"ヤギがキャベツを食べてしまった!":"";
+    const done=()=>st.side.every(x=>x===1);
+    const paint=b=>{const e=$("#rvs");if(e)e.innerHTML=N.riverSvg({side:st.side,cargo,boat:b,hot:busy||st.bad||done()?[]:[1,2,3].filter(k=>st.side[k]===st.side[0])})};
+    const ui=()=>{const go=$("#chk"),b1=$("#back1"),m=$("#rvm");
+      if(go){go.textContent=cargo?`${NM[cargo]}をのせて${st.side[0]?"もどる":"渡る"}`:st.side[0]?"1人でもどる":"1人で渡る";go.disabled=busy||!!st.bad||done()}
+      if(b1)b1.disabled=busy||!hist.length;
+      if(m)m.textContent=busy?"舟が進んでいます…":st.bad?`${st.bad}「1つ戻る」でやり直そう`:done()?(st.n<=best?`全部渡れた!${st.n}回!`:`全部渡れた!でも${st.n}回。もっと少なくできるよ`):`渡った回数:${st.n}回`};
+    const draw=()=>{box.innerHTML=`<div class="rvw" id="rvs"></div><p class="status" id="rvm" aria-live="polite"></p>${st.log.length?`<ol class="blog">${st.log.map(l=>`<li>${l}</li>`).join("")}</ol>`:""}`;paint(st.side[0]);ui()};
+    const pick=e=>{const g=e.target.closest("[data-k]");if(!g||busy)return;const k=+g.dataset.k;cargo=cargo===k?0:k;paint(st.side[0]);ui()};
+    box.onclick=pick;box.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick(e)}};
+    const cross=()=>{if(busy||st.bad||done())return;hist.push({...st,side:[...st.side],log:[...st.log]});const from=st.side[0],c=cargo;busy=true;const msg=$("#msg");if(msg)msg.textContent="";ui();const t0=performance.now(),ms=900;
+      const step=now=>{if(!box.isConnected)return;const r=Math.min(1,Math.max(0,(now-t0)/ms)),e=r*r*(3-2*r);paint(from?1-e:e);if(r<1){raf=requestAnimationFrame(step);return}
+        st.side[0]=1-from;if(c)st.side[c]=1-from;st.n++;st.log.push(`${c?NM[c]+"をのせて":"1人で"}${from?"もどる ←":"渡る →"}`);st.bad=eaten(st.side);cargo=0;busy=false;draw();
+        if(st.bad)setMoka("think",st.bad);
+        else if(done()){if(st.n<=best)setTimeout(()=>{if(box.isConnected&&done())onSolved()},900);else onWrong(`${st.n}回かかったよ。もっと少ない渡り方があるはず!`)}};
+      raf=requestAnimationFrame(step)};
+    const clr=()=>{cargo=0;const m=$("#msg");if(m)m.textContent="";draw()};
+    $("#chk").onclick=cross;const u=$("#undo");u.textContent="やり直す";u.onclick=()=>{cancelAnimationFrame(raf);busy=false;st=fresh();hist=[];clr()};
+    u.insertAdjacentHTML("beforebegin",`<button class="sbtn" id="back1">1つ戻る</button>`);$("#back1").onclick=()=>{if(busy||!hist.length)return;st=hist.pop();clr()};
     draw();return;
   }
   if(p.type=="water"){
