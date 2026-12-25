@@ -2667,6 +2667,11 @@ Q("法則",5,"2倍じゃなかった",
   }
   // 「並び替え」で変えた難易度(window.LEVELS:題名→★の数)
   if (window.LEVELS) P.forEach(q => { const v = window.LEVELS[q.title]; if (v >= 1 && v <= 5) q.level = v; });
+  // シリーズ問題(過去問)の番号は、今の並び順で 1 からつけなおす。元の題名は q.key に残し、並び替え・難易度・解説図はそちらで照合する
+  { const CIR = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳", cnt = {};
+    P.forEach((q, i) => { q.key = q.title; if (i < NI) return;
+      const m = /^(まん中の漢字|バラバラ熟語|マッチ棒パズル)([0-9]+|[①-⑳])$/.exec(q.title); if (!m) return;
+      const n = cnt[m[1]] = (cnt[m[1]] || 0) + 1; q.title = m[1] + (/[0-9]/.test(m[2]) ? n : CIR[n - 1] || n); }); }
   P.forEach((q, i) => { if (!q.no || (i >= NI && /^Q\./.test(q.no))) q.no = `Q.${i - NI + 1}`; }); }
 }
 

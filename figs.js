@@ -955,7 +955,7 @@ F["3つのスイッチ"] = [V(150, [["光っている", "2つ目", YEL], ["消�
 /*END*/
 // タイトルで問題にひもづける
 const P = window.PUZZLES || [];
-const miss = Object.keys(F).filter(k => !P.some(p => p.title === k));
+const miss = Object.keys(F).filter(k => !P.some(p => (p.key || p.title) === k));
 if (miss.length) console.warn("figs.js: 見つからない問題:", miss);
-P.forEach(p => { if (F[p.title]) p.expFig = F[p.title]; });
+P.forEach(p => { const k = p.key || p.title; if (F[k]) p.expFig = F[k]; });
 })();

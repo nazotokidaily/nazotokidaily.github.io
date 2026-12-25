@@ -1208,7 +1208,7 @@ function reorderPage(){
   const lock=Math.max(NI+(S.lockedCount||0),realR);          // これより前(確定・公開ずみ)は動かせない
   let ord=[];for(let i=NI;i<BASE;i++)ord.push(i);
   const ordAll=ord.slice();let trash=[];const gone=window.REMOVED_PZ||[];const undel=new Set();   // trash:いま削除予定にした問題 / gone:すでに削除ずみ / undel:戻す予定の削除ずみ
-  const titles=ord.map(i=>P[i].title);
+  const titles=ord.map(i=>P[i].key);
   const dup=titles.filter((t,i)=>titles.indexOf(t)!==i);
   const fixedN0=lock-NI,minFixed=Math.max(0,realR-NI);let fixedN=fixedN0;   // fixedN: 先頭から何問ロックしているか。minFixed:公開ずみ(ロック解除できない)
   const lv0={},lv={};for(let i=NI;i<BASE;i++)lv0[i]=lv[i]=P[i].level||1;   // 難易度(★の数):もとの値と、いま画面で変えた値
@@ -1283,9 +1283,9 @@ function reorderPage(){
     try{
       const get=async p=>{const r=await fetch(api+p+"?ref=main&t="+Date.now(),{headers:H});if(!r.ok)throw new Error(p+" を読めませんでした("+r.status+")");const j=await r.json();return{sha:j.sha,text:b64d(j.content)}};
       const put=async(p,text,sha,m)=>{const r=await fetch(api+p,{method:"PUT",headers:{...H,"Content-Type":"application/json"},body:JSON.stringify({message:m,content:b64e(text),sha,branch:"main"})});if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(p+" を書けませんでした("+r.status+(j.message?" "+j.message:"")+")")}};
-      const list=ord.map(i=>P[i].title);
-      const levels={...(window.LEVELS||{})};ord.forEach(i=>{if(lv[i]!==lv0[i])levels[P[i].title]=lv[i]});
-      const removed=[...(window.REMOVED||[]).filter(t=>!undel.has(t)),...trash.map(i=>P[i].title)];
+      const list=ord.map(i=>P[i].key);
+      const levels={...(window.LEVELS||{})};ord.forEach(i=>{if(lv[i]!==lv0[i])levels[P[i].key]=lv[i]});
+      const removed=[...(window.REMOVED||[]).filter(t=>!undel.has(t)),...trash.map(i=>P[i].key)];
       const pz=await get("puzzles.js");
       const re=/\/\*ORDER\*\/[^\n]*?\/\*ENDORDER\*\//;
       if(!re.test(pz.text))throw new Error("puzzles.js に並び順の場所が見つかりません");

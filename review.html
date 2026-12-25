@@ -76,7 +76,7 @@ function render(){
   from=Math.max(1,Math.min(from,MAXQ));cnt=Math.max(1,Math.min(14,cnt||7));sv("from",from);sv("cnt",cnt);
   $("#from").value=from;$("#cnt").value=cnt;
   const items=P.filter(q=>{const n=qn(q);return n>=from&&n<from+cnt}).sort((a,b)=>qn(a)-qn(b));
-  $("#list").innerHTML=items.map(p=>{const k=p.title,cs=checks(p),done=ld("ok:"+k,false);
+  $("#list").innerHTML=items.map(p=>{const k=p.key||p.title,cs=checks(p),done=ld("ok:"+k,false);
     return`<article id="a${qn(p)}" class="${done?"done":""}"><div class="grid"><div class="pic">${p.svg}</div><div class="body">
     <div class="tags"><span class="tag">${esc(p.genre)}</span><span class="tag y">${esc(p.no)}</span><span class="lv">${stars(p.level)}</span></div>
     <h2>${esc(p.title)}</h2><p class="q">${esc(p.q)}</p>
@@ -89,8 +89,8 @@ function render(){
     <textarea class="note" data-k="${esc(k)}" placeholder="直したいところがあれば書く(例: 図の矢印が分かりにくい、ヒント2をもっと簡単に)">${esc(ld("note:"+k,""))}</textarea>
     <p style="margin:6px 0 0"><label class="okc"><input type="checkbox" class="dn" data-k="${esc(k)}" ${done?"checked":""}> 確認OK</label></p>
     </div></div></article>`}).join("")||"<p>この範囲に問題がありません。</p>";
-  $("#sum").innerHTML=items.map(p=>{const d=ld("ok:"+p.title,false),bad=checks(p).some(c=>!c[0]);return`<a class="chip ${d?"ok":bad?"ng":""}" href="#a${qn(p)}">${esc(p.no)} ${esc(p.title)}${d?" ✔":""}</a>`}).join("");
-  const nd=items.filter(p=>ld("ok:"+p.title,false)).length;$("#prog").textContent=`確認OK ${nd} / ${items.length}`;
+  $("#sum").innerHTML=items.map(p=>{const d=ld("ok:"+(p.key||p.title),false),bad=checks(p).some(c=>!c[0]);return`<a class="chip ${d?"ok":bad?"ng":""}" href="#a${qn(p)}">${esc(p.no)} ${esc(p.title)}${d?" ✔":""}</a>`}).join("");
+  const nd=items.filter(p=>ld("ok:"+(p.key||p.title),false)).length;$("#prog").textContent=`確認OK ${nd} / ${items.length}`;
 }
 document.addEventListener("input",e=>{const t=e.target;if(t.classList.contains("note"))sv("note:"+t.dataset.k,t.value)});
 document.addEventListener("change",e=>{const t=e.target;if(t.classList.contains("dn")){sv("ok:"+t.dataset.k,t.checked);render()}});
@@ -98,7 +98,7 @@ $("#from").onchange=e=>{from=+e.target.value;render()};$("#cnt").onchange=e=>{cn
 $("#prev").onclick=()=>{from-=cnt;render();scrollTo(0,0)};$("#next").onclick=()=>{from+=cnt;render();scrollTo(0,0)};
 $("#copy").onclick=()=>{
   const items=P.filter(q=>{const n=qn(q);return n>=from&&n<from+cnt}).sort((a,b)=>qn(a)-qn(b));
-  const lines=items.filter(p=>(ld("note:"+p.title,"")||"").trim()).map(p=>`【${p.no} ${p.title}】\n${ld("note:"+p.title,"").trim()}`);
+  const lines=items.filter(p=>(ld("note:"+(p.key||p.title),"")||"").trim()).map(p=>`【${p.no} ${p.title}】\n${ld("note:"+(p.key||p.title),"").trim()}`);
   $("#outm").textContent=lines.length?`${lines.length}問の修正指示です。Claudeにそのまま貼り付けてください。`:"修正指示のメモはまだありません。";
   $("#outt").value=lines.length?"次の問題を直してください。\n\n"+lines.join("\n\n"):"";$("#out").style.display="flex"};
 $("#outx").onclick=()=>$("#out").style.display="none";
