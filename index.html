@@ -378,6 +378,7 @@ footer a{margin:0 8px}
 <script src="figs.js"></script>
 <script src="chara.js"></script>
 <script src="ads.js"></script>
+<script src="minigen.js"></script>
 <script src="sokoban.js"></script>
 <script src="ring.js"></script>
 <script>
@@ -1126,7 +1127,7 @@ function pointsPage(){
     <div id="ptAd">${ad()}</div>
   </div>
   <h3>ポイントのもらい方</h3>
-  <ul><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>毎日はじめて開くと1ポイント(ログインボーナス)。3日連続で来るたびに、さらに+2ポイント</li><li>ミニゲームを、はじめてクリアすると1ポイント(面ごとに1回)</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
+  <ul><li>問題に正解すると1ポイント(その問題で初めて正解した時だけ)</li><li>毎日はじめて開くと1ポイント(ログインボーナス)。3日連続で来るたびに、さらに+2ポイント</li><li>ミニゲームを、はじめてクリアすると1ポイント(面ごとに1回。ランダムステージは、ゲームごとに1日1回)</li><li>広告を見ると1ポイント(1日5回まで)</li></ul>
   ${S.shopOpen?`<h3>コイン</h3>
   <ul><li>正解すると、難易度の数だけコインがもらえます(★3なら3コイン)。モカのきせかえと交換できます。<a href="#shop">ごほうびを見る</a></li></ul>
   `:""}<h3>ポイントの使い方</h3>
@@ -1405,7 +1406,7 @@ function route(){
   if(h=="points")return pointsPage();
   if(h=="transfer")return transferPage();
   if(h=="reorder"&&ST.preview)return reorderPage();
-  if(typeof gamesPage==="function"){if(h=="games")return gamesPage();if(h=="soko")return sokoListPage();if(h.startsWith("soko-"))return sokoPlay(parseInt(h.slice(5)));if(typeof ringPlay==="function"){if(h=="ring")return ringListPage();if(h.startsWith("ring-"))return ringPlay(parseInt(h.slice(5)))}}
+  if(typeof gamesPage==="function"){if(h=="games")return gamesPage();if(h=="soko")return sokoListPage();if(h.startsWith("soko-r"))return MINIRND.open("soko",h.slice(5),Z=>sokoPlay(0,Z));if(h.startsWith("ring-r"))return MINIRND.open("ring",h.slice(5),Z=>ringPlay(0,Z));if(h.startsWith("soko-"))return sokoPlay(parseInt(h.slice(5)));if(typeof ringPlay==="function"){if(h=="ring")return ringListPage();if(h.startsWith("ring-"))return ringPlay(parseInt(h.slice(5)))}}
   if(h=="shop"&&S.shopOpen)return shopPage();
   if(h=="premium"&&PACKS.length)return premiumPage();
   if(h.startsWith("x-")){const i=P.findIndex((q,k)=>k>=BASE&&q.id===h.slice(2));if(i>=0)return play(i,false)}

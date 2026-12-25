@@ -108,23 +108,24 @@ window.ringListPage=function(){
   document.title="光のリングパズル | 毎日ナゾ解き";const r=rec();
   NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1 hc">光のリングパズル<span class="cnt"><b>${cleared()}</b>/${N}</span></h1>
   <p class="pnote">リングを回して、外側から出る光を、まんなかの的に全部届けるパズルです。クリアした面にはチェックがつきます。</p>
+  ${MINIRND.panel("ring")}
   <div class="sk-grid">${LV.map((l,i)=>`<a class="sk-lv${r[i]&&r[i].s?" done":""}" href="#ring-${i+1}">${thumb(l)}<span class="no">${i+1}</span></a>`).join("")}</div>
   <h3>あそびかた</h3>
   <ul><li>リングを指でドラッグして回します。タップや下のボタンでも1目盛りずつ回せます。</li><li>光は、いちばん外の「発射リング」から中心に向かって進みます。発射リングも回せます。</li><li>光は金色の道だけを通れます。曲がった道では、となりの線に曲がります。</li><li>光の色が何色かある面では、それぞれの光を同じ色の的に届けます。ちがう色が当たった的は光りません。</li><li>光る的の全部に、同じ色の光が届けばクリアです。</li><li>光の本数と的の数は同じです。1本もむだにせず、全部の光を的に届けましょう。</li><li>はじめてクリアすると1ポイント。ヒントは1ポイント(クリアした面は0ポイント)。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`};
 
-window.ringPlay=function(n){
-  const idx=n-1;if(!(idx>=0&&idx<N))return location.replace("#ring");
-  document.title=`光のリングパズル ${n} | 毎日ナゾ解き`;
-  const L=LV[idx],R=dials(L),deg=360/L.n,{RIN,RW}=GEO(L),NAMES=NAMESOF(L);
+window.ringPlay=function(n,Z){   // Z:ランダムステージ({L,lv,key})
+  const idx=n-1,HASH="#ring-"+(Z?Z.key:n);if(!Z&&!(idx>=0&&idx<N))return location.replace("#ring");
+  document.title=`光のリングパズル ${Z?"ランダム・"+MINIRND.name(Z.lv):n} | 毎日ナゾ解き`;
+  const L=Z?Z.L:LV[idx],R=dials(L),deg=360/L.n,{RIN,RW}=GEO(L),NAMES=NAMESOF(L);
   let rot,deg3,moves,won,hist,say,mood,hintR=-1;
   const SAY0=multi(L)?`${[...new Set(L.emit.map(e=>e[1]))].sort().map(c=>CNAME[c]).join("・")}の光を、まんなかの同じ色の的に届けよう!`:"いちばん外の発射リングも回せるよ。まんなかの的に、全部の光を届けよう!";
   const reset=()=>{rot=L.start.slice();deg3=rot.map(x=>x*deg);moves=0;won=false;hist=[];say=SAY0;mood="normal";hintR=-1};reset();
-  const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
+  const r0=()=>Z?(MINIRND.done("ring",Z.key)?{s:1}:null):rec()[idx],free=()=>!!(r0()&&r0().s);
   const view=()=>{
     NZ().app.innerHTML=`<section class="sec doc">
-    <nav class="pager top sk-pg">${n>1?`<a class="sbtn" href="#ring-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#ring">問題一覧</a>${n<N?`<a class="sbtn" href="#ring-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
-    <h1 class="ph1 hc">ステージ ${n}${free()?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
+    <nav class="pager top sk-pg">${!Z&&n>1?`<a class="sbtn" href="#ring-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#ring">問題一覧</a>${Z?`<a class="sbtn" href="#ring" data-rnd="ring" data-lv="${Z.lv}">別の面 →</a>`:n<N?`<a class="sbtn" href="#ring-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
+    <h1 class="ph1 hc">${Z?"ランダム・"+MINIRND.name(Z.lv):"ステージ "+n}${free()?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
     <div class="sk-stats"><div class="sk-stat"><small>光が届いた的</small><b id="rgT">0/${L.target.length}</b></div></div>
     <div class="rg-wrap" id="rgW"><svg viewBox="0 0 400 400" id="rgSvg" role="img" aria-label="リングの盤面">${baseSVG(L)}
       ${ringsSVG(L,(r,g)=>`<g class="rg-ring" data-r="${r}" style="transform:rotate(${deg3[r]}deg)">${g}</g>`)}
@@ -148,13 +149,14 @@ window.ringPlay=function(n){
     for(const x of rs){rot[x]=((rot[x]+d)%L.n+L.n)%L.n;deg3[x]+=d*deg}
     moves++;hintR=-1;say=SAY0;setMood("normal");const b=NZ().$("#rgBeam");b.classList.add("off");upd();
     clearTimeout(tmr);tmr=setTimeout(()=>{drawBeam();b.classList.remove("off");check()},260)};
-  const check=()=>{if(won||!solved(L,rot))return;won=true;const rc=rec(),o=rc[idx];let isNew=false;
-    if(!o||!o.s){isNew=true;NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}
+  const check=()=>{if(won||location.hash!==HASH||!solved(L,rot))return;won=true;const rc=Z?{}:rec(),o=rc[idx];let isNew=false;
+    if(Z)isNew=MINIRND.clear("ring",Z.lv,Z.key);
+    else if(!o||!o.s){isNew=true;NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}
     if(!o||!o.s||moves<o.b)rc[idx]={b:moves,s:1};NZ().save();setMood("happy");
     const w=document.createElement("div");w.className="sk-win";w.style.borderRadius="50%";w.innerHTML="<b>CLEAR!</b>";NZ().$("#rgW").appendChild(w);
-    say=isNew?"やったね!はじめてのクリアで1ポイントゲット!":moves<=L.best?"すごい!最短手数でクリアだよ!":"クリア!よくできたね!";upd();
+    say=isNew?(Z?"やったね!今日はじめてのクリアで1ポイントゲット!":"やったね!はじめてのクリアで1ポイントゲット!"):moves<=L.best?"すごい!最短手数でクリアだよ!":"クリア!よくできたね!";upd();
     NZ().$("#rgClr").innerHTML=`<div class="sk-clear" role="status"><p style="font-size:20px;color:var(--ok)">クリア!</p><p>${moves}手でクリア(最短は${L.best}手)</p>
-      <div class="sk-acts">${n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#ring-${n+1}">つぎの面へ ›</a>`:""}<button class="sbtn" id="rgAgain">もう一度</button><a class="sbtn" href="#ring">面の一覧</a></div></div>`;
+      <div class="sk-acts">${Z?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#ring" data-rnd="ring" data-lv="${Z.lv}">別の面で遊ぶ ›</a>`:n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#ring-${n+1}">つぎの面へ ›</a>`:""}<button class="sbtn" id="rgAgain">もう一度</button><a class="sbtn" href="#ring">面の一覧</a></div></div>`;
     NZ().$("#rgAgain").onclick=()=>{reset();view()}};
   const undo=()=>{if(won||!hist.length)return;const prev=hist.pop();for(let r=0;r<R;r++){let d=((prev[r]-rot[r])%L.n+L.n)%L.n;if(d>L.n/2)d-=L.n;deg3[r]+=d*deg}rot=prev;moves--;say=SAY0;hintR=-1;upd();drawBeam()};
   // 最短手順(全部の回し方を幅優先で調べる)
@@ -169,7 +171,7 @@ window.ringPlay=function(n){
     const [r,d]=path[0];hintR=r;say=`つぎは「${NAMES[r]}」を${d>0?"右回り ⟳":"左回り ⟲"}に回そう(あと最短${path.length}手)`;setMood("wink");upd()};
   let autoT=null;
   const auto=()=>{clearTimeout(autoT);reset();view();const seq=solve(rot);if(!seq)return;say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();let i=0;
-    const go=()=>{if(location.hash!=="#ring-"+n||won||i>=seq.length)return;const [r,d]=seq[i++];turn(r,d);autoT=setTimeout(go,520)};autoT=setTimeout(go,600)};
+    const go=()=>{if(location.hash!==HASH||won||i>=seq.length)return;const [r,d]=seq[i++];turn(r,d);autoT=setTimeout(go,520)};autoT=setTimeout(go,600)};
   const bind=()=>{const $=NZ().$;
     document.querySelectorAll(".rg-ctl button").forEach(b=>b.onclick=()=>turn(+b.dataset.r,+b.dataset.d));
     $("#rgUn").onclick=undo;$("#rgRe").onclick=()=>{reset();view()};$("#rgHint").onclick=hint;{const a=$("#rgAuto");if(a)a.onclick=auto}

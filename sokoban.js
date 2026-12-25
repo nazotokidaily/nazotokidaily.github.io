@@ -115,6 +115,13 @@ st.textContent=`
 .sk-help{max-width:360px;margin:14px auto 0;font-size:13px;color:var(--sub);text-align:center}
 .sk-sum{display:flex;gap:8px;justify-content:center;margin:6px 0 12px}
 .sk-sum span{background:var(--card);border:3px solid var(--line);border-radius:999px;padding:3px 14px;font-weight:900}
+.rnd{border:3px solid var(--acc);border-radius:18px;padding:12px;margin:12px 0;background:var(--card)}
+.rnd>b{font-size:17px}.rnd p{margin:2px 0 10px;font-size:13px;color:var(--sub)}
+.rnd-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rnd-b a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--ink);color:var(--card);font-weight:900;font-size:15px;text-decoration:none;box-shadow:0 4px 0 #0b395466}
+.rnd-b a small{font-size:11px;font-weight:800;opacity:.85}
+@media(max-width:389px){.sk-pg{gap:6px!important}.sk-pg.top{display:flex!important;flex-wrap:nowrap}.sk-pg .sbtn{padding:0 8px;font-size:13px}.sk-pad{grid-template-columns:repeat(3,46px)!important}.sk-ctl{gap:10px!important}.sk-side{min-width:0;flex:1}.sk-side button{min-width:0!important;font-size:13px!important;padding:0 4px;white-space:nowrap}.rnd-b{gap:6px!important}.rnd-b a{font-size:13px!important}}
+.rnd-b a:active{transform:translateY(3px);box-shadow:0 1px 0 #0b395466}
 .sk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
 .sk-lv{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 6px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:900}
 .sk-lv svg{width:100%;max-width:92px;aspect-ratio:1;border-radius:8px}
@@ -173,37 +180,7 @@ const turnJS=(M,b0,p0,a)=>{const bx=b0.slice();let p=p0;const N2=M.W*M.H,occ=new
       occ[A]=-1;occ[B]=-1;const put=(o,c)=>{if(o===100)p=c;else bx[o]=c;occ[c]=o;warp.push(o)};if(oa!==-1)put(oa,B);if(ob!==-1)put(ob,A)}
     if(warp.length)frames.push({bx:bx.slice(),p,n:0,warp})}
   return{bx,p,frames,pushed,n}};
-// 最短手数の手順(幅優先探索)。見つからなければ null
-const solveBFS=(M,b0,p0,cap)=>{const goal=M.goal,W=M.W,acts=(M.hasA||M.hasP)?5:4;
-  const key=(bs,pp)=>{const s=bs.slice().sort((a,b)=>a-b);let k=0;for(const x of s)k=k*128+x;return k*128+pp};
-  const ax=(a,c)=>M.wall[a]||M.wall[c]||(M.dr[a]&&M.dr[c]),dead=b=>!goal[b]&&M.ow[b]<0&&M.por[b]<0&&ax(b-W,b+W)&&ax(b-1,b+1);
-  const k0=key(b0,p0),par=new Map([[k0,null]]);let QB=[b0.slice()],QP=[p0],QK=[k0];
-  for(let h=0;h<QK.length;h++){const b=QB[h],p=QP[h];
-    if(b.every(x=>goal[x])){const out=[];for(let k=QK[h];par.get(k);k=par.get(k)[0])out.unshift(par.get(k)[1]);return out}
-    for(let a=0;a<acts;a++){const r=turnJS(M,b,p,a);if(r.fail!==undefined)continue;if(r.bx.some(dead))continue;const k=key(r.bx,r.p);if(par.has(k))continue;par.set(k,[QK[h],a]);QB.push(r.bx);QP.push(r.p);QK.push(k)}
-    QB[h]=null;if(QK.length>(cap||1500000))return null}
-  return null};
 const ARW5=["↑","↓","←","→","待"];
-// 矢印・ワープがない面は、荷物を押す前後の状態でダイクストラ(速い・手数は最短)
-const solvePush=(M,b0,p0,cap)=>{const goal=M.goal,W=M.W,N2=M.W*M.H;
-  const ax=(a,c)=>M.wall[a]||M.wall[c]||(M.dr[a]&&M.dr[c]),dead=b=>!goal[b]&&ax(b-W,b+W)&&ax(b-1,b+1);
-  const key=(bs,pp)=>{let k=0;for(const x of bs)k=k*128+x;return k*128+pp};
-  const HP=[];const hpush=e=>{HP.push(e);let i=HP.length-1;while(i){const j=(i-1)>>1;if(HP[j][0]<=HP[i][0])break;[HP[i],HP[j]]=[HP[j],HP[i]];i=j}};
-  const hpop=()=>{const t=HP[0],e=HP.pop();if(HP.length){HP[0]=e;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<HP.length&&HP[l][0]<HP[m][0])m=l;if(r<HP.length&&HP[r][0]<HP[m][0])m=r;if(m===i)break;[HP[i],HP[m]]=[HP[m],HP[i]];i=m}}return t};
-  const s0=b0.slice().sort((a,b)=>a-b),k0=key(s0,p0),info=new Map([[k0,{c:0,b:s0,p:p0,par:null,seq:null}]]);hpush([0,k0]);let cnt=0;
-  while(HP.length){const [c,k]=hpop(),nd=info.get(k);if(nd.c<c)continue;
-    if(nd.b.every(b=>goal[b])){const out=[];for(let x=nd;x.par!==null;x=info.get(x.par))out.unshift(...x.seq);return out}
-    if(++cnt>(cap||300000))return null;
-    const par=new Int32Array(N2).fill(-2),pd=new Int8Array(N2),dist=new Int32Array(N2);par[nd.p]=-1;const q=[nd.p];
-    for(let h=0;h<q.length;h++){const u=q[h];
-      for(let d=0;d<4;d++){const r=turnJS(M,nd.b,u,d);if(r.fail!==undefined)continue;
-        if(!r.pushed){if(par[r.p]===-2){par[r.p]=u;pd[r.p]=d;dist[r.p]=dist[u]+1;q.push(r.p)}continue}
-        if(r.bx.some(dead))continue;const nb=r.bx.slice().sort((x,y)=>x-y),nk=key(nb,r.p),nc=c+dist[u]+1,o=info.get(nk);
-        if(o&&o.c<=nc)continue;const seq=[];for(let x=u;x!==nd.p;x=par[x])seq.unshift(pd[x]);seq.push(d);
-        info.set(nk,{c:nc,b:nb,p:r.p,par:k,seq});hpush([nc,nk])}}}
-  return null};
-const solveAny=(M,b,p)=>(M.hasA||M.hasP)?solveBFS(M,b,p):solvePush(M,b,p);
-
 const PCOL=[["#a35cff","#e3ccff"],["#14b8a6","#c8f5ee"],["#ff5e9a","#ffd0e2"]];
 // 床・かべ・目印(動かないもの)の絵
 const C=40;
@@ -242,12 +219,38 @@ const CRATE=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width
 const DOOR=`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="4" fill="#00000022"/><g class="bars"><rect x="3" y="3" width="34" height="34" rx="3" fill="#6b7280" stroke="#374151" stroke-width="2.5"/><path d="M11 5v30M20 5v30M29 5v30" stroke="#d1d5db" stroke-width="3"/><rect x="3" y="17" width="34" height="5" fill="#ef4444"/></g></svg>`;
 const SPARK=`<svg class="spark" viewBox="0 0 40 40" aria-hidden="true"><g stroke="#ffd34d" stroke-width="3" stroke-linecap="round"><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7 7l4 4M29 29l4 4M33 7l-4 4M11 29l-4 4"/></g></svg>`;
 
+// ===== ランダムステージ(倉庫番パズル・光のリングパズル共通) =====
+const RLV=["","かんたん","ふつう","むずかしい"];
+const dayKey=()=>{const d=new Date();return`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`};
+// 記録:c=クリアした数(難しさごと) / k=最近クリアした面 / d=最後にポイントをもらった日
+const rndRec=game=>{const S=NZ().ST;if(!S.rnd||typeof S.rnd!=="object")S.rnd={};const o=S.rnd[game]=S.rnd[game]||{};o.c=o.c||[0,0,0];o.k=o.k||[];return o};
+let wk=null,wid=0;const waits=new Map(),cache=new Map();
+const make=(game,lv,seed)=>{const key=game+lv+seed;if(cache.has(key))return Promise.resolve(cache.get(key));
+  const keep=L=>{cache.set(key,L);if(cache.size>30)cache.delete(cache.keys().next().value);return L},plain=()=>new Promise(ok=>setTimeout(()=>ok(keep(MINIGEN[game](lv,seed))),60));
+  try{if(!wk){wk=new Worker("minigen.js");wk.onmessage=e=>{const w=waits.get(e.data.id);if(w){waits.delete(e.data.id);w.ok(e.data.r)}};wk.onerror=()=>{const a=[...waits.values()];waits.clear();wk=null;a.forEach(w=>w.ng())}}}catch(e){return plain()}
+  return new Promise((ok,ng)=>{const id=++wid;waits.set(id,{ok,ng});wk.postMessage({id,fn:game,args:[lv,seed]})}).then(keep,plain)};
+window.MINIRND={
+  name:lv=>RLV[lv],
+  href:(game,lv)=>`#${game}-r${lv}-${Math.random().toString(36).slice(2,8).padEnd(6,"0")}`,
+  // 一覧ページに出す入口
+  panel:game=>{const o=rndRec(game);return`<div class="rnd"><b>ランダムステージ</b><p>遊ぶたびに、新しい面ができます。1日1回、はじめてのクリアで1ポイント。</p><div class="rnd-b">${[1,2,3].map(lv=>`<a href="#${game}" data-rnd="${game}" data-lv="${lv}">${RLV[lv]}<small>クリア ${o.c[lv-1]}</small></a>`).join("")}</div></div>`},
+  done:(game,key)=>rndRec(game).k.includes(key),
+  // クリアを記録する。ポイントがもらえたら true
+  clear:(game,lv,key)=>{const o=rndRec(game);if(o.k.includes(key))return false;o.k.push(key);if(o.k.length>40)o.k.shift();o.c[lv-1]++;
+    const pt=o.d!==dayKey();if(pt){o.d=dayKey();NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}NZ().save();return pt},
+  // #soko-r2-abc123 のような住所から、面を作って始める
+  open:(game,h,play)=>{const m=/^r([1-3])-([0-9a-z]{1,12})$/.exec(h);if(!m)return location.replace("#"+game);const lv=+m[1],hash=`#${game}-${h}`;
+    NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1">ランダム・${RLV[lv]}</h1><div class="sk-say" style="margin:24px auto"><div class="mini">${moka("think")}</div><p role="status">新しい面を作っているよ…</p></div><p style="text-align:center"><a class="sbtn" href="#${game}">一覧にもどる</a></p></section>`;
+    make(game,lv,m[2]).then(L=>{if(location.hash===hash)play({L,lv,key:h})})}
+};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-rnd]");if(!a)return;e.preventDefault();location.hash=MINIRND.href(a.dataset.rnd,+a.dataset.lv)});
+
 window.GAMES=[{id:"soko",href:"#soko",title:"倉庫番パズル",sub:"荷物を、目印の場所まで押して運ぼう",count:()=>[cleared(),N]}];
 
 window.gamesPage=function(){
   document.title="ミニゲーム | 毎日ナゾ解き";
   NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1">ミニゲーム</h1>
-  <p>パズルとは別に、いつでも遊べるミニゲームです。はじめてクリアした面は、1ポイントもらえます。</p>
+  <p>パズルとは別に、いつでも遊べるミニゲームです。はじめてクリアした面は、1ポイントもらえます。遊ぶたびに新しい面ができる「ランダムステージ」もあります。</p>
   <nav class="menu" aria-label="ミニゲーム一覧">${GAMES.map(g=>{const c=g.count();return`<a class="mbtn" href="${g.href}"><span class="mic">${NZ().ICON.games}</span><span class="mtx"><b>${g.title}</b><small>${g.sub}</small></span><span class="cnt"><b>${c[0]}</b>/${c[1]}</span><span class="arr" aria-hidden="true">›</span></a>`}).join("")}</nav>
   <p class="sample" style="text-align:center">ミニゲームは、これからも増やしていきます。</p>
   <p style="text-align:center"><a class="sbtn" href="#top">トップにもどる</a></p></section>`;
@@ -258,28 +261,29 @@ window.sokoListPage=function(){
   const r=rec();
   NZ().app.innerHTML=`<section class="sec doc"><h1 class="ph1 hc">倉庫番パズル<span class="cnt"><b>${cleared()}</b>/${N}</span></h1>
   <p class="pnote">荷物を押して、光る目印の上に全部のせるパズルです。クリアした面にはチェックがつきます。</p>
+  ${MINIRND.panel("soko")}
   <div class="sk-grid">${LV.map((l,i)=>{const x=r[i];return`<a class="sk-lv${x&&x.s?" done":""}" href="#soko-${i+1}">${(()=>{const M=parse(l);return thumbSVG(M);void((M.hasA+M.hasP+M.hasI>1)?`<span class="tag" style="background:#ff5e3a">ミックス</span>`:M.hasI?`<span class="tag" style="background:#0ea5e9">氷</span>`:M.hasA?`<span class="tag" style="background:#3b82f6">一方通行</span>`:M.hasP?`<span class="tag" style="background:#a35cff">ワープ</span>`:"")})()}<span class="no">${i+1}</span></a>`}).join("")}</div>
   <h3>あそびかた</h3>
   <ul><li>盤面をスワイプするか、矢印ボタンでモカを動かします。</li><li>荷物は押すだけ。かべの前や、荷物が2つ並んでいると押せません。</li><li>はじめてクリアすると1ポイント。</li><li>ヒントは1ポイント(クリアした面は0ポイント)。</li><li><b>矢印の床</b>(青い矢印):1手ごとに、上にのっているモカや荷物を矢印の向きに1マス運びます。矢印と反対側からは乗れません。</li><li><b>ワープ床</b>(うずまき):1手ごとに、上にのっているモカや荷物を、同じ色のもう片方のワープ床へ移します。荷物もワープできます。</li><li>矢印やワープのある面では「待つ」ボタン(何もしないで1手すすめる)も使えます。</li><li><b>氷の床</b>(水色):のるとすべって、かべや荷物にぶつかるか、氷が終わるまで止まりません。ぶつかった荷物は1マス押せます。</li><li><b>スイッチと扉</b>:赤いスイッチの上に荷物があるあいだだけ、灰色の扉が開いて通れます。荷物は扉を通れません。</li></ul>
   <p style="text-align:center"><a class="sbtn" href="#games">ミニゲーム一覧</a></p></section>`;
 };
 
-window.sokoPlay=function(n){
-  const idx=n-1;if(!(idx>=0&&idx<N))return location.replace("#soko");
-  document.title=`倉庫番パズル ${n} | 毎日ナゾ解き`;
-  const L=LV[idx],M=parse(L),{W,H,wall,goal}=M,K=M.box.length;let showAt=-1;
+window.sokoPlay=function(n,Z){   // Z:ランダムステージ({L,lv,key})
+  const idx=n-1,HASH="#soko-"+(Z?Z.key:n);if(!Z&&!(idx>=0&&idx<N))return location.replace("#soko");
+  document.title=`倉庫番パズル ${Z?"ランダム・"+MINIRND.name(Z.lv):n} | 毎日ナゾ解き`;
+  const L=Z?Z.L:LV[idx],M=parse(L),{W,H,wall,goal}=M,K=M.box.length;let showAt=-1;
   let bx,p,hist,moves,won,face,mood,hintDir,say;
   const SAY0=(M.hasA+M.hasP+M.hasI+M.hasD>1)?`${[M.hasA&&"矢印",M.hasP&&"ワープ",M.hasI&&"氷",M.hasD&&"スイッチ扉"].filter(Boolean).join("と")}、両方あるよ。よく考えて進もう!`:M.hasD?"赤いスイッチに荷物をのせている間だけ、扉が開くよ。荷物は扉を通れないよ。":M.hasI?"氷の上ではすべって、かべや荷物にぶつかるか、氷が終わるまで止まらないよ。ぶつかった荷物は1マス押せるよ。":M.hasA?"矢印の床は、1手ごとにのっているものを1マス運ぶよ。矢印と反対側からは乗れないよ。「待つ」も使ってみてね。":M.hasP?"ワープ床は、1手ごとにのっているものを、同じ色のもう片方へ移すよ。荷物もワープできるよ!":"荷物を押して、光る目印の上に全部のせよう!";
   let busy=false,inq=[];
   const reset=()=>{inq=[];busy=false;bx=M.box.slice();p=M.p;hist=[];moves=0;won=false;face="";mood="normal";hintDir=-1;say=SAY0};reset();
   const onCnt=()=>bx.filter(b=>goal[b]).length;
-  const r0=()=>rec()[idx],free=()=>!!(r0()&&r0().s);
+  const r0=()=>Z?(MINIRND.done("soko",Z.key)?{s:1}:null):rec()[idx],free=()=>!!(r0()&&r0().s);
   const pos=(el,c,z)=>{el.style.left=(c%W)*100/W+"%";el.style.top=Math.floor(c/W)*100/H+"%";el.style.width=100/W+"%";el.style.height=100/H+"%";el.style.zIndex=z+Math.floor(c/W)*2};
   const view=()=>{
     const best=r0();
     NZ().app.innerHTML=`<section class="sec doc">
-    <nav class="pager top sk-pg">${n>1?`<a class="sbtn" href="#soko-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#soko">倉庫番パズル一覧</a>${n<N?`<a class="sbtn" href="#soko-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
-    <h1 class="ph1 hc">ステージ ${n}${r0()&&r0().s?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
+    <nav class="pager top sk-pg">${!Z&&n>1?`<a class="sbtn" href="#soko-${n-1}">← ${n-1}</a>`:"<span></span>"}<a class="sbtn" href="#soko">${Z?"問題一覧":"倉庫番パズル一覧"}</a>${Z?`<a class="sbtn" href="#soko" data-rnd="soko" data-lv="${Z.lv}">別の面 →</a>`:n<N?`<a class="sbtn" href="#soko-${n+1}">${n+1} →</a>`:"<span></span>"}</nav>
+    <h1 class="ph1 hc">${Z?"ランダム・"+MINIRND.name(Z.lv):"ステージ "+n}${r0()&&r0().s?`<span class="cnt" style="color:var(--ok);font-size:16px">✓ クリア済み</span>`:""}</h1>
     <div class="sk-stats"><div class="sk-stat"><small>荷物</small><b id="skB">0/${K}</b></div></div>
     <div class="sk-frame"><div class="sk-stage" id="skSt" style="aspect-ratio:${W}/${H}">${bgSVG(M)}
       ${bx.map((b,i)=>`<div class="sk-obj sk-box snap" data-i="${i}">${CRATE}${SPARK}</div>`).join("")}
@@ -314,7 +318,7 @@ window.sokoPlay=function(n){
     $("#skUn").disabled=won||!hist.length;
   };
   const winFx=isNew=>{
-    if(location.hash!=="#soko-"+n)return;
+    if(location.hash!==HASH)return;
     const $=NZ().$,s=starsFor(moves,L.best),o=r0()||{};
     setMood("happy");$("#skMk").classList.add("win");
     const stg=$("#skSt"),w=document.createElement("div");w.className="sk-win";
@@ -322,10 +326,10 @@ window.sokoPlay=function(n){
     const cols=["#ffd34d","#ff5e3a","#7ff3ff","#6ccf9a","#ff8fb1","#fff"];
     for(let k=0;k<36;k++){const c=document.createElement("i");c.className="sk-cf";c.style.left=Math.random()*100+"%";c.style.background=cols[k%cols.length];c.style.animationDuration=(1.4+Math.random()*1.4)+"s";c.style.animationDelay=Math.random()*.5+"s";stg.appendChild(c)}
     const mini=$("#skMini");if(mini)mini.innerHTML=moka("happy");
-    say=isNew?"やったね!はじめてのクリアで1ポイントゲット!":moves<=L.best?"すごい!最短手数でクリアだよ!":"クリア!よくできたね!";
+    say=isNew?(Z?"やったね!今日はじめてのクリアで1ポイントゲット!":"やったね!はじめてのクリアで1ポイントゲット!"):moves<=L.best?"すごい!最短手数でクリアだよ!":"クリア!よくできたね!";
     $("#skSay").textContent=say;
     $("#skClr").innerHTML=`<div class="sk-clear" role="status"><p style="font-size:20px;color:var(--ok)">クリア!</p><p>${moves}手でクリア(最短は${L.best}手)</p>${o.b&&o.b<moves?`<p>ベスト:${o.b}手</p>`:""}
-      <div class="sk-acts">${n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#soko-${n+1}">つぎの面へ ›</a>`:""}<button class="sbtn" id="skAgain">もう一度</button><a class="sbtn" href="#soko">面の一覧</a></div></div>`;
+      <div class="sk-acts">${Z?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#soko" data-rnd="soko" data-lv="${Z.lv}">別の面で遊ぶ ›</a>`:n<N?`<a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#soko-${n+1}">つぎの面へ ›</a>`:""}<button class="sbtn" id="skAgain">もう一度</button><a class="sbtn" href="#soko">面の一覧</a></div></div>`;
     $("#skAgain").onclick=()=>{reset();view()};
     $("#skUn").disabled=true;
     setTimeout(()=>{const c=$("#skClr");if(c)c.scrollIntoView({behavior:"smooth",block:"nearest"})},900)};
@@ -348,8 +352,9 @@ window.sokoPlay=function(n){
       t+=i===0?Math.max(150,f.n*70+20):170});
     setTimeout(()=>{busy=false;bx=r.bx;p=r.p;
       if(bx.every(b=>goal[b])){
-        const rc=rec(),o=rc[idx];let isNew=false;
-        if(!o||!o.s){isNew=true;NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}
+        const rc=Z?{}:rec(),o=rc[idx];let isNew=false;
+        if(Z)isNew=MINIRND.clear("soko",Z.lv,Z.key);
+        else if(!o||!o.s){isNew=true;NZ().ST.pts=(NZ().ST.pts||0)+1;NZ().showPts(true)}
         if(!o||!o.s||moves<o.b)rc[idx]={b:moves,s:1};
         NZ().save();won=true;inq=[];upd();setTimeout(()=>winFx(isNew),120)}
       else if(inq.length)step(inq.shift())},Math.max(0,t-150));
@@ -359,9 +364,9 @@ window.sokoPlay=function(n){
   const auto=()=>{
     if(autoT){clearTimeout(autoT);autoT=null}
     reset();view();const $=NZ().$;say="最短手数の手順を探しているよ…";setMood("think");upd();
-    setTimeout(()=>{const seq=solveAny(M,M.box,M.p);if(!seq){say="手順が見つからなかった…";setMood("puzzled");upd();return}
+    setTimeout(()=>{const seq=MINIGEN.sokoSolve({g:L.g,b:M.box,p:M.p});if(!seq){say="手順が見つからなかった…";setMood("puzzled");upd();return}
       say=`最短${seq.length}手で解くよ!`;setMood("happy");upd();const b=$("#skAuto");if(b){b.textContent="■ 止める";b.onclick=()=>{clearTimeout(autoT);autoT=null;reset();view()}}
-      let i=0;const go=()=>{if(location.hash!=="#soko-"+n){autoT=null;return}if(won||i>=seq.length){autoT=null;const b2=$("#skAuto");if(b2){b2.textContent="▶ 最短手数で自動で解く(プレビュー)";b2.onclick=auto}return}
+      let i=0;const go=()=>{if(location.hash!==HASH){autoT=null;return}if(won||i>=seq.length){autoT=null;const b2=$("#skAuto");if(b2){b2.textContent="▶ 最短手数で自動で解く(プレビュー)";b2.onclick=auto}return}
         if(busy){autoT=setTimeout(go,40);return}const t=step(seq[i++]);autoT=setTimeout(go,Math.max(170,t+40))};
       autoT=setTimeout(go,500)},30)};
   const hint=()=>{
@@ -372,7 +377,7 @@ window.sokoPlay=function(n){
       if(!hb.dataset.arm){hb.dataset.arm="1";hb.textContent="もう一度で1pt使う";hb.classList.add("arm");say="ヒントを見る?1ポイント使うよ。";setMood("think");upd();return}}
     delete hb.dataset.arm;hb.classList.remove("arm");hb.disabled=true;say="考え中…";setMood("think");upd();
     setTimeout(()=>{
-      const path=solveAny(M,bx,p);hb.disabled=false;
+      const path=MINIGEN.sokoSolve({g:L.g,b:bx,p});hb.disabled=false;
       if(!path){say="この形からは解けないみたい…。「1手もどす」か「やりなおし」を使ってみよう。";setMood("puzzled");hintDir=-1;upd();return}
       if(!f){NZ().ST.pts--;NZ().save();NZ().showPts(true)}
       hintDir=path[0];say=`つぎは ${path.slice(0,6).map(d=>ARW5[d]).join(" ")}${path.length>6?" …":""}(あと最短${path.length}手)`;setMood("wink");upd()},30)};
