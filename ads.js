@@ -7,7 +7,7 @@
 //
 //   dailyLimit: 1日にもらえる回数の上限
 window.ADS_CONFIG = {
-  mode: "demo",
+  mode: "off",
   adUnitPath: "/0000000/nazo_rewarded",   // ←Google Ad Manager で作った広告ユニットのパスに変更
   dailyLimit: 5,
   demoSeconds: 5,
