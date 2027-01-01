@@ -141,29 +141,85 @@ def refresh_threads_token(tok):
     return new
 
 
+class PostError(Exception):
+    """投稿の失敗。retry=True なら、少し待ってやり直す価値がある(Meta 側の一時的な不調など)。
+    sent=True は「公開を頼んだあと」の失敗で、実は公開できている場合があるため、確かめてからでないとやり直さない"""
+    def __init__(self, msg, retry=True, sent=False):
+        super().__init__(msg); self.retry, self.sent = retry, sent
+
+
+def _meta(method, url, what, sent=False, **k):
+    """Meta(Instagram・Threads)への通信。失敗は PostError にそろえる"""
+    try:
+        r = requests.request(method, url, **{"timeout": 60, **k})
+    except requests.RequestException as e:          # 例外の文にはトークン入りのURLが入ることがあるので、種類だけ出す
+        raise PostError(f"{what}に失敗しました: 通信エラー {type(e).__name__}", sent=sent) from None
+    try:
+        j = r.json()
+    except ValueError:
+        j = {}
+    if r.ok and isinstance(j, dict) and not j.get("error"):
+        return j
+    err = j.get("error") if isinstance(j, dict) else None
+    code = err.get("code") if isinstance(err, dict) else None
+    # 鍵切れ・権限なし・ブロック・回数制限は、すぐやり直しても直らない
+    raise PostError(f"{what}に失敗しました: {r.status_code} {r.text[:400]}", retry=code not in (4, 9, 10, 17, 32, 190, 200), sent=sent)
+
+
+def _already_posted(url, tok, field, text, since):
+    """since(UTC)以降に、同じ書き出しの投稿が出ていれば、そのIDを返す。なければ None"""
+    for m in _meta("GET", url, "投稿の確認", params={"fields": f"id,{field},timestamp", "limit": 10, "access_token": tok}).get("data", []):
+        t = dt.datetime.strptime(m["timestamp"], "%Y-%m-%dT%H:%M:%S%z")
+        if t >= since and (m.get(field) or "").strip()[:20] == text.strip()[:20]:
+            return m["id"]
+    return None
+
+
+def with_retry(name, once, find, waits=(60, 120)):
+    """once() を最大3回試す。公開を頼んだあとの失敗では、二重投稿を防ぐため、先に find() で公開済みかを確かめる"""
+    since = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=30)
+    for i in range(len(waits) + 1):
+        try:
+            return once()
+        except PostError as e:
+            print(f"[{name}] {i + 1}回目: {e}")
+            last = i == len(waits)
+            if e.sent:
+                time.sleep(30)
+                try:
+                    mid = find(since)
+                except PostError as e2:
+                    sys.exit(f"{name}: {e} / 公開できたか確かめられないので、二重投稿を防ぐため、やり直しません({e2})")
+                if mid:
+                    print(f"[{name}] 確かめたところ、公開できていました")
+                    return mid
+            if last or not e.retry:
+                sys.exit(f"{name}: {e}")
+            print(f"[{name}] {waits[i]}秒待って、やり直します"); time.sleep(waits[i])
+
+
+def _wait_finished(url, tok, key, fields, what):
+    for _ in range(60):
+        st = _meta("GET", url, f"{what}の確認", params={"fields": fields, "access_token": tok})
+        if st.get(key) == "FINISHED":
+            return
+        if st.get(key) in ("ERROR", "EXPIRED"):
+            raise PostError(f"{what}に失敗しました: {st}")
+        time.sleep(10)
+    raise PostError(f"{what}が終わりません(10分)", retry=False)
+
+
 def post_threads(image, text):
     tok = refresh_threads_token(os.environ["THREADS_ACCESS_TOKEN"])
-    url = host_file(image)
-    # 1) 入れ物を作る(画像はURLから Threads が取りこむ)
-    r = requests.post(f"{THREADS}/me/threads", data={"media_type": "IMAGE", "image_url": url, "text": text, "access_token": tok}, timeout=60)
-    if r.status_code >= 400:
-        sys.exit(f"Threads の入れ物づくりに失敗しました: {r.text}")
-    cid = r.json()["id"]
-    # 2) 処理が終わるまで待つ
-    for _ in range(60):
-        s = requests.get(f"{THREADS}/{cid}", params={"fields": "status,error_message", "access_token": tok}, timeout=60).json()
-        if s.get("status") == "FINISHED":
-            break
-        if s.get("status") in ("ERROR", "EXPIRED"):
-            sys.exit(f"Threads の画像の処理に失敗しました: {s}")
-        time.sleep(10)
-    else:
-        sys.exit("Threads の画像の処理が終わりません(10分)")
-    # 3) 公開する
-    r = requests.post(f"{THREADS}/me/threads_publish", data={"creation_id": cid, "access_token": tok}, timeout=60)
-    if r.status_code >= 400:
-        sys.exit(f"Threads の公開に失敗しました: {r.text}")
-    mid = r.json()["id"]
+
+    def once():
+        # 1) 入れ物を作る(画像はURLから Threads が取りこむ)  2) 処理が終わるまで待つ  3) 公開する
+        cid = _meta("POST", f"{THREADS}/me/threads", "Threads の入れ物づくり",
+                    data={"media_type": "IMAGE", "image_url": host_file(image), "text": text, "access_token": tok})["id"]
+        _wait_finished(f"{THREADS}/{cid}", tok, "status", "status,error_message", "Threads の画像の処理")
+        time.sleep(30)   # すぐ公開すると「Media Not Found」になることがあるので、少し待つ
+        return _meta("POST", f"{THREADS}/me/threads_publish", "Threads の公開", sent=True, data={"creation_id": cid, "access_token": tok})["id"]
+    mid = with_retry("threads", once, lambda since: _already_posted(f"{THREADS}/me/threads", tok, "text", text, since))
     print("Threads に投稿しました: media id", mid)
     return mid
 
@@ -236,29 +292,20 @@ def post_instagram(video, caption):
         if not uid:
             sys.exit("Instagram: IG_USER_ID(Instagram アカウントの数字のID)が Secrets に登録されていません")
 
-    def check(r, what):
-        if not r.ok:
-            sys.exit(f"Instagram: {what}に失敗しました: {r.status_code} {r.text[:400]}")
-        return r.json()
-    # 1) 入れ物を作る(動画はこちらから直接送る方式。公開URLは不要)
-    cid = check(requests.post(f"{base}/{uid}/media", data={"media_type": "REELS", "upload_type": "resumable", "caption": caption,
-                                                           "share_to_feed": "true", "access_token": tok}, timeout=60), "投稿の準備")["id"]
-    # 2) 動画を送る
     data = Path(video).read_bytes()
-    check(requests.post(f"{RUPLOAD}/{cid}", headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))},
-                        data=data, timeout=600), "動画の送信")
-    # 3) 処理が終わるまで待つ
-    for _ in range(60):
-        st = requests.get(f"{base}/{cid}", params={"fields": "status_code,status", "access_token": tok}, timeout=60).json()
-        if st.get("status_code") == "FINISHED":
-            break
-        if st.get("status_code") in ("ERROR", "EXPIRED"):
-            sys.exit(f"Instagram の動画処理に失敗しました: {st}")
-        time.sleep(10)
-    else:
-        sys.exit("Instagram の動画処理が終わりません(10分)")
-    # 4) 公開する
-    mid = check(requests.post(f"{base}/{uid}/media_publish", data={"creation_id": cid, "access_token": tok}, timeout=60), "公開")["id"]
+
+    def once():
+        # 1) 入れ物を作る(動画はこちらから直接送る方式。公開URLは不要)
+        cid = _meta("POST", f"{base}/{uid}/media", "Instagram の投稿の準備",
+                    data={"media_type": "REELS", "upload_type": "resumable", "caption": caption, "share_to_feed": "true", "access_token": tok})["id"]
+        # 2) 動画を送る
+        _meta("POST", f"{RUPLOAD}/{cid}", "Instagram の動画の送信", data=data, timeout=600,
+              headers={"Authorization": f"OAuth {tok}", "offset": "0", "file_size": str(len(data))})
+        # 3) 処理が終わるまで待つ
+        _wait_finished(f"{base}/{cid}", tok, "status_code", "status_code,status", "Instagram の動画の処理")
+        # 4) 公開する
+        return _meta("POST", f"{base}/{uid}/media_publish", "Instagram の公開", sent=True, data={"creation_id": cid, "access_token": tok})["id"]
+    mid = with_retry("instagram", once, lambda since: _already_posted(f"{base}/{uid}/media", tok, "caption", caption, since))
     print("Instagram に投稿しました: media id", mid)
     return mid
 
